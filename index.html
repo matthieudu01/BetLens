@@ -618,11 +618,7 @@
 
           <!-- Champs Simple -->
           <div id="simpleFields" class="space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div><label class="block text-xs font-semibold text-slate-400 mb-1">Compétition</label><input id="bComp" type="text" placeholder="Ex: NBA, Ligue 1..." class="w-full bg-bk-input border border-bk-border rounded-xl px-3 py-2 text-sm text-white outline-none" /></div>
-              <div><label class="block text-xs font-semibold text-slate-400 mb-1">Match / Événement</label><input id="bMatch" type="text" placeholder="Ex: PHX Suns vs. HOU Rockets" class="w-full bg-bk-input border border-bk-border rounded-xl px-3 py-2 text-sm text-white outline-none" /></div>
-            </div>
-            <div><label class="block text-xs font-semibold text-slate-400 mb-1">Sélection</label><input id="bSelection" type="text" placeholder="Ex: Vainqueur, +2.5 buts..." class="w-full bg-bk-input border border-bk-border rounded-xl px-3 py-2 text-sm text-white outline-none" /></div>
+            <div><label class="block text-xs font-semibold text-slate-400 mb-1">Sélection</label><input id="bSelection" type="text" placeholder="Ex: Victoire Spurs, +2.5 buts..." class="w-full bg-bk-input border border-bk-border rounded-xl px-3 py-2 text-sm text-white outline-none" /></div>
           </div>
 
           <!-- Champs Combiné -->
@@ -1696,9 +1692,7 @@
         document.getElementById('bDate').value = (b.date || '').slice(0, 16);
         document.getElementById('bBookmaker').value = b.bookmaker;
         document.getElementById('bSport').value = b.sport;
-        document.getElementById('bComp').value = b.competition || '';
-        document.getElementById('bMatch').value = b.match || '';
-        document.getElementById('bSelection').value = b.selection || '';
+        document.getElementById('bSelection').value = b.selection || b.match || '';
         document.getElementById('bOdds').value = b.odds;
         document.getElementById('bStake').value = b.stake;
         document.getElementById('bStakeUnit').value = 'EUR';
@@ -1706,7 +1700,15 @@
         document.getElementById('bCashout').value = b.cashoutAmount || '';
         document.getElementById('bLive').checked = !!b.isLive;
         document.getElementById('bFreebet').checked = !!b.isFreebet;
-        if (b.type === 'Combiné') addModalComboLeg(b.match, b.selection, b.odds);
+        if (b.type === 'Combiné') {
+          const parts = String(b.selection || b.match || '').split(' + ').map(s => s.trim()).filter(Boolean);
+          if (parts.length >= 2) {
+            const perLegOdds = +(Math.pow(Number(b.odds) || 1.5, 1 / parts.length)).toFixed(2);
+            parts.forEach(p => addModalComboLeg(p, perLegOdds));
+          } else {
+            addModalComboLeg(b.selection || b.match || '', b.odds || 1.50);
+          }
+        }
       } else {
         document.getElementById('betModalTitle').textContent = 'Ajouter un pari';
         setBetType('Simple');
@@ -1733,17 +1735,16 @@
       document.getElementById('simpleFields').classList.toggle('hidden', type !== 'Simple');
       document.getElementById('comboFields').classList.toggle('hidden', type !== 'Combiné');
       if (type === 'Combiné' && !document.getElementById('modalComboList').children.length) {
-        addModalComboLeg('', '', 1.40);
-        addModalComboLeg('', '', 1.50);
+        addModalComboLeg('', 1.40);
+        addModalComboLeg('', 1.50);
       }
     }
 
-    function addModalComboLeg(match = '', sel = '', odds = 1.50) {
+    function addModalComboLeg(sel = '', odds = 1.50) {
       const div = document.createElement('div');
       div.className = 'combo-leg bg-bk-input border border-bk-border rounded-xl p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end';
       div.innerHTML = `
-        <div class="sm:col-span-5"><label class="block text-[11px] text-slate-400 mb-1">Match</label><input type="text" class="cl-match w-full bg-bk-card border border-bk-border rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" value="${esc(match)}" placeholder="Équipe A vs Équipe B" /></div>
-        <div class="sm:col-span-4"><label class="block text-[11px] text-slate-400 mb-1">Sélection</label><input type="text" class="cl-sel w-full bg-bk-card border border-bk-border rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" value="${esc(sel)}" placeholder="Vainqueur..." /></div>
+        <div class="sm:col-span-9"><label class="block text-[11px] text-slate-400 mb-1">Sélection</label><input type="text" class="cl-sel w-full bg-bk-card border border-bk-border rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" value="${esc(sel)}" placeholder="Ex: Victoire Spurs, +1.5 buts..." /></div>
         <div class="sm:col-span-2"><label class="block text-[11px] text-slate-400 mb-1">Cote</label><input type="number" step="0.01" min="1.01" class="cl-odds w-full bg-bk-card border border-bk-border rounded-lg px-2 py-1.5 text-xs text-white outline-none" value="${odds}" oninput="recalcModalComboOdds()" /></div>
         <div class="sm:col-span-1 flex justify-end"><button type="button" onclick="this.closest('.combo-leg').remove(); recalcModalComboOdds();" class="w-8 h-8 rounded-lg bg-red-500/15 text-red-400">✕</button></div>`;
       document.getElementById('modalComboList').appendChild(div);
@@ -1783,22 +1784,22 @@
     function saveBetForm(e) {
       e.preventDefault();
       const id = document.getElementById('bId').value;
-      let match = document.getElementById('bMatch').value.trim();
+      const sport = document.getElementById('bSport').value;
       let selection = document.getElementById('bSelection').value.trim();
       if (modalBetType === 'Combiné') {
         const legs = [...document.querySelectorAll('.combo-leg')];
-        match = legs.map(l => l.querySelector('.cl-match').value.trim()).filter(Boolean).join(', ') || 'Combiné SG Casino';
         selection = legs.map(l => l.querySelector('.cl-sel').value.trim()).filter(Boolean).join(' + ') || `Combiné ${legs.length} sélections`;
       }
-      if (!match) { showToast('Champ requis', 'Indique le match ou les sélections'); return; }
+      if (!selection) selection = `Pari ${sport}`;
 
       const betObj = {
         id: id || ('bet-' + Date.now()),
         date: document.getElementById('bDate').value,
         bookmaker: document.getElementById('bBookmaker').value.trim() || 'SG Casino',
-        sport: document.getElementById('bSport').value,
-        competition: document.getElementById('bComp').value.trim(),
-        match, selection,
+        sport,
+        competition: '',
+        match: selection,
+        selection,
         type: modalBetType,
         odds: parseFloat(document.getElementById('bOdds').value) || 1,
         stake: getModalStakeEur(),
@@ -1812,10 +1813,10 @@
       if (id) {
         const idx = state.bets.findIndex(x => x.id === id);
         if (idx !== -1) state.bets[idx] = betObj;
-        saveState('Pari modifié', betObj.match);
+        saveState('Pari modifié', betObj.selection);
       } else {
         state.bets.unshift(betObj);
-        saveState('Pari ajouté', `${betObj.match} (${fmtEur(betObj.stake)})`);
+        saveState('Pari ajouté', `${betObj.selection} (${fmtEur(betObj.stake)})`);
       }
       closeBetModal();
       renderAll();
