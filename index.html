@@ -2263,7 +2263,7 @@ function updateDutching() {
   const profit = ret - stake;
   document.getElementById('dutchOut').innerHTML = odds.map((o, i) => {
     const st = (stake * (1 / o)) / sumInv;
-    return `<div>Issue #${i + 1} (@ ${o.toFixed(2)}) : miser <strong>${fmtEur(st)}</strong></div>`;
+    return `<div>Issue #${i + 1} (@ ${o.to.toFixed(2)}) : miser <strong>${fmtEur(st)}</strong></div>`;
   }).join('') + `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">Retour garanti : <strong>${fmtEur(ret)}</strong> • Profit net : <strong class="${profit >= 0 ? 'text-green' : 'text-red'}">${fmtEur(profit, true)}</strong></div>`;
 }
 
