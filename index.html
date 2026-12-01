@@ -251,6 +251,31 @@
     .card-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
     .card-subtitle { font-size: 12.5px; color: var(--text-secondary); }
 
+    .range-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .range-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .range-btn:hover { color: var(--text-primary); border-color: var(--border-light); }
+    .range-btn.active {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: rgba(99, 102, 241, 0.55);
+      color: #c7d2fe;
+    }
+
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -310,7 +335,7 @@
     .chart-box {
       position: relative;
       width: 100%;
-      height: 275px;
+      height: 285px;
       user-select: none;
     }
     .chart-tooltip {
@@ -324,7 +349,7 @@
       box-shadow: var(--shadow);
       z-index: 15;
       display: none;
-      min-width: 195px;
+      min-width: 205px;
     }
 
     .table-wrap { overflow-x: auto; }
@@ -627,14 +652,26 @@
         <div class="card" style="margin-bottom:16px;" id="officialChartCard">
           <div class="card-header">
             <div>
-              <div class="card-title" id="chartTitle">Évolution de la Bankroll depuis le début (€)</div>
-              <div class="card-subtitle" id="chartSubtitle">Démarre avec le dépôt initial et intègre tous les mouvements & paris réglés</div>
+              <div class="card-title" id="chartTitle">Évolution de la Bankroll depuis le 19/07 (€)</div>
+              <div class="card-subtitle" id="chartSubtitle">Démarre au 19/07 à 83,68 € (50,00 € + 33,68 €) avec échelle zoomée</div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <button class="btn btn-secondary btn-sm active-pill" id="chartModeBkBtn" onclick="setChartMode('bankroll')">Bankroll complète (€)</button>
               <button class="btn btn-secondary btn-sm" id="chartModePnlBtn" onclick="setChartMode('profit')">Profit paris (€)</button>
             </div>
           </div>
+
+          <div class="range-bar" id="chartRangeBar">
+            <button type="button" class="range-btn active" data-range="ALL" onclick="setChartRange('ALL')">Tout</button>
+            <button type="button" class="range-btn" data-range="1W" onclick="setChartRange('1W')">1 semaine</button>
+            <button type="button" class="range-btn" data-range="4W" onclick="setChartRange('4W')">4 semaines</button>
+            <button type="button" class="range-btn" data-range="2M" onclick="setChartRange('2M')">2 mois</button>
+            <button type="button" class="range-btn" data-range="3M" onclick="setChartRange('3M')">3 mois</button>
+            <button type="button" class="range-btn" data-range="6M" onclick="setChartRange('6M')">6 mois</button>
+            <button type="button" class="range-btn" data-range="1Y" onclick="setChartRange('1Y')">1 an</button>
+            <span id="chartRangeSummary" style="margin-left:auto;font-size:12px;color:var(--text-secondary);"></span>
+          </div>
+
           <div class="chart-box" id="profitChartBox">
             <div class="chart-tooltip" id="chartTooltip"></div>
           </div>
@@ -1153,7 +1190,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betkoryx_state_v2';
+const STORAGE_KEY = 'betkoryx_state_v3';
 
 function getInitialData() {
   return {
@@ -1220,8 +1257,8 @@ function getInitialData() {
       { id: "sg-0998", date: "2026-11-07T22:59", bookmaker: "SG Casino", sport: "Football", competition: "Ligue 1 / Bundesliga", match: "PSG vs. Troyes, Mainz 05 vs. Bayern Munich", selection: "BetBuilder: PSG & +1.5 (1.30) + Bayern & -6.5 (1.25)", type: "Combiné", odds: 1.625, stake: 1.25, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 }
     ],
     transactions: [
-      { id: "tx-1", date: "2026-07-18", type: "deposit", amount: 50, note: "Dépôt initial SG Casino" },
-      { id: "tx-2", date: "2026-07-19", type: "adjustment", amount: 33.68, note: "Report historique consolidé SG Casino (997 paris du 18/07 au 07/11/2026)" }
+      { id: "tx-1", date: "2026-07-19", type: "deposit", amount: 50, note: "Dépôt initial SG Casino (50,00 €)" },
+      { id: "tx-2", date: "2026-07-19", type: "adjustment", amount: 33.68, note: "Report historique consolidé SG Casino (+33,68 €)" }
     ],
     follows: [
       { id: "f-1", name: "NBA Player Props & ML", sport: "Basket", roi: 8.4, wr: 61.5, unit: 1.5, note: "Analyse tirs/minutes sur SG Casino" },
@@ -1284,6 +1321,7 @@ let state = loadState();
 let currentView = 'official';
 let officialSubmode = 'list';
 let chartMode = 'bankroll';
+let chartRange = 'ALL';
 let currentPage = 1;
 let pageSize = 25;
 let calDate = new Date();
@@ -1431,12 +1469,28 @@ function setChartMode(mode) {
   document.getElementById('chartModeBkBtn').classList.toggle('active-pill', mode === 'bankroll');
   document.getElementById('chartModePnlBtn').classList.toggle('active-pill', mode === 'profit');
   document.getElementById('chartTitle').textContent = mode === 'bankroll'
-    ? 'Évolution de la Bankroll depuis le début (€)'
+    ? 'Évolution de la Bankroll depuis le 19/07 (€)'
     : 'Évolution du profit cumulé des paris (€)';
   document.getElementById('chartSubtitle').textContent = mode === 'bankroll'
-    ? 'Démarre avec le dépôt initial et intègre tous les mouvements & paris réglés'
+    ? 'Démarre au 19/07 à 83,68 € (50,00 € + 33,68 €) avec échelle zoomée'
     : 'Basé uniquement sur les gains/pertes des paris réglés filtrés';
   renderOfficial();
+}
+
+function setChartRange(range) {
+  chartRange = range;
+  document.querySelectorAll('#chartRangeBar .range-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.range === range);
+  });
+  renderOfficial();
+}
+
+function getRangeCutoffMs(range) {
+  if (range === 'ALL') return -Infinity;
+  const ref = new Date('2026-12-01T23:59:59').getTime();
+  const daysMap = { '1W': 7, '4W': 28, '2M': 60, '3M': 90, '6M': 180, '1Y': 365 };
+  const days = daysMap[range] || 365;
+  return ref - days * 86400000;
 }
 
 function getFilteredBets() {
@@ -1445,7 +1499,7 @@ function getFilteredBets() {
   const sp = (document.getElementById('fSport') && document.getElementById('fSport').value) || 'ALL';
   const ty = (document.getElementById('fType') && document.getElementById('fType').value) || 'ALL';
   const pe = (document.getElementById('fPeriod') && document.getElementById('fPeriod').value) || 'ALL';
-  const now = new Date();
+  const now = new Date('2026-12-01T23:59:59');
 
   return (state.bets || []).filter(b => {
     const bSt = normalizeStatus(b.status);
@@ -1641,8 +1695,8 @@ function deleteBet(id) {
 
 function renderProfitChart(settledBets) {
   const box = document.getElementById('profitChartBox');
+  const summaryEl = document.getElementById('chartRangeSummary');
   if (!box) return;
-  const pts = [];
 
   if (chartMode === 'bankroll') {
     const events = [];
@@ -1652,7 +1706,8 @@ function renderProfitChart(settledBets) {
         ts: (new Date(t.date + 'T00:00:00').getTime() || 0) + idx,
         label: new Date(t.date).toLocaleDateString('fr-FR'),
         title: t.note || 'Mouvement',
-        delta: signed
+        delta: signed,
+        isInitTx: idx < 2
       });
     });
     (state.bets || []).filter(b => normalizeStatus(b.status) !== 'En cours').forEach(b => {
@@ -1660,61 +1715,129 @@ function renderProfitChart(settledBets) {
         ts: (new Date(b.date).getTime() || 0) + 100000,
         label: fmtDate(b.date),
         title: b.selection || b.match || 'Pari',
-        delta: calcNet(b)
+        delta: calcNet(b),
+        isInitTx: false
       });
     });
     events.sort((a, b) => a.ts - b.ts);
 
+    const allPts = [];
     let cum = 0;
-    pts.push({ label: '0,00 €', match: 'Avant premier dépôt', net: 0, cum: 0 });
+    let initSum = 0;
+    let initCount = 0;
+
     events.forEach(ev => {
       cum = +(cum + ev.delta).toFixed(2);
-      pts.push({ label: ev.label, match: ev.title, net: ev.delta, cum });
+      if (ev.isInitTx && initCount < 2) {
+        initSum = +(initSum + ev.delta).toFixed(2);
+        initCount++;
+        if (initCount === 2) {
+          allPts.push({
+            ts: ev.ts,
+            label: '19/07/2026',
+            match: 'Départ 19/07 (50,00 € + 33,68 €)',
+            net: initSum,
+            cum: cum
+          });
+        }
+      } else {
+        allPts.push({
+          ts: ev.ts,
+          label: ev.label,
+          match: ev.title,
+          net: ev.delta,
+          cum: cum
+        });
+      }
     });
+
+    if (!allPts.length) allPts.push({ ts: 0, label: '19/07/2026', match: 'Départ', net: 0, cum: 0 });
+
+    const cutoff = getRangeCutoffMs(chartRange);
+    let pts = chartRange === 'ALL' ? allPts : allPts.filter(p => p.ts >= cutoff);
+    if (!pts.length) pts = [allPts[allPts.length - 1]];
+
+    const startVal = pts[0].cum;
+    const endVal = pts[pts.length - 1].cum;
+    const diffVal = +(endVal - startVal).toFixed(2);
+    if (summaryEl) {
+      summaryEl.innerHTML = `Départ : <strong>${fmtEur(startVal)}</strong> → Actuel : <strong>${fmtEur(endVal)}</strong> (<span class="${diffVal >= 0 ? 'text-green' : 'text-red'}" style="font-weight:700;">${fmtEur(diffVal, true)}</span>)`;
+    }
+
+    drawSeriesSvg(box, pts, true);
   } else {
     const sorted = [...settledBets].sort((a, b) => (new Date(a.date).getTime() || 0) - (new Date(b.date).getTime() || 0));
+    const allPts = [{ ts: 0, label: 'Départ', match: 'Origine', net: 0, cum: 0 }];
     let cum = 0;
-    pts.push({ label: 'Départ', match: 'Origine', net: 0, cum: 0 });
     sorted.forEach(b => {
       const n = calcNet(b);
       cum = +(cum + n).toFixed(2);
-      pts.push({ label: fmtDate(b.date), match: b.selection || b.match || 'Pari', net: n, cum });
+      allPts.push({ ts: new Date(b.date).getTime() || 0, label: fmtDate(b.date), match: b.selection || b.match || 'Pari', net: n, cum });
     });
-  }
 
+    const cutoff = getRangeCutoffMs(chartRange);
+    let pts = chartRange === 'ALL' ? allPts : allPts.filter(p => p.ts >= cutoff);
+    if (!pts.length) pts = [allPts[allPts.length - 1]];
+
+    const startVal = pts[0].cum;
+    const endVal = pts[pts.length - 1].cum;
+    const diffVal = +(endVal - startVal).toFixed(2);
+    if (summaryEl) {
+      summaryEl.innerHTML = `Profit période : <strong class="${diffVal >= 0 ? 'text-green' : 'text-red'}">${fmtEur(diffVal, true)}</strong> • Cumulé fin : <strong>${fmtEur(endVal, true)}</strong>`;
+    }
+
+    drawSeriesSvg(box, pts, false);
+  }
+}
+
+function drawSeriesSvg(box, pts, isBankrollMode) {
   const w = Math.max(box.clientWidth || 720, 320);
-  const h = 265;
-  const pad = { t: 20, r: 22, b: 28, l: 56 };
+  const h = 275;
+  const pad = { t: 22, r: 24, b: 30, l: 62 };
   const vals = pts.map(p => p.cum);
-  const minV = Math.min(0, ...vals);
-  const maxV = Math.max(1, ...vals);
-  const span = (maxV - minV) || 1;
+  let minV = Math.min(...vals);
+  let maxV = Math.max(...vals);
+  if (minV === maxV) { minV -= 1; maxV += 1; }
+  const margin = (maxV - minV) * 0.14;
+  const yMin = isBankrollMode ? Math.max(0, minV - margin) : minV - margin;
+  const yMax = maxV + margin;
+  const span = (yMax - yMin) || 1;
 
   const xPos = i => pad.l + (i / Math.max(1, pts.length - 1)) * (w - pad.l - pad.r);
-  const yPos = v => pad.t + (1 - (v - minV) / span) * (h - pad.t - pad.b);
+  const yPos = v => pad.t + (1 - (v - yMin) / span) * (h - pad.t - pad.b);
 
   const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xPos(i).toFixed(1)},${yPos(p.cum).toFixed(1)}`).join(' ');
-  const baseY = yPos(minV < 0 ? 0 : minV).toFixed(1);
-  const areaPath = `${linePath} L${xPos(pts.length - 1).toFixed(1)},${baseY} L${xPos(0).toFixed(1)},${baseY} Z`;
+  const bottomY = (h - pad.b).toFixed(1);
+  const areaPath = `${linePath} L${xPos(pts.length - 1).toFixed(1)},${bottomY} L${xPos(0).toFixed(1)},${bottomY} Z`;
   const lastVal = pts[pts.length - 1].cum;
-  const isPos = lastVal >= 0;
+  const firstVal = pts[0].cum;
+  const isPos = lastVal >= firstVal;
   const strokeCol = isPos ? '#10b981' : '#ef4444';
 
-  const gridLines = [minV, minV + span * 0.5, maxV].map(v => {
+  const ticks = [yMin, yMin + span * 0.33, yMin + span * 0.66, yMax];
+  const gridLines = ticks.map(v => {
     const y = yPos(v).toFixed(1);
     return `<line x1="${pad.l}" y1="${y}" x2="${w - pad.r}" y2="${y}" stroke="#1e293b" stroke-dasharray="3,4"/>
-            <text x="${pad.l - 8}" y="${Number(y) + 4}" text-anchor="end" fill="#64748b" font-size="11">${state.settings.discreet ? '••' : v.toFixed(1) + '€'}</text>`;
+            <text x="${pad.l - 8}" y="${Number(y) + 4}" text-anchor="end" fill="#64748b" font-size="11">${state.settings.discreet ? '••' : v.toFixed(2) + '€'}</text>`;
+  }).join('');
+
+  const xTicks = [0, Math.floor((pts.length - 1) / 2), pts.length - 1].filter((v, idx, arr) => arr.indexOf(v) === idx);
+  const xLabels = xTicks.map(i => {
+    const x = xPos(i).toFixed(1);
+    const shortLbl = String(pts[i].label || '').split(' ')[0];
+    return `<text x="${x}" y="${h - 8}" text-anchor="${i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle'}" fill="#64748b" font-size="11">${esc(shortLbl)}</text>`;
   }).join('');
 
   box.innerHTML = `
     <svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block;">
       <defs>
         <linearGradient id="bkGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.32"/>
+          <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.30"/>
           <stop offset="100%" stop-color="${strokeCol}" stop-opacity="0.01"/>
         </linearGradient>
       </defs>
       ${gridLines}
+      ${xLabels}
       <path d="${areaPath}" fill="url(#bkGrad)"/>
       <path d="${linePath}" fill="none" stroke="${strokeCol}" stroke-width="2.5" stroke-linejoin="round"/>
       <line id="hoverLine" x1="0" y1="${pad.t}" x2="0" y2="${h - pad.b}" stroke="#6366f1" stroke-dasharray="3,3" style="display:none;"/>
@@ -1738,12 +1861,12 @@ function renderProfitChart(settledBets) {
     hLine.setAttribute('x1', cx); hLine.setAttribute('x2', cx); hLine.style.display = 'block';
     hDot.setAttribute('cx', cx); hDot.setAttribute('cy', cy); hDot.style.display = 'block';
     tip.style.display = 'block';
-    const labelCum = chartMode === 'bankroll' ? 'Bankroll totale' : 'Profit cumulé';
+    const labelCum = isBankrollMode ? 'Bankroll' : 'Profit cumulé';
     tip.innerHTML = `<div style="font-weight:700;margin-bottom:3px;">${esc(p.match)}</div>
       <div style="color:var(--text-muted);font-size:11px;margin-bottom:4px;">${esc(p.label)}</div>
       <div>Mouvement : <strong class="${p.net >= 0 ? 'text-green' : 'text-red'}">${fmtEur(p.net, true)}</strong></div>
-      <div>${labelCum} : <strong class="${p.cum >= 0 ? 'text-green' : 'text-red'}">${fmtEur(p.cum, chartMode !== 'bankroll')}</strong></div>`;
-    const left = Math.min(box.clientWidth - 215, Math.max(10, cx + 12));
+      <div>${labelCum} : <strong class="${p.cum >= 0 ? 'text-green' : 'text-red'}">${fmtEur(p.cum, !isBankrollMode)}</strong></div>`;
+    const left = Math.min(box.clientWidth - 225, Math.max(10, cx + 12));
     tip.style.left = left + 'px';
     tip.style.top = Math.max(8, cy - 60) + 'px';
   });
@@ -2395,7 +2518,7 @@ function runBatchImport() {
 function resetFactory() {
   if (!confirm('Réinitialiser BetKoryx avec tes 60 paris & ajouts intégrés ?')) return;
   state = getInitialData();
-  saveState('Base réinitialisée', '60 paris chargés • Solde dispo : 89,28 €');
+  saveState('Base réinitialisée', '60 paris chargés • Départ 19/07 à 83,68 €');
   renderAll();
 }
 
@@ -2425,7 +2548,7 @@ function renderAll() {
     const c1 = document.getElementById('chkHideBankroll1');
     const c2 = document.getElementById('chkHideBankroll2');
     if (c1) c1.checked = !!(state.settings && state.settings.hideBankroll);
-    if (c2) c2.checked = !!(state.settings.hideBankroll);
+    if (c2) c2.checked = !!(state.settings && state.settings.hideBankroll);
   } catch (err) {
     console.error('BetKoryx render error:', err);
   }
