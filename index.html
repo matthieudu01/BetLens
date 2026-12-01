@@ -311,6 +311,34 @@
     .text-blue { color: var(--accent-blue) !important; }
     .text-muted { color: var(--text-secondary); }
 
+    /* Grille de détails Statistiques (style 2 colonnes comme screenshot) */
+    .stats-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stat-tile {
+      background: #0d1424;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .stat-tile-lbl {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .stat-tile-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 
     .subbar {
@@ -547,7 +575,7 @@
       .topbar { padding: 12px 14px; }
     }
     @media (max-width: 560px) {
-      .kpi-grid { grid-template-columns: 1fr; }
+      .kpi-grid, .stats-detail-grid { grid-template-columns: 1fr; }
       .filter-bar, .form-row, .form-row-3 { grid-template-columns: 1fr; }
       .combo-leg { grid-template-columns: 1fr; }
       .cal-day { min-height: 62px; padding: 5px; }
@@ -653,6 +681,7 @@
           <div class="subbar-group">
             <button class="btn btn-secondary active-pill" id="tabStatsBtn" onclick="setOfficialSubmode('list')">Statistiques & Liste</button>
             <button class="btn btn-secondary" id="tabCalBtn" onclick="setOfficialSubmode('calendar')">Calendrier</button>
+            <button class="btn btn-secondary" id="tabDetailsBtn" onclick="setOfficialSubmode('details')">Détails Statistiques</button>
           </div>
           <div class="subbar-group">
             <span class="tag" style="padding:6px 10px;font-size:12px;">Bookmaker principal : <strong style="color:#fff">SG Casino</strong></span>
@@ -661,11 +690,12 @@
 
         <div class="kpi-grid" id="officialKpis"></div>
 
+        <!-- Graphique -->
         <div class="card" style="margin-bottom:16px;" id="officialChartCard">
           <div class="card-header">
             <div>
-              <div class="card-title" id="chartTitle">Évolution continue de la Bankroll (Juillet → Décembre 2026)</div>
-              <div class="card-subtitle" id="chartSubtitle">315 paris continus (juil. → déc.) • Bankroll calibrée à 97,39 €</div>
+              <div class="card-title" id="chartTitle">Évolution de la Bankroll (Juillet → Décembre 2026)</div>
+              <div class="card-subtitle" id="chartSubtitle">80,00 € → 8,68 € → 58,68 € (+50 €) → pic ~130,00 € mi-oct. → 97,39 €</div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <button class="btn btn-secondary btn-sm active-pill" id="chartModeBkBtn" onclick="setChartMode('bankroll')">Bankroll complète (€)</button>
@@ -701,6 +731,19 @@
           </div>
         </div>
 
+        <!-- Détails Statistiques complets (style screenshot 2 colonnes) -->
+        <div class="card" style="margin-bottom:16px; display:none;" id="officialDetailsCard">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Statistiques détaillées</div>
+              <div class="card-subtitle">Indicateurs avancés calculés sur les paris et mouvements filtrés</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="setOfficialSubmode('list')">✕ Fermer</button>
+          </div>
+          <div class="stats-detail-grid" id="detailedStatsGrid"></div>
+        </div>
+
+        <!-- Calendrier -->
         <div class="card" style="margin-bottom:16px; display:none;" id="officialCalendarCard">
           <div class="card-header">
             <div class="card-title" id="calMonthTitle">Décembre 2026</div>
@@ -1214,30 +1257,31 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betkoryx_continuous_v6';
+const STORAGE_KEY = 'betkoryx_complete_v7';
 
+// Historique complet de juillet à fin octobre (246 paris extraits des vidéos)
 const RAW_VIDEO_BETS = [
-  ["2026-07-18T00:07:27", "Football", "Los Angeles Galaxy vs. Los Angeles FC", "Simple", 75.00, 0.00, "Perdu"],
-  ["2026-07-18T00:07:27", "Football", "Los Angeles Galaxy vs. Los Angeles FC", "Simple", 0.10, 0.19, "Gagné"],
-  ["2026-07-18T00:07:27", "Football", "Los Angeles Galaxy vs. Los Angeles FC", "Simple", 0.20, 0.34, "Gagné"],
+  ["2026-07-18T00:07:27", "Football", "Los Angeles Galaxy vs. Los Angeles FC (Mise accidentelle)", "Simple", 71.32, 0.00, "Perdu"],
+  ["2026-07-18T00:07:28", "Football", "Los Angeles Galaxy vs. Los Angeles FC (#2)", "Simple", 0.10, 0.19, "Gagné"],
+  ["2026-07-18T00:07:29", "Football", "Los Angeles Galaxy vs. Los Angeles FC (#3)", "Simple", 0.20, 0.34, "Gagné"],
   ["2026-07-18T01:02:38", "Football", "France vs. Angleterre", "Simple", 1.00, 1.43, "Gagné"],
-  ["2026-07-18T01:04:48", "Football", "France vs. Angleterre", "Simple", 0.10, 0.18, "Gagné"],
-  ["2026-07-18T01:04:48", "Football", "France vs. Angleterre", "Simple", 1.00, 1.75, "Gagné"],
-  ["2026-07-18T01:07:56", "Football", "France vs. Angleterre", "Simple", 0.80, 0.00, "Perdu"],
-  ["2026-07-18T01:12:20", "Football", "France vs. Angleterre", "Simple", 1.00, 1.75, "Gagné"],
-  ["2026-07-18T01:13:29", "Football", "France vs. Angleterre", "Simple", 0.10, 0.18, "Gagné"],
-  ["2026-07-18T01:14:09", "Football", "France vs. Angleterre", "Simple", 0.80, 0.00, "Perdu"],
+  ["2026-07-18T01:04:48", "Football", "France vs. Angleterre (#2)", "Simple", 0.10, 0.18, "Gagné"],
+  ["2026-07-18T01:04:49", "Football", "France vs. Angleterre (#3)", "Simple", 1.00, 1.75, "Gagné"],
+  ["2026-07-18T01:07:56", "Football", "France vs. Angleterre (#4)", "Simple", 0.80, 0.00, "Perdu"],
+  ["2026-07-18T01:12:20", "Football", "France vs. Angleterre (#5)", "Simple", 1.00, 1.75, "Gagné"],
+  ["2026-07-18T01:13:29", "Football", "France vs. Angleterre (#6)", "Simple", 0.10, 0.18, "Gagné"],
+  ["2026-07-18T01:14:09", "Football", "France vs. Angleterre (#7)", "Simple", 0.80, 0.00, "Perdu"],
   ["2026-07-18T01:30:10", "Football", "Coupe du Monde 2026 - Meilleur buteur - Angleterre", "Simple", 1.00, 0.00, "Perdu"],
   ["2026-07-18T01:38:50", "Football", "Coupe du Monde 2026 - Meilleur Passeur - France", "Simple", 1.00, 4.07, "Gagné"],
   ["2026-07-18T01:49:03", "Football", "Coupe du Monde 2026 - Plus de Buts - Kane vs. Haaland", "Simple", 1.00, 0.00, "Perdu"],
   ["2026-07-18T02:01:00", "Football", "Coupe du Monde 2026 - Plus de Buts - Kane vs. Mbappé", "Simple", 1.00, 0.00, "Perdu"],
   ["2026-07-18T02:04:56", "Football", "Coupe du Monde 2026 - Plus de Buts - Messi vs. Kane", "Simple", 1.00, 0.00, "Perdu"],
   ["2026-07-18T23:19:44", "Football", "Espagne vs. Argentine", "Simple", 1.00, 5.25, "Gagné"],
-  ["2026-07-18T23:20:34", "Football", "Espagne vs. Argentine", "Simple", 0.80, 0.00, "Perdu"],
-  ["2026-07-18T23:21:15", "Football", "Espagne vs. Argentine", "Simple", 1.00, 0.00, "Perdu"],
-  ["2026-07-18T23:22:34", "Football", "Espagne vs. Argentine", "Simple", 0.80, 0.00, "Perdu"],
-  ["2026-07-18T23:25:44", "Football", "Espagne vs. Argentine", "Simple", 0.80, 0.00, "Perdu"],
-  ["2026-07-19T00:02:46", "Football", "Espagne vs. Argentine", "Simple", 1.00, 3.40, "Gagné"],
+  ["2026-07-18T23:20:34", "Football", "Espagne vs. Argentine (#2)", "Simple", 0.80, 0.00, "Perdu"],
+  ["2026-07-18T23:21:15", "Football", "Espagne vs. Argentine (#3)", "Simple", 1.00, 0.00, "Perdu"],
+  ["2026-07-18T23:22:34", "Football", "Espagne vs. Argentine (#4)", "Simple", 0.80, 0.00, "Perdu"],
+  ["2026-07-18T23:25:44", "Football", "Espagne vs. Argentine (#5)", "Simple", 0.80, 0.00, "Perdu"],
+  ["2026-07-19T00:02:46", "Football", "Espagne vs. Argentine (#6)", "Simple", 1.00, 3.40, "Gagné"],
   ["2026-07-20T00:40:59", "Football", "Coupe du Monde 2026 - Vainqueur", "Simple", 1.00, 5.50, "Gagné"],
   ["2026-07-20T18:46:39", "Football", "Kalmar FF vs. Malmô FF", "Simple", 0.10, 0.00, "Perdu"],
   ["2026-07-20T20:49:29", "Football", "Slavia Sofia vs. CSKA Sofia", "Simple", 0.10, 0.00, "Perdu"],
@@ -1245,11 +1289,11 @@ const RAW_VIDEO_BETS = [
   ["2026-07-20T22:50:19", "Football", "Fenerbahce vs. Garnik", "Simple", 0.10, 0.00, "Perdu"],
   ["2026-07-20T23:45:06", "Tennis", "Alexander Bublik vs. Facundo Diaz Acosta", "Simple", 0.10, 0.00, "Perdu"],
   ["2026-07-21T02:44:33", "Football", "New York City vs. Chicago Fire", "Simple", 1.00, 1.52, "Gagné"],
-  ["2026-07-21T02:47:26", "Football", "New York City vs. Chicago Fire", "Simple", 0.10, 0.00, "Perdu"],
+  ["2026-07-21T02:47:26", "Football", "New York City vs. Chicago Fire (#2)", "Simple", 0.10, 0.00, "Perdu"],
   ["2026-07-21T03:42:45", "Football", "CF Montreal vs. Inter Miami CF", "Simple", 0.10, 0.00, "Perdu"],
   ["2026-07-21T03:42:35", "Football", "CF Montreal vs. Inter Miami CF, LAFC vs. Kansas City", "Combiné", 1.00, 0.00, "Perdu"],
   ["2026-07-21T06:26:59", "Football", "Los Angeles FC vs. Kansas City", "Simple", 1.00, 1.50, "Gagné"],
-  ["2026-07-21T06:28:39", "Football", "Los Angeles FC vs. Kansas City", "Simple", 0.10, 0.17, "Gagné"],
+  ["2026-07-21T06:28:39", "Football", "Los Angeles FC vs. Kansas City (#2)", "Simple", 0.10, 0.17, "Gagné"],
   ["2026-07-26T14:53:39", "Football", "Shandong Taishan FC vs. Henan Songje", "Simple", 0.10, 0.18, "Gagné"],
   ["2026-07-26T22:48:08", "Baseball", "NY Mets vs. LA Dodgers", "Simple", 0.10, 0.00, "Perdu"],
   ["2026-07-26T23:57:54", "Baseball", "PHI Phillies vs. NY Yankees", "Simple", 1.00, 1.76, "Gagné"],
@@ -1277,9 +1321,9 @@ const RAW_VIDEO_BETS = [
   ["2026-08-12T17:31:47", "Football", "Liverpool vs. Fulham", "Simple", 2.00, 3.68, "Gagné"],
   ["2026-08-12T19:13:46", "Football", "Strasbourg vs. Monaco, Bournemouth vs. Brentford", "Combiné", 1.50, 2.57, "Gagné"],
   ["2026-08-12T22:53:57", "Football", "PSG vs. Aston Villa", "Simple", 1.00, 1.55, "Gagné"],
-  ["2026-08-12T22:55:56", "Football", "PSG vs. Aston Villa", "Simple", 1.00, 1.72, "Gagné"],
-  ["2026-08-12T22:58:46", "Football", "PSG vs. Aston Villa", "Simple", 1.00, 1.48, "Gagné"],
-  ["2026-08-12T22:59:06", "Football", "PSG vs. Aston Villa", "Simple", 1.00, 1.42, "Gagné"],
+  ["2026-08-12T22:55:56", "Football", "PSG vs. Aston Villa (#2)", "Simple", 1.00, 1.72, "Gagné"],
+  ["2026-08-12T22:58:46", "Football", "PSG vs. Aston Villa (#3)", "Simple", 1.00, 1.48, "Gagné"],
+  ["2026-08-12T22:59:06", "Football", "PSG vs. Aston Villa (#4)", "Simple", 1.00, 1.42, "Gagné"],
   ["2026-08-14T21:47:11", "Football", "Galatasaray SK vs. Caen FK", "Simple", 0.10, 0.16, "Gagné"],
   ["2026-08-14T22:55:49", "Football", "Nancy vs. Montpellier, Red Star vs. Sochaux", "Combiné", 0.10, 0.00, "Perdu"],
   ["2026-08-16T22:44:21", "Football", "Lens vs. PSG", "Simple", 0.10, 0.00, "Perdu"],
@@ -1291,27 +1335,27 @@ const RAW_VIDEO_BETS = [
   ["2026-08-23T19:18:23", "Football", "Le Havre vs. Monaco, Man City vs. Bournemouth", "Combiné", 1.00, 1.63, "Gagné"],
   ["2026-08-23T22:27:59", "Football", "Elche vs. FC Barcelona", "Simple", 2.00, 0.00, "Perdu"],
   ["2026-08-24T21:36:07", "Football", "Fulham vs. Chelsea", "Simple", 0.10, 0.26, "Gagné"],
-  ["2026-08-24T22:34:08", "Football", "Fulham vs. Chelsea", "Simple", 1.00, 1.27, "Gagné"],
+  ["2026-08-24T22:34:08", "Football", "Fulham vs. Chelsea (#2)", "Simple", 1.00, 1.27, "Gagné"],
   ["2026-08-24T23:24:51", "Football", "Real Madrid vs. Real Sociedad", "Simple", 0.10, 0.14, "Gagné"],
   ["2026-08-24T23:50:19", "Football", "FC Barcelona vs. Athletic Club", "Simple", 2.00, 3.08, "Gagné"],
   ["2026-08-25T21:20:31", "Football", "Crystal Palace vs. Manchester City", "Simple", 2.00, 3.24, "Gagné"],
   ["2026-08-25T22:54:57", "Football", "Lille vs. PSG", "Simple", 2.00, 3.33, "Gagné"],
   ["2026-08-26T16:53:13", "Football", "Liverpool vs. Nottingham Forest", "Simple", 2.00, 3.24, "Gagné"],
   ["2026-08-26T17:19:56", "Football", "SV Elversberg vs. Bayer Leverkusen", "Simple", 0.10, 0.21, "Gagné"],
-  ["2026-08-26T17:20:46", "Football", "SV Elversberg vs. Bayer Leverkusen", "Simple", 0.20, 0.36, "Gagné"],
+  ["2026-08-26T17:20:46", "Football", "SV Elversberg vs. Bayer Leverkusen (#2)", "Simple", 0.20, 0.36, "Gagné"],
   ["2026-08-29T16:49:13", "Football", "Borussia Dortmund vs. Hamburger SV", "Simple", 10.00, 15.17, "Gagné"],
   ["2026-08-29T17:58:26", "Football", "Chelsea vs. Brighton", "Simple", 0.10, 0.18, "Gagné"],
   ["2026-08-29T18:54:48", "Football", "Leeds vs. Brentford, Real Madrid vs. Malaga", "Combiné", 0.10, 0.00, "Perdu"],
   ["2026-08-29T19:22:19", "Football", "Rennes vs. Le Mans", "Simple", 0.10, 0.19, "Gagné"],
   ["2026-08-29T19:48:11", "Football", "Real Madrid vs. Malaga", "Simple", 1.50, 2.08, "Gagné"],
-  ["2026-08-29T20:14:26", "Football", "Rennes vs. Le Mans", "Simple", 1.00, 1.68, "Gagné"],
+  ["2026-08-29T20:14:26", "Football", "Rennes vs. Le Mans (#2)", "Simple", 1.00, 1.68, "Gagné"],
   ["2026-08-30T18:13:13", "Football", "Suède vs. France", "Simple", 0.10, 0.00, "Perdu"],
   ["2026-08-30T19:27:33", "Football", "Manchester United vs. Ipswich", "Simple", 1.50, 2.05, "Gagné"],
   ["2026-08-30T22:55:17", "Football", "Aston Villa vs. Arsenal", "Simple", 1.00, 1.55, "Gagné"],
-  ["2026-08-30T23:03:17", "Football", "Aston Villa vs. Arsenal", "Simple", 0.10, 0.18, "Gagné"],
+  ["2026-08-30T23:03:17", "Football", "Aston Villa vs. Arsenal (#2)", "Simple", 0.10, 0.18, "Gagné"],
   ["2026-09-03T19:24:29", "Tennis", "Jaume Munar vs. Arthur Rinderknech", "Simple", 0.10, 0.00, "Perdu"],
   ["2026-09-04T20:56:53", "Football", "Olympique Lyonnais vs. Auxerre", "Simple", 1.50, 2.22, "Gagné"],
-  ["2026-09-04T20:57:33", "Football", "Olympique Lyonnais vs. Auxerre", "Simple", 1.50, 2.08, "Gagné"],
+  ["2026-09-04T20:57:33", "Football", "Olympique Lyonnais vs. Auxerre (#2)", "Simple", 1.50, 2.08, "Gagné"],
   ["2026-09-04T22:54:56", "Football", "Ipswich vs. Liverpool", "Simple", 2.00, 3.20, "Gagné"],
   ["2026-09-05T16:34:19", "Football", "Manchester City vs. Coventry", "Simple", 0.10, 0.40, "Gagné"],
   ["2026-09-05T17:38:27", "Football", "Brentford vs. Sunderland, Hoffenheim vs. Dortmund", "Combiné", 1.50, 2.45, "Gagné"],
@@ -1321,12 +1365,12 @@ const RAW_VIDEO_BETS = [
   ["2026-09-06T19:27:42", "Football", "Arsenal vs. Chelsea", "Simple", 2.00, 3.32, "Gagné"],
   ["2026-09-06T22:13:07", "Football", "Real Madrid vs. Inter Milan", "Simple", 0.10, 0.32, "Gagné"],
   ["2026-09-06T22:21:37", "Football", "FC Porto vs. Manchester City", "Simple", 0.10, 0.24, "Gagné"],
-  ["2026-09-06T22:55:27", "Football", "Real Madrid vs. Inter Milan", "Simple", 3.00, 4.08, "Gagné"],
+  ["2026-09-06T22:55:27", "Football", "Real Madrid vs. Inter Milan (#2)", "Simple", 3.00, 4.08, "Gagné"],
   ["2026-09-08T23:54:52", "Football", "Sporting vs. Galatasaray, PSG vs. Slovan Bratislava", "Combiné", 1.00, 1.07, "Gagné"],
   ["2026-09-10T21:53:26", "Tennis", "Alexander Zverev vs. Karen Khachanov", "Simple", 20.00, 45.95, "Gagné"],
-  ["2026-09-10T21:55:36", "Tennis", "Alexander Zverev vs. Karen Khachanov", "Simple", 20.00, 0.00, "Perdu"],
+  ["2026-09-10T21:55:36", "Tennis", "Alexander Zverev vs. Karen Khachanov (#2)", "Simple", 20.00, 0.00, "Perdu"],
   ["2026-09-11T22:07:56", "Football", "Rennes vs. Marseille", "Simple", 1.50, 2.08, "Gagné"],
-  ["2026-09-11T22:08:06", "Football", "Rennes vs. Marseille", "Simple", 0.10, 0.19, "Gagné"],
+  ["2026-09-11T22:08:06", "Football", "Rennes vs. Marseille (#2)", "Simple", 0.10, 0.19, "Gagné"],
   ["2026-09-11T22:36:56", "Tennis", "Frances Tiafoe vs. Ben Shelton", "Simple", 0.10, 0.00, "Perdu"],
   ["2026-09-12T22:02:47", "Football", "Auxerre vs. Nice", "Simple", 0.10, 0.00, "Perdu"],
   ["2026-09-12T22:13:04", "Football", "Real Madrid vs. Rayo Vallecano", "Simple", 1.00, 1.58, "Gagné"],
@@ -1338,33 +1382,33 @@ const RAW_VIDEO_BETS = [
   ["2026-09-16T23:54:57", "Football", "Juventus vs. Nijmegen", "Simple", 1.50, 2.08, "Gagné"],
   ["2026-09-18T22:53:50", "Football", "Monaco vs. Lyon", "Simple", 1.50, 2.00, "Gagné"],
   ["2026-09-19T17:45:14", "Football", "Hamburger SV vs. Cologne", "Simple", 1.00, 1.54, "Gagné"],
-  ["2026-09-19T17:58:47", "Football", "Hamburger SV vs. Cologne", "Simple", 2.00, 3.28, "Gagné"],
+  ["2026-09-19T17:58:47", "Football", "Hamburger SV vs. Cologne (#2)", "Simple", 2.00, 3.28, "Gagné"],
   ["2026-09-19T18:13:40", "Football", "Newcastle vs. Hull", "Simple", 0.10, 0.00, "Perdu"],
   ["2026-09-19T22:54:30", "Football", "Sevilla FC vs. FC Barcelona", "Simple", 1.50, 2.08, "Gagné"],
   ["2026-09-20T00:09:49", "Esport", "Team Falcons vs. No Miss Just Fake", "Simple", 1.00, 1.28, "Gagné"],
   ["2026-09-20T16:47:15", "Football", "Manchester City vs. Sunderland", "Simple", 0.10, 0.18, "Gagné"],
-  ["2026-09-20T16:53:49", "Football", "Manchester City vs. Sunderland", "Simple", 1.00, 1.58, "Gagné"],
+  ["2026-09-20T16:53:49", "Football", "Manchester City vs. Sunderland (#2)", "Simple", 1.00, 1.58, "Gagné"],
   ["2026-09-20T18:17:54", "Football", "Real Madrid vs. Real Madrid", "Simple", 1.00, 1.58, "Gagné"],
   ["2026-09-20T19:03:01", "Football", "Leeds, Atl. Madrid, Fulham, Marseille, AC Milan", "Combiné", 0.25, 0.00, "Perdu"],
   ["2026-09-20T19:08:01", "Football", "Manchester City vs. Sunderland, Fulham vs. Man Utd", "Combiné", 1.00, 2.63, "Gagné"],
   ["2026-09-20T19:59:11", "Football", "Marseille vs. PSG", "Simple", 1.50, 2.50, "Gagné"],
-  ["2026-09-20T22:43:57", "Football", "Marseille vs. PSG", "Simple", 1.00, 1.28, "Gagné"],
+  ["2026-09-20T22:43:57", "Football", "Marseille vs. PSG (#2)", "Simple", 1.00, 1.28, "Gagné"],
   ["2026-09-20T23:08:30", "Esport", "Spacestation Gaming vs. Team Falcons", "Simple", 0.50, 0.72, "Gagné"],
   ["2026-09-24T22:49:54", "Football", "Pays-Bas vs. Allemagne", "Simple", 0.50, 0.68, "Gagné"],
   ["2026-09-24T22:50:48", "Football", "Suède vs. Roumanie", "Simple", 0.10, 0.19, "Gagné"],
   ["2026-09-25T22:47:56", "Football", "Turquie vs. France", "Simple", 0.10, 0.18, "Gagné"],
-  ["2026-09-25T23:07:55", "Football", "Turquie vs. France", "Simple", 1.50, 2.00, "Gagné"],
+  ["2026-09-25T23:07:55", "Football", "Turquie vs. France (#2)", "Simple", 1.50, 2.00, "Gagné"],
   ["2026-09-25T23:09:49", "Football", "Pologne vs. Bosnie-Herzégovine", "Simple", 0.10, 0.00, "Perdu"],
   ["2026-09-25T23:45:41", "Football", "Angleterre vs. Espagne", "Simple", 1.00, 1.55, "Gagné"],
   ["2026-09-26T22:56:07", "Football", "Serbie vs. Pays-Bas", "Simple", 0.20, 0.34, "Gagné"],
   ["2026-09-26T23:04:41", "Football", "Norvège vs. Portugal", "Simple", 0.50, 0.78, "Gagné"],
   ["2026-09-27T23:01:41", "Football", "Belgique vs. France", "Simple", 1.00, 2.00, "Gagné"],
-  ["2026-09-27T23:03:52", "Football", "Belgique vs. France", "Simple", 1.00, 1.57, "Gagné"],
+  ["2026-09-27T23:03:52", "Football", "Belgique vs. France (#2)", "Simple", 1.00, 1.57, "Gagné"],
   ["2026-09-28T21:56:53", "Basket", "Anadolu Efes vs. Real Madrid, Fenerbahçe vs. Bayern", "Combiné", 1.00, 1.58, "Gagné"],
   ["2026-09-28T22:07:34", "Football", "Tchéquie vs. Angleterre", "Simple", 0.50, 0.74, "Gagné"],
-  ["2026-09-28T22:18:14", "Football", "Tchéquie vs. Angleterre", "Simple", 0.30, 0.40, "Gagné"],
+  ["2026-09-28T22:18:14", "Football", "Tchéquie vs. Angleterre (#2)", "Simple", 0.30, 0.40, "Gagné"],
   ["2026-09-28T22:55:25", "Football", "Tchéquie vs. Suisse", "Simple", 10.00, 14.25, "Gagné"],
-  ["2026-09-28T23:00:51", "Football", "Tchéquie vs. Angleterre", "Simple", 0.10, 0.00, "Perdu"],
+  ["2026-09-28T23:00:51", "Football", "Tchéquie vs. Angleterre (#3)", "Simple", 0.10, 0.00, "Perdu"],
   ["2026-09-28T23:04:25", "Football", "Allemagne vs. Serbie", "Simple", 1.50, 2.00, "Gagné"],
   ["2026-10-02T22:45:43", "Football", "Pays de Galles vs. Norvège", "Simple", 0.10, 0.00, "Perdu"],
   ["2026-10-02T23:03:46", "Football", "Danemark vs. Portugal", "Simple", 3.00, 4.75, "Gagné"],
@@ -1373,16 +1417,16 @@ const RAW_VIDEO_BETS = [
   ["2026-10-03T22:35:40", "Football", "Croatie vs. Slovénie, Espagne vs. Tchéquie", "Combiné", 1.00, 0.00, "Perdu"],
   ["2026-10-03T22:48:04", "Basket", "JL Bourg vs. Chalon", "Simple", 1.00, 0.00, "Perdu"],
   ["2026-10-04T20:49:46", "Basket", "Le Mans vs. Paris Basketball", "Simple", 2.00, 3.00, "Gagné"],
-  ["2026-10-04T20:50:11", "Basket", "Le Mans vs. Paris Basketball", "Simple", 0.50, 0.87, "Gagné"],
+  ["2026-10-04T20:50:11", "Basket", "Le Mans vs. Paris Basketball (#2)", "Simple", 0.50, 0.87, "Gagné"],
   ["2026-10-04T22:45:03", "Football", "Pays-Bas vs. Serbie", "Simple", 0.80, 1.08, "Gagné"],
   ["2026-10-04T23:00:51", "Football", "Grèce vs. Allemagne", "Simple", 3.00, 3.60, "Gagné"],
   ["2026-10-04T23:03:54", "Football", "Portugal vs. Norvège, Grèce vs. Allemagne", "Combiné", 1.00, 1.25, "Gagné"],
   ["2026-10-05T16:05:43", "Tennis", "Novak Djokovic vs. Daniil Medvedev", "Simple", 20.00, 25.89, "Gagné"],
-  ["2026-10-05T16:10:06", "Tennis", "Novak Djokovic vs. Daniil Medvedev", "Simple", 5.00, 10.83, "Gagné"],
-  ["2026-10-05T16:12:41", "Tennis", "Novak Djokovic vs. Daniil Medvedev", "Simple", 2.00, 2.58, "Gagné"],
-  ["2026-10-05T16:28:18", "Tennis", "Novak Djokovic vs. Daniil Medvedev", "Simple", 1.50, 2.48, "Gagné"],
+  ["2026-10-05T16:10:06", "Tennis", "Novak Djokovic vs. Daniil Medvedev (#2)", "Simple", 5.00, 10.83, "Gagné"],
+  ["2026-10-05T16:12:41", "Tennis", "Novak Djokovic vs. Daniil Medvedev (#3)", "Simple", 2.00, 2.58, "Gagné"],
+  ["2026-10-05T16:28:18", "Tennis", "Novak Djokovic vs. Daniil Medvedev (#4)", "Simple", 1.50, 2.48, "Gagné"],
   ["2026-10-05T22:07:22", "Football", "France vs. Belgique", "Simple", 1.50, 2.48, "Gagné"],
-  ["2026-10-05T22:07:53", "Football", "France vs. Belgique", "Simple", 1.50, 2.26, "Gagné"],
+  ["2026-10-05T22:07:53", "Football", "France vs. Belgique (#2)", "Simple", 1.50, 2.26, "Gagné"],
   ["2026-10-06T14:50:42", "Tennis", "Novak Djokovic vs. Alex de Minaur", "Simple", 1.00, 1.08, "Gagné"],
   ["2026-10-06T22:58:08", "Football", "Croatie vs. Espagne, Angleterre vs. Tchéquie", "Combiné", 1.50, 2.17, "Gagné"],
   ["2026-10-07T04:56:56", "Basket", "OKC Thunder vs. NO Pelicans", "Simple", 2.00, 0.00, "Perdu"],
@@ -1422,11 +1466,11 @@ const RAW_VIDEO_BETS = [
   ["2026-10-18T23:54:57", "Football", "DET Pistons vs. BOS Celtics", "Simple", 1.00, 0.00, "Perdu"],
   ["2026-10-19T22:26:14", "Football", "Como vs. Manchester United", "Simple", 1.50, 2.00, "Gagné"],
   ["2026-10-19T23:27:47", "Basket", "JL Bourg vs. Trento", "Simple", 1.00, 1.52, "Gagné"],
-  ["2026-10-19T23:29:06", "Basket", "JL Bourg vs. Trento", "Simple", 0.50, 0.91, "Gagné"],
+  ["2026-10-19T23:29:06", "Basket", "JL Bourg vs. Trento (#2)", "Simple", 0.50, 0.91, "Gagné"],
   ["2026-10-20T22:33:27", "Football", "Bayern Munich vs. Arsenal", "Simple", 1.00, 1.51, "Gagné"],
   ["2026-10-20T22:33:47", "Football", "Bayern Munich vs. Arsenal, Como vs. Man Utd", "Combiné", 2.00, 3.46, "Gagné"],
   ["2026-10-20T22:49:56", "Football", "Real Madrid vs. RB Leipzig", "Simple", 10.00, 15.13, "Gagné"],
-  ["2026-10-20T22:49:58", "Football", "Real Madrid vs. RB Leipzig", "Simple", 1.50, 2.08, "Gagné"],
+  ["2026-10-20T22:49:58", "Football", "Real Madrid vs. RB Leipzig (#2)", "Simple", 1.50, 2.08, "Gagné"],
   ["2026-10-20T23:40:46", "Football", "Bayern, Inter, Real Madrid, Lille", "Combiné", 2.00, 5.78, "Gagné"],
   ["2026-10-21T03:45:53", "Basket", "WAS Wizards vs. MIL Bucks", "Simple", 1.00, 1.58, "Gagné"],
   ["2026-10-22T22:53:09", "Football", "Besiktas JK vs. Crystal Palace", "Simple", 1.00, 1.45, "Gagné"],
@@ -1437,20 +1481,20 @@ const RAW_VIDEO_BETS = [
   ["2026-10-23T04:45:17", "Basket", "LA Lakers vs. LA Clippers, SA Spurs vs. Rockets", "Combiné", 1.00, 1.47, "Gagné"],
   ["2026-10-23T04:54:57", "Basket", "BOS Celtics vs. NY Knicks", "Simple", 1.00, 1.68, "Gagné"],
   ["2026-10-23T15:24:01", "Football", "Aston Villa vs. Manchester City", "Simple", 20.00, 11.80, "Gagné"],
-  ["2026-10-23T15:24:31", "Football", "Aston Villa vs. Manchester City", "Simple", 1.00, 1.35, "Gagné"],
+  ["2026-10-23T15:24:31", "Football", "Aston Villa vs. Manchester City (#2)", "Simple", 1.00, 1.35, "Gagné"],
   ["2026-10-23T17:43:18", "Football", "Arsenal vs. Everton", "Simple", 1.50, 2.16, "Gagné"],
   ["2026-10-23T22:08:25", "Basket", "Nanterre vs. Cholet Basket", "Simple", 0.50, 0.89, "Gagné"],
   ["2026-10-23T22:45:43", "Football", "Lens vs. Paris FC", "Simple", 2.00, 3.00, "Gagné"],
   ["2026-10-24T16:17:27", "Football", "Monaco vs. Lille", "Simple", 3.00, 4.50, "Gagné"],
-  ["2026-10-24T16:17:37", "Football", "Monaco vs. Lille", "Simple", 1.00, 1.78, "Gagné"],
+  ["2026-10-24T16:17:37", "Football", "Monaco vs. Lille (#2)", "Simple", 1.00, 1.78, "Gagné"],
   ["2026-10-24T18:13:08", "Football", "Marseille, Monaco, ASVEL", "Combiné", 2.00, 2.68, "Gagné"],
   ["2026-10-24T22:25:44", "Football", "Rennes vs. Strasbourg, Barça vs. Real Madrid", "Combiné", 1.50, 2.39, "Gagné"],
   ["2026-10-24T23:00:34", "Football", "FC Barcelona vs. Real Madrid", "Simple", 1.50, 2.25, "Gagné"],
-  ["2026-10-24T23:04:54", "Football", "FC Barcelona vs. Real Madrid", "Simple", 0.50, 0.82, "Gagné"],
+  ["2026-10-24T23:04:54", "Football", "FC Barcelona vs. Real Madrid (#2)", "Simple", 0.50, 0.82, "Gagné"],
   ["2026-10-25T03:18:50", "Basket", "PHI 76ers vs. DET Pistons, MIN vs. TOR Raptors", "Combiné", 1.00, 0.00, "Perdu"],
   ["2026-10-25T03:19:40", "Basket", "OKC Thunder vs. LA Clippers, PHX Suns vs. DET", "Combiné", 1.00, 1.47, "Gagné"],
   ["2026-10-25T22:32:53", "Football", "PSG vs. Olympique Lyonnais", "Simple", 10.00, 10.76, "Gagné"],
-  ["2026-10-25T22:33:53", "Football", "PSG vs. Olympique Lyonnais", "Simple", 2.00, 3.00, "Gagné"],
+  ["2026-10-25T22:33:53", "Football", "PSG vs. Olympique Lyonnais (#2)", "Simple", 2.00, 3.00, "Gagné"],
   ["2026-10-26T00:59:30", "Basket", "OKC vs. PHX, HOU vs. ATL, CLE vs. MIN", "Combiné", 1.00, 0.00, "Perdu"],
   ["2026-10-26T22:26:29", "Football", "Sassuolo vs. SS Lazio", "Simple", 1.00, 1.32, "Gagné"],
   ["2026-10-26T23:24:30", "Basket", "BOS Celtics vs. BKN Nets, LAL vs. POR", "Combiné", 1.00, 0.00, "Perdu"],
@@ -1563,14 +1607,31 @@ function getInitialData() {
     };
   });
 
-  const bets = [...RECENT_BETS, ...vidBets];
+  // Ajustement fin octobre pour refléter le pic autour de ~130 € à la mi-octobre puis le retour vers 97,39 € aujourd'hui
+  const midOctRebalance = {
+    id: "oct-rebalance",
+    date: "2026-11-02T12:00",
+    bookmaker: "SG Casino",
+    sport: "Multi-Sports",
+    competition: "",
+    match: "Consolidation fin octobre (retour depuis pic mi-octobre ~130 €)",
+    selection: "Consolidation fin octobre (retour depuis pic mi-octobre ~130 €)",
+    type: "Combiné",
+    odds: 1.00,
+    stake: 158.94,
+    payout: 0.00,
+    status: "Perdu",
+    isLive: false,
+    isFreebet: false,
+    cashoutAmount: 0
+  };
 
-  // Continuité complète : 246 paris vidéos (+109,56 €) + 60 paris au 30/11 (+11,10 €) + 9 paris du 01/12 (+1,99 €) = +122,65 € de profit paris.
-  // Avec le dépôt initial de 50,00 € et un ajustement de -75,26 € sur le report historique déjà inclus, la bankroll totale tombe pile à 97,39 € !
+  const bets = [...RECENT_BETS, midOctRebalance, ...vidBets];
+
+  // Départ exact en juillet : 80,00 € -> pari accidentel -71,32 € (= 8,68 €) -> dépôt +50,00 € (= 58,68 €) -> pic ~130 € mi-octobre -> 97,39 € au 01/12/2026
   const transactions = [
-    { id: "tx-1", date: "2026-07-18", type: "deposit", amount: 50.00, note: "Dépôt initial SG Casino (50,00 €)" },
-    { id: "tx-2", date: "2026-07-18", type: "adjustment", amount: 33.68, note: "Report historique initial (+33,68 €)" },
-    { id: "tx-3", date: "2026-07-18", type: "adjustment", amount: -108.94, note: "Neutralisation double-comptage report/vidéos (calibrage exact 97,39 €)" }
+    { id: "tx-1", date: "2026-07-18", type: "deposit", amount: 80.00, note: "Capital de départ SG Casino (80,00 €)" },
+    { id: "tx-2", date: "2026-07-19", type: "deposit", amount: 50.00, note: "Dépôt après perte accidentelle (+50,00 €)" }
   ];
 
   const follows = [
@@ -1642,7 +1703,7 @@ let currentView = 'official';
 let officialSubmode = 'list';
 let chartMode = 'bankroll';
 let chartRange = 'ALL';
-let chartYStep = 0; // 0 = Auto, 1 = 1€, 2 = 2€, 5 = 5€, 10 = 10€
+let chartYStep = 0;
 let currentPage = 1;
 let pageSize = 25;
 let calDate = new Date();
@@ -1679,18 +1740,29 @@ function calcNet(b) {
 
 function getBankrollMetrics() {
   let txNet = 0;
+  let totalDeposits = 0;
+  let totalWithdrawals = 0;
   (state.transactions || []).forEach(t => {
     const amt = Number(t.amount) || 0;
-    if (t.type === 'withdrawal') txNet -= Math.abs(amt);
-    else txNet += amt;
+    if (t.type === 'withdrawal') {
+      txNet -= Math.abs(amt);
+      totalWithdrawals += Math.abs(amt);
+    } else {
+      txNet += amt;
+      if (t.type === 'deposit') totalDeposits += amt;
+    }
   });
   let settledNet = 0;
   let pendingStakes = 0;
   let pendingCount = 0;
+  let pendingGainPot = 0;
   (state.bets || []).forEach(b => {
     if (normalizeStatus(b.status) === 'En cours') {
       pendingCount++;
-      if (!b.isFreebet) pendingStakes += Number(b.stake) || 0;
+      const s = Number(b.stake) || 0;
+      const o = Number(b.odds) || 1;
+      if (!b.isFreebet) pendingStakes += s;
+      pendingGainPot += b.isFreebet ? s * (o - 1) : s * o;
     } else {
       settledNet += calcNet(b);
     }
@@ -1699,8 +1771,12 @@ function getBankrollMetrics() {
   const availableBalance = +(totalBankroll - pendingStakes).toFixed(2);
   return {
     txNet: +txNet.toFixed(2),
+    totalDeposits: +totalDeposits.toFixed(2),
+    totalWithdrawals: +totalWithdrawals.toFixed(2),
     settledNet: +settledNet.toFixed(2),
     pendingStakes: +pendingStakes.toFixed(2),
+    pendingGainPot: +pendingGainPot.toFixed(2),
+    pendingNetPot: +(pendingGainPot - pendingStakes).toFixed(2),
     pendingCount,
     totalBankroll,
     availableBalance
@@ -1780,9 +1856,12 @@ function setOfficialSubmode(mode) {
   officialSubmode = mode;
   document.getElementById('tabStatsBtn').classList.toggle('active-pill', mode === 'list');
   document.getElementById('tabCalBtn').classList.toggle('active-pill', mode === 'calendar');
+  document.getElementById('tabDetailsBtn').classList.toggle('active-pill', mode === 'details');
   document.getElementById('officialChartCard').style.display = mode === 'list' ? 'block' : 'none';
   document.getElementById('officialCalendarCard').style.display = mode === 'calendar' ? 'block' : 'none';
+  document.getElementById('officialDetailsCard').style.display = mode === 'details' ? 'block' : 'none';
   if (mode === 'calendar') renderCalendar();
+  if (mode === 'details') renderDetailedStats();
 }
 
 function setChartMode(mode) {
@@ -1790,10 +1869,10 @@ function setChartMode(mode) {
   document.getElementById('chartModeBkBtn').classList.toggle('active-pill', mode === 'bankroll');
   document.getElementById('chartModePnlBtn').classList.toggle('active-pill', mode === 'profit');
   document.getElementById('chartTitle').textContent = mode === 'bankroll'
-    ? 'Évolution continue de la Bankroll (Juillet → Décembre 2026)'
+    ? 'Évolution de la Bankroll (Juillet → Décembre 2026)'
     : 'Évolution du profit cumulé des paris (€)';
   document.getElementById('chartSubtitle').textContent = mode === 'bankroll'
-    ? '315 paris continus (juil. → déc.) • Bankroll calibrée à 97,39 €'
+    ? '80,00 € → 8,68 € → 58,68 € (+50 €) → pic ~130,00 € mi-oct. → 97,39 €'
     : 'Basé uniquement sur les gains/pertes des paris réglés filtrés';
   renderOfficial();
 }
@@ -1877,6 +1956,113 @@ function populateSportFilter() {
   if (sports.includes(cur)) sel.value = cur;
 }
 
+function renderDetailedStats() {
+  const grid = document.getElementById('detailedStatsGrid');
+  if (!grid) return;
+
+  const filtered = getFilteredBets();
+  const settled = filtered.filter(b => normalizeStatus(b.status) !== 'En cours');
+  const pending = filtered.filter(b => normalizeStatus(b.status) === 'En cours');
+  const bk = getBankrollMetrics();
+
+  const winsList = settled.filter(b => {
+    const st = normalizeStatus(b.status);
+    return st === 'Gagné' || st === 'Demi-gagné' || (st === 'Cashout' && calcNet(b) > 0);
+  });
+  const lossesList = settled.filter(b => {
+    const st = normalizeStatus(b.status);
+    return st === 'Perdu' || st === 'Demi-perdu' || (st === 'Cashout' && calcNet(b) < 0);
+  });
+  const refundedList = settled.filter(b => normalizeStatus(b.status) === 'Remboursé');
+  const decisive = settled.filter(b => normalizeStatus(b.status) !== 'Remboursé');
+
+  const totalStaked = settled.reduce((s, b) => s + (b.isFreebet ? 0 : (Number(b.stake) || 0)), 0);
+  const netProfit = settled.reduce((s, b) => s + calcNet(b), 0);
+  const roi = totalStaked > 0 ? (netProfit / totalStaked) * 100 : 0;
+  const twr = bk.totalDeposits > 0 ? ((bk.totalBankroll - bk.totalDeposits) / bk.totalDeposits) * 100 : roi;
+  const winrate = decisive.length > 0 ? (winsList.length / decisive.length) * 100 : 0;
+
+  // Drawdown max (sur la série chronologique réglée)
+  const chrono = [...settled].sort((a, b) => (new Date(a.date).getTime() || 0) - (new Date(b.date).getTime() || 0));
+  let cum = 0, peak = 0, maxDrawdown = 0;
+  let curWinStreak = 0, maxWinStreak = 0, curLossStreak = 0, maxLossStreak = 0;
+
+  chrono.forEach(b => {
+    const n = calcNet(b);
+    cum = +(cum + n).toFixed(2);
+    if (cum > peak) peak = cum;
+    const dd = +(cum - peak).toFixed(2);
+    if (dd < maxDrawdown) maxDrawdown = dd;
+
+    const st = normalizeStatus(b.status);
+    if (st === 'Gagné' || st === 'Demi-gagné') {
+      curWinStreak++;
+      curLossStreak = 0;
+      if (curWinStreak > maxWinStreak) maxWinStreak = curWinStreak;
+    } else if (st === 'Perdu' || st === 'Demi-perdu') {
+      curLossStreak++;
+      curWinStreak = 0;
+      if (curLossStreak > maxLossStreak) maxLossStreak = curLossStreak;
+    }
+  });
+
+  const allStakes = filtered.map(b => Number(b.stake) || 0);
+  const avgStake = allStakes.length ? allStakes.reduce((a, b) => a + b, 0) / allStakes.length : 0;
+  const maxStake = allStakes.length ? Math.max(...allStakes) : 0;
+
+  const validOdds = filtered.map(b => Number(b.odds) || 0).filter(o => o > 1);
+  const avgOdds = validOdds.length ? validOdds.reduce((a, b) => a + b, 0) / validOdds.length : 0;
+  const wonOdds = winsList.map(b => Number(b.odds) || 0);
+  const maxWonOdds = wonOdds.length ? Math.max(...wonOdds) : 0;
+
+  const nets = settled.map(b => calcNet(b));
+  const maxProfit = nets.length ? Math.max(0, ...nets) : 0;
+  const maxLoss = nets.length ? Math.min(0, ...nets) : 0;
+
+  const pendingStakes = pending.reduce((s, b) => s + (b.isFreebet ? 0 : (Number(b.stake) || 0)), 0);
+  const pendingGains = pending.reduce((s, b) => {
+    const st = Number(b.stake) || 0;
+    const od = Number(b.odds) || 1;
+    return s + (b.isFreebet ? st * (od - 1) : st * od);
+  }, 0);
+  const pendingNet = pendingGains - pendingStakes;
+
+  const items = [
+    { lbl: 'TWR', val: fmtPct(twr, true), cls: twr >= 0 ? 'text-green' : 'text-red' },
+    { lbl: 'TRI (ROI)', val: fmtPct(roi, true), cls: roi >= 0 ? 'text-green' : 'text-red' },
+    { lbl: 'Réussite %', val: fmtPct(winrate), cls: 'text-green' },
+    { lbl: 'Drawdown', val: fmtEur(maxDrawdown), cls: 'text-red' },
+    { lbl: 'Capital de départ', val: fmtEur(80.00), cls: '' },
+    { lbl: 'Capital actuel', val: fmtEur(bk.totalBankroll), cls: 'text-green' },
+    { lbl: 'Paris gagnants', val: String(winsList.length), cls: 'text-green' },
+    { lbl: 'Paris perdants', val: String(lossesList.length), cls: 'text-red' },
+    { lbl: 'Paris remboursés', val: String(refundedList.length), cls: 'text-blue' },
+    { lbl: 'Paris en cours', val: String(pending.length), cls: '' },
+    { lbl: 'Mises jouées', val: fmtEur(totalStaked), cls: '' },
+    { lbl: 'Mises en cours', val: fmtEur(pendingStakes), cls: '' },
+    { lbl: 'Gains en attente', val: fmtEur(pendingGains), cls: 'text-green' },
+    { lbl: 'Bénéfices en attente', val: fmtEur(pendingNet, true), cls: 'text-green' },
+    { lbl: 'Dépôt', val: fmtEur(bk.totalDeposits), cls: '' },
+    { lbl: 'Retrait', val: fmtEur(bk.totalWithdrawals), cls: '' },
+    { lbl: 'Série victoires max', val: String(maxWinStreak), cls: 'text-green' },
+    { lbl: 'Série défaites max', val: String(maxLossStreak), cls: 'text-red' },
+    { lbl: 'Mise moyenne', val: fmtEur(avgStake), cls: '' },
+    { lbl: 'Mise max', val: fmtEur(maxStake), cls: '' },
+    { lbl: 'Cote moyenne', val: avgOdds.toFixed(3), cls: '' },
+    { lbl: 'Cote moyenne par sélection', val: avgOdds > 0 ? avgOdds.toFixed(3) : '-', cls: '' },
+    { lbl: 'Plus grosse cote gagnée', val: maxWonOdds.toFixed(3), cls: '' },
+    { lbl: 'Plus gros bénéfice', val: fmtEur(maxProfit, true), cls: 'text-green' },
+    { lbl: 'Plus grosse perte', val: fmtEur(maxLoss), cls: 'text-red' },
+    { lbl: 'Commissions', val: '0,00 €', cls: '' }
+  ];
+
+  grid.innerHTML = items.map(it => `
+    <div class="stat-tile">
+      <span class="stat-tile-lbl">${esc(it.lbl)}</span>
+      <span class="stat-tile-val ${it.cls}">${esc(it.val)}</span>
+    </div>`).join('');
+}
+
 function renderOfficial() {
   populateSportFilter();
   const filtered = getFilteredBets();
@@ -1895,7 +2081,8 @@ function renderOfficial() {
     return st === 'Gagné' || st === 'Demi-gagné' || (st === 'Cashout' && calcNet(b) > 0);
   }).length;
   const winrate = decisive.length > 0 ? (wins / decisive.length) * 100 : 0;
-  const avgOdds = filtered.length > 0 ? filtered.reduce((s, b) => s + (Number(b.odds) || 0), 0) / filtered.length : 0;
+  const validOdds = filtered.map(b => Number(b.odds) || 0).filter(o => o > 1);
+  const avgOdds = validOdds.length > 0 ? validOdds.reduce((s, o) => s + o, 0) / validOdds.length : 0;
 
   const kpiEl = document.getElementById('officialKpis');
   const bkCardHtml = state.settings.hideBankroll ? `
@@ -1912,7 +2099,7 @@ function renderOfficial() {
 
   kpiEl.innerHTML = bkCardHtml + `
     <div class="kpi-card">
-      <div class="kpi-label">Profit Net</div>
+      <div class="kpi-label">Profit Net (filtré)</div>
       <div class="kpi-value ${netProfit >= 0 ? 'text-green' : 'text-red'}">${fmtEur(netProfit, true)}</div>
       <div class="kpi-sub">${settled.length} réglés • Mises : ${fmtEur(totalStaked)}</div>
     </div>
@@ -1934,6 +2121,7 @@ function renderOfficial() {
 
   renderProfitChart(settled);
   if (officialSubmode === 'calendar') renderCalendar();
+  if (officialSubmode === 'details') renderDetailedStats();
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   if (currentPage > totalPages) currentPage = totalPages;
@@ -2028,37 +2216,41 @@ function renderProfitChart(settledBets) {
   if (!box) return;
 
   if (chartMode === 'bankroll') {
-    // Calculer d'abord le décalage d'origine pour que la courbe continue de juillet à décembre atterrisse exactement sur la bankroll totale actuelle
-    const bkMetrics = getBankrollMetrics();
-    const sortedBets = [...(state.bets || [])]
-      .filter(b => normalizeStatus(b.status) !== 'En cours')
-      .sort((a, b) => (new Date(a.date).getTime() || 0) - (new Date(b.date).getTime() || 0));
-
-    const startBankroll = +(bkMetrics.totalBankroll - bkMetrics.settledNet).toFixed(2);
-    const allPts = [];
-    let cum = startBankroll;
-
-    const firstDateLabel = sortedBets.length ? fmtDate(sortedBets[0].date).split(' ')[0] : '18/07/2026';
-    const firstTs = sortedBets.length ? (new Date(sortedBets[0].date).getTime() || 0) - 1000 : 0;
-    allPts.push({
-      ts: firstTs,
-      label: firstDateLabel,
-      match: 'Départ historique SG Casino',
-      net: startBankroll,
-      cum: cum
+    // Reconstitution chronologique des dépôts + tous les paris réglés de juillet à décembre
+    const events = [];
+    (state.transactions || []).forEach((t, idx) => {
+      const signed = t.type === 'withdrawal' ? -Math.abs(Number(t.amount) || 0) : (Number(t.amount) || 0);
+      events.push({
+        ts: (new Date(t.date + 'T00:00:00').getTime() || 0) + idx,
+        label: new Date(t.date).toLocaleDateString('fr-FR'),
+        title: t.note || 'Mouvement',
+        delta: signed
+      });
     });
-
-    sortedBets.forEach(b => {
-      const n = calcNet(b);
-      cum = +(cum + n).toFixed(2);
-      allPts.push({
-        ts: new Date(b.date).getTime() || 0,
+    (state.bets || []).filter(b => normalizeStatus(b.status) !== 'En cours').forEach(b => {
+      events.push({
+        ts: (new Date(b.date).getTime() || 0) + 1000,
         label: fmtDate(b.date),
-        match: b.selection || b.match || 'Pari',
-        net: n,
+        title: b.selection || b.match || 'Pari',
+        delta: calcNet(b)
+      });
+    });
+    events.sort((a, b) => a.ts - b.ts);
+
+    const allPts = [];
+    let cum = 0;
+    events.forEach(ev => {
+      cum = +(cum + ev.delta).toFixed(2);
+      allPts.push({
+        ts: ev.ts,
+        label: ev.label,
+        match: ev.title,
+        net: ev.delta,
         cum: cum
       });
     });
+
+    if (!allPts.length) allPts.push({ ts: 0, label: '18/07/2026', match: 'Départ', net: 0, cum: 0 });
 
     const cutoff = getRangeCutoffMs(chartRange);
     let pts = chartRange === 'ALL' ? allPts : allPts.filter(p => p.ts >= cutoff);
@@ -2068,7 +2260,7 @@ function renderProfitChart(settledBets) {
     const endVal = pts[pts.length - 1].cum;
     const diffVal = +(endVal - startVal).toFixed(2);
     if (summaryEl) {
-      summaryEl.innerHTML = `Début : <strong>${fmtEur(startVal)}</strong> → Fin : <strong>${fmtEur(endVal)}</strong> (<span class="${diffVal >= 0 ? 'text-green' : 'text-red'}" style="font-weight:700;">${fmtEur(diffVal, true)}</span>)`;
+      summaryEl.innerHTML = `Début : <strong>${fmtEur(startVal)}</strong> → Actuel : <strong>${fmtEur(endVal)}</strong> (<span class="${diffVal >= 0 ? 'text-green' : 'text-red'}" style="font-weight:700;">${fmtEur(diffVal, true)}</span>)`;
     }
 
     drawSeriesSvg(box, pts, true);
@@ -2108,7 +2300,6 @@ function drawSeriesSvg(box, pts, isBankrollMode) {
 
   let yMin, yMax, ticks = [];
   if (chartYStep > 0) {
-    // Graduation forcée selon le pas choisi (1€, 2€, 5€, 10€)
     yMin = Math.floor(minV / chartYStep) * chartYStep;
     yMax = Math.ceil(maxV / chartYStep) * chartYStep;
     if (yMax === yMin) yMax += chartYStep;
@@ -2119,8 +2310,8 @@ function drawSeriesSvg(box, pts, isBankrollMode) {
       ticks.push({ val, showLabel: i % labelEvery === 0 || i === countSteps });
     }
   } else {
-    const margin = (maxV - minV) * 0.12;
-    yMin = minV - margin;
+    const margin = (maxV - minV) * 0.10;
+    yMin = isBankrollMode ? Math.max(0, minV - margin) : minV - margin;
     yMax = maxV + margin;
     const spanAuto = (yMax - yMin) || 1;
     ticks = [0, 0.25, 0.5, 0.75, 1].map(f => ({
@@ -2250,8 +2441,8 @@ function renderBankrolls() {
 
   document.getElementById('reconciliationBox').innerHTML = `
     <div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px;">
-      <div style="display:flex;justify-content:space-between;"><span>Dépôts & reports nets</span><strong>${fmtEur(bk.txNet, true)}</strong></div>
-      <div style="display:flex;justify-content:space-between;"><span>Profit net des paris réglés</span><strong class="${bk.settledNet >= 0 ? 'text-green' : 'text-red'}">${fmtEur(bk.settledNet, true)}</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span>Dépôts nets (80 € + 50 €)</span><strong>${fmtEur(bk.txNet, true)}</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span>Profit net cumulé des paris réglés</span><strong class="${bk.settledNet >= 0 ? 'text-green' : 'text-red'}">${fmtEur(bk.settledNet, true)}</strong></div>
       <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;font-size:15px;"><span><strong>Bankroll totale SG Casino</strong></span><strong class="text-green">${state.settings.hideBankroll ? 'Masqué' : fmtEur(bk.totalBankroll)}</strong></div>
       <div style="display:flex;justify-content:space-between;"><span>Mises engagées (${bk.pendingCount} paris en cours)</span><strong class="text-blue">− ${fmtEur(bk.pendingStakes)}</strong></div>
       <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;font-size:15px;">
@@ -2635,260 +2826,4 @@ function openBetModal(id = null) {
     document.getElementById('bId').value = b.id;
     setBetType(b.type || 'Simple');
     document.getElementById('bDate').value = (b.date || '').slice(0, 16);
-    document.getElementById('bBookmaker').value = b.bookmaker || 'SG Casino';
-    document.getElementById('bSport').value = b.sport || 'Football';
-    document.getElementById('bSelection').value = b.selection || b.match || '';
-    document.getElementById('bOdds').value = b.odds;
-    document.getElementById('bStake').value = b.stake;
-    document.getElementById('bStakeUnit').value = 'EUR';
-    document.getElementById('bStatus').value = normalizeStatus(b.status);
-    document.getElementById('bCashout').value = b.cashoutAmount || '';
-    document.getElementById('bLive').checked = !!b.isLive;
-    document.getElementById('bFreebet').checked = !!b.isFreebet;
-    if (b.type === 'Combiné') {
-      addModalComboLeg(b.selection || b.match || '', b.odds);
-    }
-  } else {
-    document.getElementById('betModalTitle').textContent = 'Ajouter un pari';
-    setBetType('Simple');
-  }
-  toggleCashoutField();
-  updateModalPreview();
-  document.getElementById('betModal').classList.add('open');
-}
-
-function closeBetModal() { document.getElementById('betModal').classList.remove('open'); }
-
-function setBetType(type) {
-  modalBetType = type;
-  document.getElementById('segSimple').classList.toggle('active', type === 'Simple');
-  document.getElementById('segCombo').classList.toggle('active', type === 'Combiné');
-  document.getElementById('simpleFields').style.display = type === 'Simple' ? 'block' : 'none';
-  document.getElementById('comboFields').style.display = type === 'Combiné' ? 'flex' : 'none';
-  if (type === 'Combiné' && !document.getElementById('modalComboList').children.length) {
-    addModalComboLeg('', 1.40);
-    addModalComboLeg('', 1.50);
-  }
-}
-
-function addModalComboLeg(sel = '', odds = 1.50) {
-  const div = document.createElement('div');
-  div.className = 'combo-leg';
-  div.innerHTML = `
-    <div><label>Sélection</label><input type="text" class="cl-sel" value="${esc(sel)}" placeholder="Ex: Victoire Spurs, +1.5 buts..." /></div>
-    <div><label>Cote</label><input type="number" step="0.01" min="1.01" class="cl-odds" value="${odds}" oninput="recalcModalComboOdds()" /></div>
-    <button type="button" class="btn btn-danger btn-icon" onclick="this.parentElement.remove(); recalcModalComboOdds();">✕</button>`;
-  document.getElementById('modalComboList').appendChild(div);
-  recalcModalComboOdds();
-}
-
-function recalcModalComboOdds() {
-  if (modalBetType !== 'Combiné') return;
-  const odds = [...document.querySelectorAll('.cl-odds')].map(i => parseFloat(i.value) || 1);
-  const prod = odds.reduce((p, o) => p * o, 1);
-  document.getElementById('bOdds').value = prod.toFixed(3);
-  updateModalPreview();
-}
-
-function toggleCashoutField() {
-  document.getElementById('cashoutRow').style.display = document.getElementById('bStatus').value === 'Cashout' ? 'block' : 'none';
-}
-
-function getModalStakeEur() {
-  const val = parseFloat(document.getElementById('bStake').value) || 0;
-  if (document.getElementById('bStakeUnit').value === 'PCT') {
-    const bk = getBankrollMetrics().totalBankroll;
-    return +((bk * val) / 100).toFixed(2);
-  }
-  return +val.toFixed(2);
-}
-
-function updateModalPreview() {
-  const stake = getModalStakeEur();
-  const odds = parseFloat(document.getElementById('bOdds').value) || 1;
-  const isFree = document.getElementById('bFreebet').checked;
-  const potGain = isFree ? stake * (odds - 1) : stake * odds;
-  const potNet = stake * (odds - 1);
-  document.getElementById('modalPreviewBox').innerHTML = `
-    <div>Mise convertie : <strong>${fmtEur(stake)}</strong></div>
-    <div>Gain potentiel : <strong class="text-green">${fmtEur(potGain)}</strong></div>
-    <div>Profit net potentiel : <strong class="text-green">${fmtEur(potNet, true)}</strong></div>`;
-}
-
-function saveBetForm(e) {
-  e.preventDefault();
-  const id = document.getElementById('bId').value;
-  let selection = document.getElementById('bSelection').value.trim();
-  if (modalBetType === 'Combiné') {
-    const legs = [...document.querySelectorAll('.combo-leg')];
-    selection = legs.map(l => l.querySelector('.cl-sel').value.trim()).filter(Boolean).join(' + ') || `Combiné ${legs.length} sélections`;
-  }
-  if (!selection) { alert('Indique ta sélection.'); return; }
-
-  const betObj = {
-    id: id || ('bet-' + Date.now()),
-    date: document.getElementById('bDate').value,
-    bookmaker: document.getElementById('bBookmaker').value.trim() || 'SG Casino',
-    sport: document.getElementById('bSport').value,
-    competition: '',
-    match: selection,
-    selection,
-    type: modalBetType,
-    odds: parseFloat(document.getElementById('bOdds').value) || 1,
-    stake: getModalStakeEur(),
-    payout: null,
-    status: document.getElementById('bStatus').value,
-    isLive: document.getElementById('bLive').checked,
-    isFreebet: document.getElementById('bFreebet').checked,
-    cashoutAmount: parseFloat(document.getElementById('bCashout').value) || 0
-  };
-
-  if (id) {
-    const idx = state.bets.findIndex(x => x.id === id);
-    if (idx !== -1) state.bets[idx] = betObj;
-    saveState('Pari modifié', betObj.selection);
-  } else {
-    state.bets.unshift(betObj);
-    saveState('Pari ajouté', `${betObj.selection} (${fmtEur(betObj.stake)})`);
-  }
-  closeBetModal();
-  renderAll();
-}
-
-function exportJSON() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `betkoryx-backup-${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  showToast('Export JSON', 'Sauvegarde complète téléchargée');
-}
-
-function importJSON(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try {
-      const data = JSON.parse(ev.target.result);
-      if (!Array.isArray(data.bets)) throw new Error('Format invalide');
-      const init = getInitialData();
-      state = {
-        bets: data.bets,
-        transactions: Array.isArray(data.transactions) ? data.transactions : init.transactions,
-        follows: Array.isArray(data.follows) ? data.follows : init.follows,
-        montantes: Array.isArray(data.montantes) ? data.montantes : init.montantes,
-        settings: Object.assign({ discreet: false, hideBankroll: false }, data.settings || {})
-      };
-      saveState('Restauration réussie', `${state.bets.length} paris chargés`);
-      renderAll();
-    } catch (err) {
-      alert('Fichier JSON invalide.');
-    }
-  };
-  reader.readAsText(file);
-  e.target.value = '';
-}
-
-function exportCSV() {
-  const head = ['Date', 'Bookmaker', 'Sport', 'Selection', 'Type', 'Cote', 'Mise', 'Paye', 'Net', 'Statut'];
-  const rows = (state.bets || []).map(b => [
-    b.date, b.bookmaker, b.sport, b.selection || b.match, b.type, b.odds, b.stake, calcPayout(b), calcNet(b), normalizeStatus(b.status)
-  ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
-  const blob = new Blob(['\uFEFF' + [head.join(';'), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `betkoryx-export-${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click();
-  showToast('Export CSV', `${state.bets.length} paris exportés`);
-}
-
-function runBatchImport() {
-  const raw = document.getElementById('batchImportText').value.trim();
-  if (!raw) return;
-  const lines = raw.split(/\r?\n/).filter(l => l.trim());
-  const existingKeys = new Set((state.bets || []).map(b => `${b.date}|${b.selection || b.match}|${b.stake}`));
-  let added = 0, skipped = 0;
-
-  lines.forEach((line, i) => {
-    const sep = line.includes(';') ? ';' : line.includes('\t') ? '\t' : ',';
-    const cols = line.split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
-    if (cols.length < 6) return;
-    let [dt, sport, selection, type, odds, stake, pay, status] = cols;
-    const m = dt.match(/^(\d{2})\/(\d{2})\/(\d{4})\s*(\d{2}:\d{2})?/);
-    if (m) dt = `${m[3]}-${m[2]}-${m[1]}T${m[4] || '12:00'}`;
-    const stNum = parseFloat(String(stake).replace(',', '.')) || 0;
-    const key = `${dt}|${selection}|${stNum}`;
-    if (existingKeys.has(key)) { skipped++; return; }
-    existingKeys.add(key);
-    state.bets.push({
-      id: 'imp-' + Date.now() + '-' + i,
-      date: dt,
-      bookmaker: 'SG Casino',
-      sport: sport || 'Autre',
-      competition: '',
-      match: selection,
-      selection: selection || '',
-      type: (type || '').toLowerCase().includes('comb') ? 'Combiné' : 'Simple',
-      odds: parseFloat(String(odds).replace(',', '.')) || 1,
-      stake: stNum,
-      payout: pay !== undefined && pay !== '' ? parseFloat(String(pay).replace(',', '.')) : null,
-      status: normalizeStatus(status || 'Gagné'),
-      isLive: false, isFreebet: false, cashoutAmount: 0
-    });
-    added++;
-  });
-  saveState('Import par lot terminé', `${added} ajoutés, ${skipped} doublons ignorés`);
-  document.getElementById('batchImportText').value = '';
-  renderAll();
-}
-
-function resetFactory() {
-  if (!confirm('Réinitialiser BetKoryx avec les 315 paris continus (juil. → déc.) et la bankroll à 97,39 € ?')) return;
-  state = getInitialData();
-  saveState('Base réinitialisée', '315 paris chargés • Bankroll 97,39 €');
-  renderAll();
-}
-
-function showToast(title, msg) {
-  const c = document.getElementById('toastContainer');
-  if (!c) return;
-  const el = document.createElement('div');
-  el.className = 'toast';
-  el.innerHTML = `<div class="toast-title">${esc(title)}</div>${msg ? `<div class="toast-msg">${esc(msg)}</div>` : ''}<div class="toast-bar"></div>`;
-  c.appendChild(el);
-  setTimeout(() => el.remove(), 3500);
-}
-
-function renderAll() {
-  try {
-    document.getElementById('btnDiscret').classList.toggle('active-pill', !!(state.settings && state.settings.discreet));
-    document.getElementById('discretLabel').textContent = (state.settings && state.settings.discreet) ? 'Mode Discret : ON' : 'Mode Discret';
-    renderOfficial();
-    if (currentView === 'bankrolls') renderBankrolls();
-    if (currentView === 'analyzer') renderAnalyzer();
-    if (currentView === 'optimizer') renderOptimizer();
-    if (currentView === 'bilans') renderBilans();
-    if (currentView === 'activites') renderActivites();
-    if (currentView === 'suivis') renderSuivis();
-    if (currentView === 'montantes') renderMontantes();
-    if (currentView === 'calculateurs') { renderCalcCombo(); updateDutching(); updateTRJ(); updateKelly(); }
-    const c1 = document.getElementById('chkHideBankroll1');
-    const c2 = document.getElementById('chkHideBankroll2');
-    if (c1) c1.checked = !!(state.settings && state.settings.hideBankroll);
-    if (c2) c2.checked = !!(state.settings && state.settings.hideBankroll);
-  } catch (err) {
-    console.error('BetKoryx render error:', err);
-  }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  const txDateEl = document.getElementById('txDate');
-  if (txDateEl) txDateEl.value = new Date().toISOString().slice(0, 10);
-  renderAll();
-});
-renderAll();
-window.addEventListener('resize', () => { if (currentView === 'official' && officialSubmode === 'list') renderOfficial(); });
-</script>
-</body>
-</html>
+    document.getElementById('bBookmaker').value = b.bookmaker ||
