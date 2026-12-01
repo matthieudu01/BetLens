@@ -364,13 +364,14 @@
       font-weight: 700;
       border-radius: 99px;
       cursor: pointer;
+      border: 1px solid transparent;
     }
-    .st-Gagné { background: var(--accent-green-bg); color: var(--accent-green); border-color: rgba(16, 185, 129, 0.35); }
+    .st-Gagne { background: var(--accent-green-bg); color: var(--accent-green); border-color: rgba(16, 185, 129, 0.35); }
     .st-Perdu { background: var(--accent-red-bg); color: var(--accent-red); border-color: rgba(239, 68, 68, 0.35); }
-    .st-En\ cours { background: var(--accent-blue-bg); color: #60a5fa; border-color: rgba(59, 130, 246, 0.35); }
-    .st-Remboursé { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.3); }
+    .st-Encours { background: var(--accent-blue-bg); color: #60a5fa; border-color: rgba(59, 130, 246, 0.35); }
+    .st-Rembourse { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.3); }
     .st-Cashout { background: var(--accent-amber-bg); color: var(--accent-amber); border-color: rgba(245, 158, 11, 0.35); }
-    .st-Demi-gagné { background: rgba(16, 185, 129, 0.08); color: #34d399; border-color: rgba(16, 185, 129, 0.25); }
+    .st-Demi-gagne { background: rgba(16, 185, 129, 0.08); color: #34d399; border-color: rgba(16, 185, 129, 0.25); }
     .st-Demi-perdu { background: rgba(239, 68, 68, 0.08); color: #f87171; border-color: rgba(239, 68, 68, 0.25); }
 
     .pagination {
@@ -1152,85 +1153,131 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betkoryx_state_v1';
+const STORAGE_KEY = 'betkoryx_state_v2';
 
 function getInitialData() {
   return {
-    "bets": [
-      { "id": "bet-1795997631756", "date": "2026-11-30T00:13", "bookmaker": "SG Casino", "sport": "Football", "competition": "", "match": "liverpool", "selection": "liverpool", "type": "Simple", "odds": 1.37, "stake": 1.5, "payout": null, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "bet-1795997603687", "date": "2026-11-30T00:13", "bookmaker": "SG Casino", "sport": "Football", "competition": "", "match": "buteur isak", "selection": "buteur isak", "type": "Simple", "odds": 2.5, "stake": 1, "payout": null, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "bet-1795997586369", "date": "2026-11-30T00:12", "bookmaker": "SG Casino", "sport": "Football", "competition": "", "match": "nul valence", "selection": "nul valence", "type": "Simple", "odds": 3, "stake": 1, "payout": null, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "bet-1795997563268", "date": "2026-11-30T00:12", "bookmaker": "SG Casino", "sport": "Football", "competition": "", "match": "aja et barça", "selection": "aja et barça", "type": "Simple", "odds": 1.575, "stake": 1.5, "payout": null, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "bet-1795997535078", "date": "2026-11-30T00:12", "bookmaker": "SG Casino", "sport": "Football", "competition": "", "match": "barça", "selection": "barça", "type": "Simple", "odds": 1.8, "stake": 2.5, "payout": null, "status": "Remboursé", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "bet-1795997516501", "date": "2026-11-30T00:11", "bookmaker": "SG Casino", "sport": "Football", "competition": "", "match": "man city et fulham", "selection": "man city et fulham", "type": "Simple", "odds": 1.662, "stake": 2, "payout": null, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "bet-1795997486044", "date": "2026-11-30T00:11", "bookmaker": "SG Casino", "sport": "Football", "competition": "", "match": "man city", "selection": "man city", "type": "Simple", "odds": 1.8, "stake": 0.1, "payout": null, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "bet-1795997473556", "date": "2026-11-30T00:10", "bookmaker": "SG Casino", "sport": "Football", "competition": "", "match": "leverkusen", "selection": "leverkusen", "type": "Simple", "odds": 1.8, "stake": 0.1, "payout": null, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "bet-1795997450006", "date": "2026-11-30T00:10", "bookmaker": "SG Casino", "sport": "Football", "competition": "", "match": "combi foot", "selection": "combi foot", "type": "Simple", "odds": 1.61, "stake": 1, "payout": null, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "bet-1795997412970", "date": "2026-11-30T00:09", "bookmaker": "SG Casino", "sport": "Football", "competition": "", "match": "ol et arselnal +1.5nuty dans les 2 match", "selection": "ol et arselnal +1.5nuty dans les 2 match", "type": "Simple", "odds": 1.55, "stake": 2, "payout": null, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "bet-1795997347225", "date": "2026-11-30T00:08", "bookmaker": "SG Casino", "sport": "Football", "competition": "", "match": "ol maqrque 2 mt et la vic de lyon", "selection": "ol maqrque 2 mt et la vic de lyon", "type": "Simple", "odds": 4.26, "stake": 0.1, "payout": null, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "bet-1795997308856", "date": "2026-11-30T00:08", "bookmaker": "SG Casino", "sport": "Rugby", "competition": "", "match": "try louis biel", "selection": "try louis biel", "type": "Simple", "odds": 2, "stake": 0.1, "payout": null, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "bet-1795997272123", "date": "2026-11-30T00:07", "bookmaker": "SG Casino", "sport": "Basket", "competition": "", "match": "victoire nyc", "selection": "victoire nyc", "type": "Simple", "odds": 1.66, "stake": 1, "payout": 0, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "bet-1795997252978", "date": "2026-11-30T00:07", "bookmaker": "SG Casino", "sport": "Basket", "competition": "", "match": "jalen 1.5 3 pts et 9.5rebonds de kat", "selection": "jalen 1.5 3 pts et 9.5rebonds de kat", "type": "Simple", "odds": 1.52, "stake": 1, "payout": 0, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "bet-1795997202025", "date": "2026-11-30T00:06", "bookmaker": "SG Casino", "sport": "Basket", "competition": "", "match": "D MITCHEL HEAT +5.5 P", "selection": "D MITCHEL HEAT +5.5 P", "type": "Simple", "odds": 1.5, "stake": 1, "payout": null, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "bet-1795990425140", "date": "2026-11-29T22:12", "bookmaker": "SG Casino", "sport": "Basket", "competition": "", "match": "victoire spurs", "selection": "victoire spurs", "type": "Simple", "odds": 1.61, "stake": 1, "payout": null, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "act-02", "date": "2026-11-28T17:59", "bookmaker": "SG Casino", "sport": "Football", "competition": "Premier League", "match": "Everton vs. Liverpool", "selection": "Simple (Gain pot. 2,50 €)", "type": "Simple", "odds": 2.5, "stake": 1, "payout": null, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "act-03", "date": "2026-09-28T20:21", "bookmaker": "SG Casino", "sport": "Basket", "competition": "NBA 2026/27", "match": "NBA 2026/27 - Victoires - San Antonio Spurs", "selection": "Saison régulière (Gain pot. 1,70 €)", "type": "Simple", "odds": 1.7, "stake": 1, "payout": null, "status": "En cours", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "act-04", "date": "2026-09-28T20:21", "bookmaker": "SG Casino", "sport": "Basket", "competition": "NBA 2026/27", "match": "NBA 2026/27 - Victoires - Oklahoma City Thunder", "selection": "Saison régulière (Gain pot. 1,75 €)", "type": "Simple", "odds": 1.75, "stake": 1, "payout": null, "status": "En cours", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "act-05", "date": "2026-08-20T19:29", "bookmaker": "SG Casino", "sport": "Football", "competition": "Bundesliga 2026/27", "match": "Bundesliga 2026/27 - Ordre exact", "selection": "Long terme (Gain pot. 3,25 €)", "type": "Simple", "odds": 3.25, "stake": 1, "payout": null, "status": "En cours", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "act-06", "date": "2026-08-20T19:27", "bookmaker": "SG Casino", "sport": "Football", "competition": "Premier League 2026/27", "match": "Premier League 2026/27 - Top 4", "selection": "Long terme (Gain pot. 1,60 €)", "type": "Simple", "odds": 1.6, "stake": 1, "payout": null, "status": "En cours", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "act-07", "date": "2026-08-20T19:26", "bookmaker": "SG Casino", "sport": "Football", "competition": "Premier League 2026/27", "match": "Premier League 2026/27 - Top 4 (#2)", "selection": "Long terme (Gain pot. 0,34 €)", "type": "Simple", "odds": 1.7, "stake": 0.2, "payout": null, "status": "En cours", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "act-08", "date": "2026-08-20T19:26", "bookmaker": "SG Casino", "sport": "Football", "competition": "Premier League 2026/27", "match": "Premier League 2026/27 - Top 6", "selection": "Long terme (Gain pot. 0,34 €)", "type": "Simple", "odds": 1.7, "stake": 0.2, "payout": null, "status": "En cours", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "act-09", "date": "2026-08-20T19:25", "bookmaker": "SG Casino", "sport": "Football", "competition": "Ligue 1 2026/27", "match": "Ligue 1 2026/27 - Meilleur Buteur", "selection": "Long terme (Gain pot. 0,90 €)", "type": "Simple", "odds": 9, "stake": 0.1, "payout": null, "status": "En cours", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "act-10", "date": "2026-08-20T19:25", "bookmaker": "SG Casino", "sport": "Football", "competition": "Ligue 1 2026/27", "match": "Ligue 1 2026/27 - Top 5", "selection": "Long terme (Gain pot. 1,40 €)", "type": "Simple", "odds": 1.4, "stake": 1, "payout": null, "status": "En cours", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1032", "date": "2026-11-29T04:56", "bookmaker": "SG Casino", "sport": "Basket", "competition": "NBA", "match": "HOU Rockets vs. PHI 76ers", "selection": "Simple NBA", "type": "Simple", "odds": 1.6, "stake": 1.5, "payout": 0, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1031", "date": "2026-11-29T01:29", "bookmaker": "SG Casino", "sport": "Basket", "competition": "NBA", "match": "WAS Wizards vs. ORL Magic", "selection": "Simple NBA (Nulle)", "type": "Simple", "odds": 1, "stake": 1, "payout": 1, "status": "Remboursé", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1030", "date": "2026-11-28T22:58", "bookmaker": "SG Casino", "sport": "Football", "competition": "Multi-Ligues", "match": "PSG vs. Lorient, Real Madrid vs. Alavés", "selection": "Combiné 2 matchs", "type": "Combiné", "odds": 1.85, "stake": 1, "payout": 0, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1029", "date": "2026-11-28T22:56", "bookmaker": "SG Casino", "sport": "Football", "competition": "LaLiga", "match": "Real Madrid vs. Alavés", "selection": "Simple LaLiga", "type": "Simple", "odds": 1.9, "stake": 0.1, "payout": 0, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1028", "date": "2026-11-28T22:56", "bookmaker": "SG Casino", "sport": "Football", "competition": "LaLiga", "match": "Real Madrid vs. Alavés", "selection": "Simple LaLiga", "type": "Simple", "odds": 1.8, "stake": 2, "payout": 0, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1027", "date": "2026-11-28T22:47", "bookmaker": "SG Casino", "sport": "Football", "competition": "Multi-Ligues", "match": "Ipswich vs. Aston Villa, Le Havre vs. Strasbourg", "selection": "Combiné 2 matchs", "type": "Combiné", "odds": 1.813, "stake": 1.5, "payout": 2.72, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1026", "date": "2026-11-28T22:40", "bookmaker": "SG Casino", "sport": "Football", "competition": "Football France", "match": "Le Mans vs. Lille", "selection": "Simple", "type": "Simple", "odds": 1.75, "stake": 1, "payout": 0, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1025", "date": "2026-11-28T22:37", "bookmaker": "SG Casino", "sport": "Football", "competition": "Ligue 1", "match": "PSG vs. Lorient", "selection": "Simple (Nulle)", "type": "Simple", "odds": 1, "stake": 2, "payout": 2, "status": "Remboursé", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1024", "date": "2026-11-28T22:19", "bookmaker": "SG Casino", "sport": "Football", "competition": "Football France", "match": "Le Mans vs. Lille", "selection": "Simple", "type": "Simple", "odds": 1.72, "stake": 1, "payout": 1.72, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1023", "date": "2026-11-28T21:55", "bookmaker": "SG Casino", "sport": "Football", "competition": "LaLiga", "match": "Elche vs. Atletico Madrid", "selection": "Simple LaLiga", "type": "Simple", "odds": 2.1, "stake": 0.1, "payout": 0, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1022", "date": "2026-11-28T20:59", "bookmaker": "SG Casino", "sport": "Football", "competition": "Multi-Ligues", "match": "Ipswich vs. Aston Villa, Le Havre vs. Strasbourg", "selection": "Combiné 2 matchs", "type": "Combiné", "odds": 1.94, "stake": 1, "payout": 1.94, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1021", "date": "2026-11-28T19:25", "bookmaker": "SG Casino", "sport": "Football", "competition": "Ligue 1", "match": "Angers vs. Lens", "selection": "Simple Ligue 1", "type": "Simple", "odds": 1.5, "stake": 0.1, "payout": 0.15, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1020", "date": "2026-11-28T19:09", "bookmaker": "SG Casino", "sport": "Football", "competition": "Ligue 1", "match": "Angers vs. Lens", "selection": "Simple Ligue 1 (Nulle)", "type": "Simple", "odds": 1, "stake": 2, "payout": 2, "status": "Remboursé", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1019", "date": "2026-11-28T18:08", "bookmaker": "SG Casino", "sport": "Football", "competition": "Premier League", "match": "Manchester United vs. Brentford", "selection": "Simple Premier League", "type": "Simple", "odds": 1.95, "stake": 1, "payout": 0, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1018", "date": "2026-11-28T18:08", "bookmaker": "SG Casino", "sport": "Football", "competition": "Premier League", "match": "Manchester United vs. Brentford", "selection": "Simple Premier League", "type": "Simple", "odds": 2.2, "stake": 0.1, "payout": 0, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1017", "date": "2026-11-28T17:53", "bookmaker": "SG Casino", "sport": "Football", "competition": "Multi-Ligues", "match": "Manchester United vs. Brentford, Angers vs. Lens", "selection": "Combiné 2 matchs", "type": "Combiné", "odds": 2.3, "stake": 1.5, "payout": 0, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1016", "date": "2026-11-28T17:53", "bookmaker": "SG Casino", "sport": "Football", "competition": "Premier League", "match": "Manchester United vs. Brentford", "selection": "Simple Premier League", "type": "Simple", "odds": 2.4, "stake": 0.1, "payout": 0, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1015", "date": "2026-11-28T17:23", "bookmaker": "SG Casino", "sport": "Football", "competition": "Bundesliga", "match": "Hamburg vs. Bayern Munich", "selection": "Simple Bundesliga", "type": "Simple", "odds": 1.6, "stake": 1, "payout": 1.6, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1014", "date": "2026-11-28T16:18", "bookmaker": "SG Casino", "sport": "Football", "competition": "Premier League", "match": "Manchester United vs. Brentford", "selection": "Simple Premier League", "type": "Simple", "odds": 2.05, "stake": 20, "payout": 41, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1013", "date": "2026-11-28T16:18", "bookmaker": "SG Casino", "sport": "Football", "competition": "Premier League", "match": "Manchester United vs. Brentford", "selection": "Simple Premier League", "type": "Simple", "odds": 2, "stake": 20, "payout": 0, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1012", "date": "2026-11-11T04:27", "bookmaker": "SG Casino", "sport": "Basket", "competition": "NBA", "match": "PHI 76ers vs. BOS Celtics", "selection": "Simple NBA", "type": "Simple", "odds": 1.713, "stake": 1.5, "payout": 2.57, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1011", "date": "2026-11-10T22:57", "bookmaker": "SG Casino", "sport": "Football", "competition": "Ligue des Champions (F)", "match": "Paris Saint Germain (F) vs. Bayern Munich (F)", "selection": "Simple LDC (F)", "type": "Simple", "odds": 3.5, "stake": 0.5, "payout": 1.75, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1010", "date": "2026-11-10T05:08", "bookmaker": "SG Casino", "sport": "Basket", "competition": "NBA", "match": "HOU Rockets vs. DEN Nuggets", "selection": "Simple NBA", "type": "Simple", "odds": 1.6, "stake": 1.5, "payout": 2.4, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1009", "date": "2026-11-09T23:09", "bookmaker": "SG Casino", "sport": "Tennis", "competition": "WTA", "match": "Aryna Sabalenka vs. Karolina Muchova", "selection": "Simple WTA", "type": "Simple", "odds": 3.45, "stake": 1, "payout": 3.45, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1008", "date": "2026-11-09T04:25", "bookmaker": "SG Casino", "sport": "Basket", "competition": "NBA", "match": "MIL Bucks vs. BOS Celtics", "selection": "Simple NBA", "type": "Simple", "odds": 1.64, "stake": 1, "payout": 1.64, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1007", "date": "2026-11-09T04:16", "bookmaker": "SG Casino", "sport": "Basket", "competition": "NBA", "match": "MIN Timberwolves vs. UTA Jazz, DAL Mavericks vs. BKN Nets, MIL Bucks vs. BOS Celtics", "selection": "Combiné 3 matchs NBA", "type": "Combiné", "odds": 1.52, "stake": 1, "payout": 1.52, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1006", "date": "2026-11-08T23:56", "bookmaker": "SG Casino", "sport": "Basket", "competition": "NBA", "match": "CHI Bulls vs. PHI 76ers", "selection": "Simple NBA", "type": "Simple", "odds": 1.66, "stake": 1, "payout": 1.66, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1005", "date": "2026-11-08T23:47", "bookmaker": "SG Casino", "sport": "Multi-Sports", "competition": "Ligue 1 / NBA", "match": "Lens vs. Marseille, CHI Bulls vs. PHI 76ers", "selection": "Combiné 2 matchs", "type": "Combiné", "odds": 1.52, "stake": 2.5, "payout": 3.8, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1004", "date": "2026-11-08T15:31", "bookmaker": "SG Casino", "sport": "Football", "competition": "Ligue 1", "match": "Rennes vs. Lille", "selection": "Simple Ligue 1", "type": "Simple", "odds": 1.52, "stake": 1.25, "payout": 1.9, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1003", "date": "2026-11-08T06:49", "bookmaker": "SG Casino", "sport": "Basket", "competition": "NBA", "match": "POR Trail Blazers vs. SA Spurs, ATL Hawks vs. BKN Nets", "selection": "Combiné 2 matchs NBA", "type": "Combiné", "odds": 1.42, "stake": 1, "payout": 1.42, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1002", "date": "2026-11-08T06:37", "bookmaker": "SG Casino", "sport": "Basket", "competition": "NBA", "match": "POR Trail Blazers vs. SA Spurs", "selection": "Simple NBA", "type": "Simple", "odds": 1.64, "stake": 1, "payout": 1.64, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1001", "date": "2026-11-08T05:25", "bookmaker": "SG Casino", "sport": "Basket", "competition": "NBA", "match": "PHX Suns vs. HOU Rockets", "selection": "Simple NBA", "type": "Simple", "odds": 1.44, "stake": 1, "payout": 1.44, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-1000", "date": "2026-11-08T04:31", "bookmaker": "SG Casino", "sport": "Basket", "competition": "NBA", "match": "CLE Cavaliers vs. NY Knicks", "selection": "Simple NBA", "type": "Simple", "odds": 1.62, "stake": 1, "payout": 1.62, "status": "Gagné", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-0999", "date": "2026-11-08T01:39", "bookmaker": "SG Casino", "sport": "Basket", "competition": "NBA", "match": "IND Pacers vs. DEN Nuggets", "selection": "Simple NBA", "type": "Simple", "odds": 1.85, "stake": 1, "payout": 0, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 },
-      { "id": "sg-0998", "date": "2026-11-07T22:59", "bookmaker": "SG Casino", "sport": "Football", "competition": "Ligue 1 / Bundesliga", "match": "PSG vs. Troyes, Mainz 05 vs. Bayern Munich", "selection": "BetBuilder: PSG & +1.5 (1.30) + Bayern & -6.5 (1.25)", "type": "Combiné", "odds": 1.625, "stake": 1.25, "payout": 0, "status": "Perdu", "isLive": false, "isFreebet": false, "cashoutAmount": 0 }
+    bets: [
+      { id: "bet-1795997631756", date: "2026-11-30T00:13", bookmaker: "SG Casino", sport: "Football", competition: "", match: "liverpool", selection: "liverpool", type: "Simple", odds: 1.37, stake: 1.5, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "bet-1795997603687", date: "2026-11-30T00:13", bookmaker: "SG Casino", sport: "Football", competition: "", match: "buteur isak", selection: "buteur isak", type: "Simple", odds: 2.5, stake: 1, payout: null, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "bet-1795997586369", date: "2026-11-30T00:12", bookmaker: "SG Casino", sport: "Football", competition: "", match: "nul valence", selection: "nul valence", type: "Simple", odds: 3, stake: 1, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "bet-1795997563268", date: "2026-11-30T00:12", bookmaker: "SG Casino", sport: "Football", competition: "", match: "aja et barça", selection: "aja et barça", type: "Simple", odds: 1.575, stake: 1.5, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "bet-1795997535078", date: "2026-11-30T00:12", bookmaker: "SG Casino", sport: "Football", competition: "", match: "barça", selection: "barça", type: "Simple", odds: 1.8, stake: 2.5, payout: null, status: "Remboursé", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "bet-1795997516501", date: "2026-11-30T00:11", bookmaker: "SG Casino", sport: "Football", competition: "", match: "man city et fulham", selection: "man city et fulham", type: "Simple", odds: 1.662, stake: 2, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "bet-1795997486044", date: "2026-11-30T00:11", bookmaker: "SG Casino", sport: "Football", competition: "", match: "man city", selection: "man city", type: "Simple", odds: 1.8, stake: 0.1, payout: null, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "bet-1795997473556", date: "2026-11-30T00:10", bookmaker: "SG Casino", sport: "Football", competition: "", match: "leverkusen", selection: "leverkusen", type: "Simple", odds: 1.8, stake: 0.1, payout: null, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "bet-1795997450006", date: "2026-11-30T00:10", bookmaker: "SG Casino", sport: "Football", competition: "", match: "combi foot", selection: "combi foot", type: "Simple", odds: 1.61, stake: 1, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "bet-1795997412970", date: "2026-11-30T00:09", bookmaker: "SG Casino", sport: "Football", competition: "", match: "ol et arselnal +1.5nuty dans les 2 match", selection: "ol et arselnal +1.5nuty dans les 2 match", type: "Simple", odds: 1.55, stake: 2, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "bet-1795997347225", date: "2026-11-30T00:08", bookmaker: "SG Casino", sport: "Football", competition: "", match: "ol maqrque 2 mt et la vic de lyon", selection: "ol maqrque 2 mt et la vic de lyon", type: "Simple", odds: 4.26, stake: 0.1, payout: null, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "bet-1795997308856", date: "2026-11-30T00:08", bookmaker: "SG Casino", sport: "Rugby", competition: "", match: "try louis biel", selection: "try louis biel", type: "Simple", odds: 2, stake: 0.1, payout: null, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "bet-1795997272123", date: "2026-11-30T00:07", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "victoire nyc", selection: "victoire nyc", type: "Simple", odds: 1.66, stake: 1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "bet-1795997252978", date: "2026-11-30T00:07", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "jalen 1.5 3 pts et 9.5rebonds de kat", selection: "jalen 1.5 3 pts et 9.5rebonds de kat", type: "Simple", odds: 1.52, stake: 1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "bet-1795997202025", date: "2026-11-30T00:06", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "D MITCHEL HEAT +5.5 P", selection: "D MITCHEL HEAT +5.5 P", type: "Simple", odds: 1.5, stake: 1, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "bet-1795990425140", date: "2026-11-29T22:12", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "victoire spurs", selection: "victoire spurs", type: "Simple", odds: 1.61, stake: 1, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "act-02", date: "2026-11-28T17:59", bookmaker: "SG Casino", sport: "Football", competition: "Premier League", match: "Everton vs. Liverpool", selection: "Simple (Gain pot. 2,50 €)", type: "Simple", odds: 2.5, stake: 1, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "act-03", date: "2026-09-28T20:21", bookmaker: "SG Casino", sport: "Basket", competition: "NBA 2026/27", match: "NBA 2026/27 - Victoires - San Antonio Spurs", selection: "Saison régulière (Gain pot. 1,70 €)", type: "Simple", odds: 1.7, stake: 1, payout: null, status: "En cours", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "act-04", date: "2026-09-28T20:21", bookmaker: "SG Casino", sport: "Basket", competition: "NBA 2026/27", match: "NBA 2026/27 - Victoires - Oklahoma City Thunder", selection: "Saison régulière (Gain pot. 1,75 €)", type: "Simple", odds: 1.75, stake: 1, payout: null, status: "En cours", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "act-05", date: "2026-08-20T19:29", bookmaker: "SG Casino", sport: "Football", competition: "Bundesliga 2026/27", match: "Bundesliga 2026/27 - Ordre exact", selection: "Long terme (Gain pot. 3,25 €)", type: "Simple", odds: 3.25, stake: 1, payout: null, status: "En cours", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "act-06", date: "2026-08-20T19:27", bookmaker: "SG Casino", sport: "Football", competition: "Premier League 2026/27", match: "Premier League 2026/27 - Top 4", selection: "Long terme (Gain pot. 1,60 €)", type: "Simple", odds: 1.6, stake: 1, payout: null, status: "En cours", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "act-07", date: "2026-08-20T19:26", bookmaker: "SG Casino", sport: "Football", competition: "Premier League 2026/27", match: "Premier League 2026/27 - Top 4 (#2)", selection: "Long terme (Gain pot. 0,34 €)", type: "Simple", odds: 1.7, stake: 0.2, payout: null, status: "En cours", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "act-08", date: "2026-08-20T19:26", bookmaker: "SG Casino", sport: "Football", competition: "Premier League 2026/27", match: "Premier League 2026/27 - Top 6", selection: "Long terme (Gain pot. 0,34 €)", type: "Simple", odds: 1.7, stake: 0.2, payout: null, status: "En cours", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "act-09", date: "2026-08-20T19:25", bookmaker: "SG Casino", sport: "Football", competition: "Ligue 1 2026/27", match: "Ligue 1 2026/27 - Meilleur Buteur", selection: "Long terme (Gain pot. 0,90 €)", type: "Simple", odds: 9, stake: 0.1, payout: null, status: "En cours", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "act-10", date: "2026-08-20T19:25", bookmaker: "SG Casino", sport: "Football", competition: "Ligue 1 2026/27", match: "Ligue 1 2026/27 - Top 5", selection: "Long terme (Gain pot. 1,40 €)", type: "Simple", odds: 1.4, stake: 1, payout: null, status: "En cours", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1032", date: "2026-11-29T04:56", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", match: "HOU Rockets vs. PHI 76ers", selection: "Simple NBA", type: "Simple", odds: 1.6, stake: 1.5, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1031", date: "2026-11-29T01:29", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", match: "WAS Wizards vs. ORL Magic", selection: "Simple NBA (Nulle)", type: "Simple", odds: 1, stake: 1, payout: 1, status: "Remboursé", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1030", date: "2026-11-28T22:58", bookmaker: "SG Casino", sport: "Football", competition: "Multi-Ligues", match: "PSG vs. Lorient, Real Madrid vs. Alavés", selection: "Combiné 2 matchs", type: "Combiné", odds: 1.85, stake: 1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1029", date: "2026-11-28T22:56", bookmaker: "SG Casino", sport: "Football", competition: "LaLiga", match: "Real Madrid vs. Alavés", selection: "Simple LaLiga", type: "Simple", odds: 1.9, stake: 0.1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1028", date: "2026-11-28T22:56", bookmaker: "SG Casino", sport: "Football", competition: "LaLiga", match: "Real Madrid vs. Alavés", selection: "Simple LaLiga", type: "Simple", odds: 1.8, stake: 2, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1027", date: "2026-11-28T22:47", bookmaker: "SG Casino", sport: "Football", competition: "Multi-Ligues", match: "Ipswich vs. Aston Villa, Le Havre vs. Strasbourg", selection: "Combiné 2 matchs", type: "Combiné", odds: 1.813, stake: 1.5, payout: 2.72, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1026", date: "2026-11-28T22:40", bookmaker: "SG Casino", sport: "Football", competition: "Football France", match: "Le Mans vs. Lille", selection: "Simple", type: "Simple", odds: 1.75, stake: 1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1025", date: "2026-11-28T22:37", bookmaker: "SG Casino", sport: "Football", competition: "Ligue 1", match: "PSG vs. Lorient", selection: "Simple (Nulle)", type: "Simple", odds: 1, stake: 2, payout: 2, status: "Remboursé", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1024", date: "2026-11-28T22:19", bookmaker: "SG Casino", sport: "Football", competition: "Football France", match: "Le Mans vs. Lille", selection: "Simple", type: "Simple", odds: 1.72, stake: 1, payout: 1.72, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1023", date: "2026-11-28T21:55", bookmaker: "SG Casino", sport: "Football", competition: "LaLiga", match: "Elche vs. Atletico Madrid", selection: "Simple LaLiga", type: "Simple", odds: 2.1, stake: 0.1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1022", date: "2026-11-28T20:59", bookmaker: "SG Casino", sport: "Football", competition: "Multi-Ligues", match: "Ipswich vs. Aston Villa, Le Havre vs. Strasbourg", selection: "Combiné 2 matchs", type: "Combiné", odds: 1.94, stake: 1, payout: 1.94, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1021", date: "2026-11-28T19:25", bookmaker: "SG Casino", sport: "Football", competition: "Ligue 1", match: "Angers vs. Lens", selection: "Simple Ligue 1", type: "Simple", odds: 1.5, stake: 0.1, payout: 0.15, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1020", date: "2026-11-28T19:09", bookmaker: "SG Casino", sport: "Football", competition: "Ligue 1", match: "Angers vs. Lens", selection: "Simple Ligue 1 (Nulle)", type: "Simple", odds: 1, stake: 2, payout: 2, status: "Remboursé", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1019", date: "2026-11-28T18:08", bookmaker: "SG Casino", sport: "Football", competition: "Premier League", match: "Manchester United vs. Brentford", selection: "Simple Premier League", type: "Simple", odds: 1.95, stake: 1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1018", date: "2026-11-28T18:08", bookmaker: "SG Casino", sport: "Football", competition: "Premier League", match: "Manchester United vs. Brentford", selection: "Simple Premier League", type: "Simple", odds: 2.2, stake: 0.1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1017", date: "2026-11-28T17:53", bookmaker: "SG Casino", sport: "Football", competition: "Multi-Ligues", match: "Manchester United vs. Brentford, Angers vs. Lens", selection: "Combiné 2 matchs", type: "Combiné", odds: 2.3, stake: 1.5, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1016", date: "2026-11-28T17:53", bookmaker: "SG Casino", sport: "Football", competition: "Premier League", match: "Manchester United vs. Brentford", selection: "Simple Premier League", type: "Simple", odds: 2.4, stake: 0.1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1015", date: "2026-11-28T17:23", bookmaker: "SG Casino", sport: "Football", competition: "Bundesliga", match: "Hamburg vs. Bayern Munich", selection: "Simple Bundesliga", type: "Simple", odds: 1.6, stake: 1, payout: 1.6, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1014", date: "2026-11-28T16:18", bookmaker: "SG Casino", sport: "Football", competition: "Premier League", match: "Manchester United vs. Brentford", selection: "Simple Premier League", type: "Simple", odds: 2.05, stake: 20, payout: 41, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1013", date: "2026-11-28T16:18", bookmaker: "SG Casino", sport: "Football", competition: "Premier League", match: "Manchester United vs. Brentford", selection: "Simple Premier League", type: "Simple", odds: 2, stake: 20, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1012", date: "2026-11-11T04:27", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", match: "PHI 76ers vs. BOS Celtics", selection: "Simple NBA", type: "Simple", odds: 1.713, stake: 1.5, payout: 2.57, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1011", date: "2026-11-10T22:57", bookmaker: "SG Casino", sport: "Football", competition: "Ligue des Champions (F)", match: "Paris Saint Germain (F) vs. Bayern Munich (F)", selection: "Simple LDC (F)", type: "Simple", odds: 3.5, stake: 0.5, payout: 1.75, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1010", date: "2026-11-10T05:08", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", match: "HOU Rockets vs. DEN Nuggets", selection: "Simple NBA", type: "Simple", odds: 1.6, stake: 1.5, payout: 2.4, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1009", date: "2026-11-09T23:09", bookmaker: "SG Casino", sport: "Tennis", competition: "WTA", match: "Aryna Sabalenka vs. Karolina Muchova", selection: "Simple WTA", type: "Simple", odds: 3.45, stake: 1, payout: 3.45, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1008", date: "2026-11-09T04:25", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", match: "MIL Bucks vs. BOS Celtics", selection: "Simple NBA", type: "Simple", odds: 1.64, stake: 1, payout: 1.64, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1007", date: "2026-11-09T04:16", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", match: "MIN Timberwolves vs. UTA Jazz, DAL Mavericks vs. BKN Nets, MIL Bucks vs. BOS Celtics", selection: "Combiné 3 matchs NBA", type: "Combiné", odds: 1.52, stake: 1, payout: 1.52, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1006", date: "2026-11-08T23:56", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", match: "CHI Bulls vs. PHI 76ers", selection: "Simple NBA", type: "Simple", odds: 1.66, stake: 1, payout: 1.66, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1005", date: "2026-11-08T23:47", bookmaker: "SG Casino", sport: "Multi-Sports", competition: "Ligue 1 / NBA", match: "Lens vs. Marseille, CHI Bulls vs. PHI 76ers", selection: "Combiné 2 matchs", type: "Combiné", odds: 1.52, stake: 2.5, payout: 3.8, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1004", date: "2026-11-08T15:31", bookmaker: "SG Casino", sport: "Football", competition: "Ligue 1", match: "Rennes vs. Lille", selection: "Simple Ligue 1", type: "Simple", odds: 1.52, stake: 1.25, payout: 1.9, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1003", date: "2026-11-08T06:49", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", match: "POR Trail Blazers vs. SA Spurs, ATL Hawks vs. BKN Nets", selection: "Combiné 2 matchs NBA", type: "Combiné", odds: 1.42, stake: 1, payout: 1.42, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1002", date: "2026-11-08T06:37", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", match: "POR Trail Blazers vs. SA Spurs", selection: "Simple NBA", type: "Simple", odds: 1.64, stake: 1, payout: 1.64, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1001", date: "2026-11-08T05:25", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", match: "PHX Suns vs. HOU Rockets", selection: "Simple NBA", type: "Simple", odds: 1.44, stake: 1, payout: 1.44, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-1000", date: "2026-11-08T04:31", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", match: "CLE Cavaliers vs. NY Knicks", selection: "Simple NBA", type: "Simple", odds: 1.62, stake: 1, payout: 1.62, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-0999", date: "2026-11-08T01:39", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", match: "IND Pacers vs. DEN Nuggets", selection: "Simple NBA", type: "Simple", odds: 1.85, stake: 1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+      { id: "sg-0998", date: "2026-11-07T22:59", bookmaker: "SG Casino", sport: "Football", competition: "Ligue 1 / Bundesliga", match: "PSG vs. Troyes, Mainz 05 vs. Bayern Munich", selection: "BetBuilder: PSG & +1.5 (1.30) + Bayern & -6.5 (1.25)", type: "Combiné", odds: 1.625, stake: 1.25, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 }
     ],
-    "transactions": [
-      { "id": "tx-1", "date": "2026-07-18", "type": "deposit", "amount": 50, "note": "Dépôt SG Casino" },
-      { "id": "tx-2", "date": "2026-07-19", "type": "adjustment", "amount": 33.68, "note": "Report historique consolidé SG Casino (997 paris du 18/07 au 07/11/2026)" }
+    transactions: [
+      { id: "tx-1", date: "2026-07-18", type: "deposit", amount: 50, note: "Dépôt initial SG Casino" },
+      { id: "tx-2", date: "2026-07-19", type: "adjustment", amount: 33.68, note: "Report historique consolidé SG Casino (997 paris du 18/07 au 07/11/2026)" }
     ],
-    "follows": [
-      { "id": "f-1", "name": "NBA Player Props & ML", "sport": "Basket", "roi": 8.4, "wr": 61.5, "unit": 1.5, "note": "Analyse tirs/minutes sur SG Casino" },
-      { "id": "f-2", "name": "Betclic Élite & EuroCup", "sport": "Basket", "roi": 6.2, "wr": 58, "unit": 1, "note": "Focus JL Bourg et écarts domicile" }
+    follows: [
+      { id: "f-1", name: "NBA Player Props & ML", sport: "Basket", roi: 8.4, wr: 61.5, unit: 1.5, note: "Analyse tirs/minutes sur SG Casino" },
+      { id: "f-2", name: "Betclic Élite & EuroCup", sport: "Basket", roi: 6.2, wr: 58, unit: 1, note: "Focus JL Bourg et écarts domicile" }
     ],
-    "montantes": [
-      { "id": "m-1", "name": "Montante NBA Sécurisée", "startStake": 5, "target": 35, "targetOdds": 1.45, "steps": [{ "n": 1, "stake": 5, "odds": 1.44, "status": "Gagné", "result": 7.2 }] }
+    montantes: [
+      { id: "m-1", name: "Montante NBA Sécurisée", startStake: 5, target: 35, targetOdds: 1.45, steps: [{ n: 1, stake: 5, odds: 1.44, status: "Gagné", result: 7.2 }] }
     ],
-    "settings": { "discreet": false, "hideBankroll": false }
+    settings: { discreet: false, hideBankroll: false }
   };
+}
+
+function normalizeStatus(st) {
+  const s = String(st || 'En cours').trim();
+  if (/gagné|gagne/i.test(s) && /demi/i.test(s)) return 'Demi-gagné';
+  if (/perdu/i.test(s) && /demi/i.test(s)) return 'Demi-perdu';
+  if (/gagné|gagne|won/i.test(s)) return 'Gagné';
+  if (/perdu|lost/i.test(s)) return 'Perdu';
+  if (/rembours/i.test(s)) return 'Remboursé';
+  if (/cashout/i.test(s)) return 'Cashout';
+  return 'En cours';
+}
+
+function statusCssClass(st) {
+  const n = normalizeStatus(st);
+  const map = {
+    'Gagné': 'st-Gagne',
+    'Perdu': 'st-Perdu',
+    'En cours': 'st-Encours',
+    'Remboursé': 'st-Rembourse',
+    'Cashout': 'st-Cashout',
+    'Demi-gagné': 'st-Demi-gagne',
+    'Demi-perdu': 'st-Demi-perdu'
+  };
+  return map[n] || 'st-Encours';
+}
+
+function loadState() {
+  const init = getInitialData();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.bets) && parsed.bets.length > 0) {
+        return {
+          bets: parsed.bets,
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : init.transactions,
+          follows: Array.isArray(parsed.follows) ? parsed.follows : init.follows,
+          montantes: Array.isArray(parsed.montantes) ? parsed.montantes : init.montantes,
+          settings: Object.assign({ discreet: false, hideBankroll: false }, parsed.settings || {})
+        };
+      }
+    }
+  } catch (e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(init)); } catch (e) {}
+  return init;
 }
 
 let state = loadState();
@@ -1243,28 +1290,16 @@ let calDate = new Date();
 let optExcludedSports = new Set();
 let modalBetType = 'Simple';
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.bets)) return parsed;
-    }
-  } catch (e) {}
-  const init = getInitialData();
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
-  return init;
-}
-
 function saveState(toastTitle, toastMsg) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   if (toastTitle) showToast(toastTitle, toastMsg || '');
 }
 
 function calcPayout(b) {
   const s = Number(b.stake) || 0;
   const o = Number(b.odds) || 1;
-  switch (b.status) {
+  const st = normalizeStatus(b.status);
+  switch (st) {
     case 'Gagné':
       if (b.payout !== null && b.payout !== undefined && b.payout !== '') return +Number(b.payout).toFixed(2);
       return b.isFreebet ? +(s * (o - 1)).toFixed(2) : +(s * o).toFixed(2);
@@ -1278,14 +1313,14 @@ function calcPayout(b) {
 }
 
 function calcNet(b) {
-  if (b.status === 'En cours') return 0;
+  if (normalizeStatus(b.status) === 'En cours') return 0;
   const s = b.isFreebet ? 0 : (Number(b.stake) || 0);
   return +(calcPayout(b) - s).toFixed(2);
 }
 
 function getBankrollMetrics() {
   let txNet = 0;
-  state.transactions.forEach(t => {
+  (state.transactions || []).forEach(t => {
     const amt = Number(t.amount) || 0;
     if (t.type === 'withdrawal') txNet -= Math.abs(amt);
     else txNet += amt;
@@ -1293,8 +1328,8 @@ function getBankrollMetrics() {
   let settledNet = 0;
   let pendingStakes = 0;
   let pendingCount = 0;
-  state.bets.forEach(b => {
-    if (b.status === 'En cours') {
+  (state.bets || []).forEach(b => {
+    if (normalizeStatus(b.status) === 'En cours') {
       pendingCount++;
       if (!b.isFreebet) pendingStakes += Number(b.stake) || 0;
     } else {
@@ -1303,11 +1338,18 @@ function getBankrollMetrics() {
   });
   const totalBankroll = +(txNet + settledNet).toFixed(2);
   const availableBalance = +(totalBankroll - pendingStakes).toFixed(2);
-  return { txNet: +txNet.toFixed(2), settledNet: +settledNet.toFixed(2), pendingStakes: +pendingStakes.toFixed(2), pendingCount, totalBankroll, availableBalance };
+  return {
+    txNet: +txNet.toFixed(2),
+    settledNet: +settledNet.toFixed(2),
+    pendingStakes: +pendingStakes.toFixed(2),
+    pendingCount,
+    totalBankroll,
+    availableBalance
+  };
 }
 
 function fmtEur(val, signed = false) {
-  if (state.settings.discreet) return '•••• €';
+  if (state.settings && state.settings.discreet) return '•••• €';
   const n = Number(val) || 0;
   const sign = signed && n > 0 ? '+' : '';
   return sign + n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
@@ -1322,7 +1364,7 @@ function fmtPct(val, signed = false) {
 function fmtDate(iso) {
   if (!iso) return '-';
   const d = new Date(iso);
-  if (isNaN(d)) return iso;
+  if (isNaN(d.getTime())) return String(iso);
   return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' +
          d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 }
@@ -1347,16 +1389,20 @@ const VIEW_TITLES = {
 function switchView(view) {
   currentView = view;
   document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
-  document.getElementById('view-' + view).classList.add('active');
+  const sec = document.getElementById('view-' + view);
+  if (sec) sec.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
-  document.getElementById('topbarTitle').textContent = VIEW_TITLES[view] || view;
+  const titleEl = document.getElementById('topbarTitle');
+  if (titleEl) titleEl.textContent = VIEW_TITLES[view] || view;
   toggleSidebar(false);
   renderAll();
 }
 
 function toggleSidebar(open) {
-  document.getElementById('sidebar').classList.toggle('open', open);
-  document.getElementById('sidebarOverlay').classList.toggle('open', open);
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  if (sb) sb.classList.toggle('open', open);
+  if (ov) ov.classList.toggle('open', open);
 }
 
 function toggleDiscreetMode() {
@@ -1394,34 +1440,37 @@ function setChartMode(mode) {
 }
 
 function getFilteredBets() {
-  const q = (document.getElementById('fSearch').value || '').toLowerCase().trim();
-  const st = document.getElementById('fStatus').value;
-  const sp = document.getElementById('fSport').value;
-  const ty = document.getElementById('fType').value;
-  const pe = document.getElementById('fPeriod').value;
+  const q = ((document.getElementById('fSearch') && document.getElementById('fSearch').value) || '').toLowerCase().trim();
+  const st = (document.getElementById('fStatus') && document.getElementById('fStatus').value) || 'ALL';
+  const sp = (document.getElementById('fSport') && document.getElementById('fSport').value) || 'ALL';
+  const ty = (document.getElementById('fType') && document.getElementById('fType').value) || 'ALL';
+  const pe = (document.getElementById('fPeriod') && document.getElementById('fPeriod').value) || 'ALL';
   const now = new Date();
 
-  return state.bets.filter(b => {
-    if (st !== 'ALL' && b.status !== st) return false;
+  return (state.bets || []).filter(b => {
+    const bSt = normalizeStatus(b.status);
+    if (st !== 'ALL' && bSt !== st) return false;
     if (sp !== 'ALL' && b.sport !== sp) return false;
     if (ty !== 'ALL' && b.type !== ty) return false;
     if (q) {
-      const hay = `${b.selection || ''} ${b.match || ''} ${b.sport} ${b.bookmaker}`.toLowerCase();
+      const hay = `${b.selection || ''} ${b.match || ''} ${b.sport || ''} ${b.bookmaker || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     if (pe !== 'ALL') {
       const bd = new Date(b.date);
-      if (pe === '7D' && (now - bd) > 7 * 86400000) return false;
-      if (pe === '30D' && (now - bd) > 30 * 86400000) return false;
-      if (pe === 'MONTH' && (bd.getMonth() !== now.getMonth() || bd.getFullYear() !== now.getFullYear())) return false;
-      if (pe === '2026' && bd.getFullYear() !== 2026) return false;
+      if (!isNaN(bd.getTime())) {
+        if (pe === '7D' && (now - bd) > 7 * 86400000) return false;
+        if (pe === '30D' && (now - bd) > 30 * 86400000) return false;
+        if (pe === 'MONTH' && (bd.getMonth() !== now.getMonth() || bd.getFullYear() !== now.getFullYear())) return false;
+        if (pe === '2026' && bd.getFullYear() !== 2026) return false;
+      }
     }
     return true;
-  }).sort((a, b) => new Date(b.date) - new Date(a.date));
+  }).sort((a, b) => (new Date(b.date).getTime() || 0) - (new Date(a.date).getTime() || 0));
 }
 
 function resetPageAndRender() { currentPage = 1; renderOfficial(); }
-function changePageSize() { pageSize = Number(document.getElementById('pageSizeSelect').value); currentPage = 1; renderOfficial(); }
+function changePageSize() { pageSize = Number(document.getElementById('pageSizeSelect').value) || 25; currentPage = 1; renderOfficial(); }
 function goPage(delta) {
   const total = Math.max(1, Math.ceil(getFilteredBets().length / pageSize));
   currentPage = Math.min(total, Math.max(1, currentPage + delta));
@@ -1438,8 +1487,9 @@ function clearFilters() {
 
 function populateSportFilter() {
   const sel = document.getElementById('fSport');
+  if (!sel) return;
   const cur = sel.value;
-  const sports = [...new Set(state.bets.map(b => b.sport).filter(Boolean))].sort();
+  const sports = [...new Set((state.bets || []).map(b => b.sport).filter(Boolean))].sort();
   sel.innerHTML = '<option value="ALL">Sport : Tous</option>' + sports.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
   if (sports.includes(cur)) sel.value = cur;
 }
@@ -1447,18 +1497,22 @@ function populateSportFilter() {
 function renderOfficial() {
   populateSportFilter();
   const filtered = getFilteredBets();
-  const settled = filtered.filter(b => b.status !== 'En cours');
+  const settled = filtered.filter(b => normalizeStatus(b.status) !== 'En cours');
   const bk = getBankrollMetrics();
 
-  document.getElementById('navPendingBadge').textContent = bk.pendingCount;
+  const badge = document.getElementById('navPendingBadge');
+  if (badge) badge.textContent = bk.pendingCount;
 
-  const totalStaked = settled.reduce((s, b) => s + (b.isFreebet ? 0 : Number(b.stake)), 0);
+  const totalStaked = settled.reduce((s, b) => s + (b.isFreebet ? 0 : (Number(b.stake) || 0)), 0);
   const netProfit = settled.reduce((s, b) => s + calcNet(b), 0);
   const roi = totalStaked > 0 ? (netProfit / totalStaked) * 100 : 0;
-  const decisive = settled.filter(b => b.status !== 'Remboursé');
-  const wins = decisive.filter(b => b.status === 'Gagné' || b.status === 'Demi-gagné' || (b.status === 'Cashout' && calcNet(b) > 0)).length;
+  const decisive = settled.filter(b => normalizeStatus(b.status) !== 'Remboursé');
+  const wins = decisive.filter(b => {
+    const st = normalizeStatus(b.status);
+    return st === 'Gagné' || st === 'Demi-gagné' || (st === 'Cashout' && calcNet(b) > 0);
+  }).length;
   const winrate = decisive.length > 0 ? (wins / decisive.length) * 100 : 0;
-  const avgOdds = filtered.length > 0 ? filtered.reduce((s, b) => s + Number(b.odds || 0), 0) / filtered.length : 0;
+  const avgOdds = filtered.length > 0 ? filtered.reduce((s, b) => s + (Number(b.odds) || 0), 0) / filtered.length : 0;
 
   const kpiEl = document.getElementById('officialKpis');
   const bkCardHtml = state.settings.hideBankroll ? `
@@ -1477,7 +1531,7 @@ function renderOfficial() {
     <div class="kpi-card">
       <div class="kpi-label">Profit Net</div>
       <div class="kpi-value ${netProfit >= 0 ? 'text-green' : 'text-red'}">${fmtEur(netProfit, true)}</div>
-      <div class="kpi-sub">${settled.length} paris réglés • Mises : ${fmtEur(totalStaked)}</div>
+      <div class="kpi-sub">${settled.length} réglés • Mises : ${fmtEur(totalStaked)}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">ROI</div>
@@ -1515,43 +1569,47 @@ function renderOfficial() {
     return;
   }
 
+  const statuses = ['En cours', 'Gagné', 'Perdu', 'Remboursé', 'Cashout', 'Demi-gagné', 'Demi-perdu'];
+
   tbody.innerHTML = slice.map(b => {
+    const st = normalizeStatus(b.status);
     const net = calcNet(b);
     const pay = calcPayout(b);
-    const potPay = b.isFreebet ? b.stake * (b.odds - 1) : b.stake * b.odds;
-    const pnlHtml = b.status === 'En cours'
+    const stake = Number(b.stake) || 0;
+    const odds = Number(b.odds) || 1;
+    const potPay = b.isFreebet ? stake * (odds - 1) : stake * odds;
+    const pnlHtml = st === 'En cours'
       ? `<div class="text-blue" style="font-weight:700;">Pot. ${fmtEur(potPay)}</div><div style="font-size:11.5px;color:var(--text-muted);">En attente</div>`
       : `<div class="${net > 0 ? 'text-green' : net < 0 ? 'text-red' : 'text-muted'}" style="font-weight:700;">${fmtEur(net, true)}</div><div style="font-size:11.5px;color:var(--text-muted);">Payé : ${fmtEur(pay)}</div>`;
 
-    const statuses = ['En cours', 'Gagné', 'Perdu', 'Remboursé', 'Cashout', 'Demi-gagné', 'Demi-perdu'];
-    const opts = statuses.map(st => `<option value="${st}" ${b.status === st ? 'selected' : ''}>${st}</option>`).join('');
+    const opts = statuses.map(sOpt => `<option value="${sOpt}" ${st === sOpt ? 'selected' : ''}>${sOpt}</option>`).join('');
     const displayLabel = b.selection || b.match || '-';
 
     return `<tr>
       <td style="white-space:nowrap;color:var(--text-secondary);font-size:12.5px;">${fmtDate(b.date)}</td>
       <td>
-        <div style="font-weight:600;">${esc(b.bookmaker)}</div>
-        <div style="font-size:12px;color:var(--text-secondary);">${esc(b.sport)}</div>
+        <div style="font-weight:600;">${esc(b.bookmaker || 'SG Casino')}</div>
+        <div style="font-size:12px;color:var(--text-secondary);">${esc(b.sport || '-')}</div>
       </td>
       <td>
         <div class="bet-match">${esc(displayLabel)}</div>
         <div class="bet-tags">
-          <span class="tag ${b.type === 'Combiné' ? 'tag-combo' : ''}">${esc(b.type)}</span>
+          <span class="tag ${b.type === 'Combiné' ? 'tag-combo' : ''}">${esc(b.type || 'Simple')}</span>
           ${b.isLive ? '<span class="tag tag-live">LIVE</span>' : ''}
           ${b.isFreebet ? '<span class="tag tag-freebet">FREEBET</span>' : ''}
         </div>
       </td>
-      <td style="font-weight:700;">${Number(b.odds).toFixed(2)}</td>
-      <td style="font-weight:600;white-space:nowrap;">${fmtEur(b.stake)}</td>
+      <td style="font-weight:700;">${odds.toFixed(2)}</td>
+      <td style="font-weight:600;white-space:nowrap;">${fmtEur(stake)}</td>
       <td style="white-space:nowrap;">${pnlHtml}</td>
       <td>
-        <select class="status-select st-${b.status}" onchange="quickStatusChange('${b.id}', this.value)">
+        <select class="status-select ${statusCssClass(st)}" onchange="quickStatusChange('${esc(b.id)}', this.value)">
           ${opts}
         </select>
       </td>
       <td style="text-align:right;white-space:nowrap;">
-        <button class="btn btn-secondary btn-icon" title="Modifier" onclick="openBetModal('${b.id}')">✎</button>
-        <button class="btn btn-danger btn-icon" title="Supprimer" onclick="deleteBet('${b.id}')">✕</button>
+        <button class="btn btn-secondary btn-icon" title="Modifier" onclick="openBetModal('${esc(b.id)}')">✎</button>
+        <button class="btn btn-danger btn-icon" title="Supprimer" onclick="deleteBet('${esc(b.id)}')">✕</button>
       </td>
     </tr>`;
   }).join('');
@@ -1563,7 +1621,7 @@ function quickStatusChange(id, newStatus) {
   if (newStatus === 'Cashout') {
     const val = prompt('Montant récupéré au Cashout (€) :', b.cashoutAmount || b.stake);
     if (val === null) { renderOfficial(); return; }
-    b.cashoutAmount = parseFloat(val.replace(',', '.')) || 0;
+    b.cashoutAmount = parseFloat(String(val).replace(',', '.')) || 0;
   }
   b.status = newStatus;
   if (newStatus === 'Gagné') b.payout = null;
@@ -1583,24 +1641,25 @@ function deleteBet(id) {
 
 function renderProfitChart(settledBets) {
   const box = document.getElementById('profitChartBox');
-  let pts = [];
+  if (!box) return;
+  const pts = [];
 
   if (chartMode === 'bankroll') {
     const events = [];
-    state.transactions.forEach((t, idx) => {
+    (state.transactions || []).forEach((t, idx) => {
       const signed = t.type === 'withdrawal' ? -Math.abs(Number(t.amount) || 0) : (Number(t.amount) || 0);
       events.push({
-        ts: new Date(t.date + 'T00:00:00').getTime() + idx,
+        ts: (new Date(t.date + 'T00:00:00').getTime() || 0) + idx,
         label: new Date(t.date).toLocaleDateString('fr-FR'),
-        title: t.note,
+        title: t.note || 'Mouvement',
         delta: signed
       });
     });
-    state.bets.filter(b => b.status !== 'En cours').forEach(b => {
+    (state.bets || []).filter(b => normalizeStatus(b.status) !== 'En cours').forEach(b => {
       events.push({
-        ts: new Date(b.date).getTime() + 100000,
+        ts: (new Date(b.date).getTime() || 0) + 100000,
         label: fmtDate(b.date),
-        title: b.selection || b.match,
+        title: b.selection || b.match || 'Pari',
         delta: calcNet(b)
       });
     });
@@ -1613,13 +1672,13 @@ function renderProfitChart(settledBets) {
       pts.push({ label: ev.label, match: ev.title, net: ev.delta, cum });
     });
   } else {
-    const sorted = [...settledBets].sort((a, b) => new Date(a.date) - new Date(b.date));
+    const sorted = [...settledBets].sort((a, b) => (new Date(a.date).getTime() || 0) - (new Date(b.date).getTime() || 0));
     let cum = 0;
     pts.push({ label: 'Départ', match: 'Origine', net: 0, cum: 0 });
     sorted.forEach(b => {
       const n = calcNet(b);
       cum = +(cum + n).toFixed(2);
-      pts.push({ label: fmtDate(b.date), match: b.selection || b.match, net: n, cum });
+      pts.push({ label: fmtDate(b.date), match: b.selection || b.match || 'Pari', net: n, cum });
     });
   }
 
@@ -1681,7 +1740,7 @@ function renderProfitChart(settledBets) {
     tip.style.display = 'block';
     const labelCum = chartMode === 'bankroll' ? 'Bankroll totale' : 'Profit cumulé';
     tip.innerHTML = `<div style="font-weight:700;margin-bottom:3px;">${esc(p.match)}</div>
-      <div style="color:var(--text-muted);font-size:11px;margin-bottom:4px;">${p.label}</div>
+      <div style="color:var(--text-muted);font-size:11px;margin-bottom:4px;">${esc(p.label)}</div>
       <div>Mouvement : <strong class="${p.net >= 0 ? 'text-green' : 'text-red'}">${fmtEur(p.net, true)}</strong></div>
       <div>${labelCum} : <strong class="${p.cum >= 0 ? 'text-green' : 'text-red'}">${fmtEur(p.cum, chartMode !== 'bankroll')}</strong></div>`;
     const left = Math.min(box.clientWidth - 215, Math.max(10, cx + 12));
@@ -1705,10 +1764,10 @@ function renderCalendar() {
   document.getElementById('calMonthTitle').textContent = title.charAt(0).toUpperCase() + title.slice(1);
 
   const dayStats = {};
-  state.bets.forEach(b => {
-    if (b.status === 'En cours') return;
+  (state.bets || []).forEach(b => {
+    if (normalizeStatus(b.status) === 'En cours') return;
     const d = new Date(b.date);
-    if (d.getFullYear() === y && d.getMonth() === m) {
+    if (!isNaN(d.getTime()) && d.getFullYear() === y && d.getMonth() === m) {
       const k = d.getDate();
       if (!dayStats[k]) dayStats[k] = { count: 0, net: 0 };
       dayStats[k].count++;
@@ -1750,16 +1809,16 @@ function renderBankrolls() {
       </div>
     </div>`;
 
-  const sortedTx = [...state.transactions].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const sortedTx = [...(state.transactions || [])].sort((a, b) => (new Date(b.date).getTime() || 0) - (new Date(a.date).getTime() || 0));
   document.getElementById('txTableBody').innerHTML = sortedTx.map(t => {
     const typeLabel = t.type === 'deposit' ? 'Dépôt' : t.type === 'withdrawal' ? 'Retrait' : 'Ajustement';
     const signed = t.type === 'withdrawal' ? -Math.abs(t.amount) : t.amount;
     return `<tr>
-      <td>${t.date}</td>
+      <td>${esc(t.date)}</td>
       <td><span class="tag">${typeLabel}</span></td>
       <td>${esc(t.note)}</td>
       <td class="${signed >= 0 ? 'text-green' : 'text-red'}" style="font-weight:700;">${fmtEur(signed, true)}</td>
-      <td style="text-align:right;"><button class="btn btn-danger btn-icon" onclick="deleteTx('${t.id}')">✕</button></td>
+      <td style="text-align:right;"><button class="btn btn-danger btn-icon" onclick="deleteTx('${esc(t.id)}')">✕</button></td>
     </tr>`;
   }).join('');
 }
@@ -1795,9 +1854,10 @@ function buildGroupStats(bets, keyFn) {
     if (!b.isFreebet) g.staked += Number(b.stake) || 0;
     const net = calcNet(b);
     g.net += net;
-    if (b.status !== 'Remboursé') {
+    const st = normalizeStatus(b.status);
+    if (st !== 'Remboursé') {
       g.dec++;
-      if (b.status === 'Gagné' || b.status === 'Demi-gagné' || (b.status === 'Cashout' && net > 0)) g.wins++;
+      if (st === 'Gagné' || st === 'Demi-gagné' || (st === 'Cashout' && net > 0)) g.wins++;
     }
   });
   return Object.values(map).sort((a, b) => b.net - a.net);
@@ -1823,7 +1883,7 @@ function renderGroupBlock(elId, rows) {
 }
 
 function renderAnalyzer() {
-  const settled = state.bets.filter(b => b.status !== 'En cours');
+  const settled = (state.bets || []).filter(b => normalizeStatus(b.status) !== 'En cours');
   renderGroupBlock('anBySport', buildGroupStats(settled, b => b.sport || 'Autre'));
   renderGroupBlock('anByType', buildGroupStats(settled, b => b.type || 'Simple'));
   renderGroupBlock('anByOdds', buildGroupStats(settled, b => {
@@ -1860,7 +1920,7 @@ function resetOptimizer() {
 }
 
 function renderOptimizer() {
-  const settled = state.bets.filter(b => b.status !== 'En cours');
+  const settled = (state.bets || []).filter(b => normalizeStatus(b.status) !== 'En cours');
   const sports = [...new Set(settled.map(b => b.sport))].sort();
   document.getElementById('optSportChips').innerHTML = sports.map(sp => {
     const excl = optExcludedSports.has(sp);
@@ -1882,7 +1942,7 @@ function renderOptimizer() {
       const st = b.isFreebet ? 0 : b.stake * factor;
       const n = calcNet(b) * factor;
       staked += st; net += n;
-      if (b.status !== 'Remboursé') { dec++; if (n > 0) wins++; }
+      if (normalizeStatus(b.status) !== 'Remboursé') { dec++; if (n > 0) wins++; }
     });
     return { count: list.length, staked, net, roi: staked > 0 ? (net / staked) * 100 : 0, wr: dec > 0 ? (wins / dec) * 100 : 0 };
   };
@@ -1914,7 +1974,7 @@ function renderOptimizer() {
 }
 
 function renderBilans() {
-  const settled = state.bets.filter(b => b.status !== 'En cours');
+  const settled = (state.bets || []).filter(b => normalizeStatus(b.status) !== 'En cours');
   const years = buildGroupStats(settled, b => String(new Date(b.date).getFullYear())).sort((a, b) => b.key.localeCompare(a.key));
   const months = buildGroupStats(settled, b => {
     const d = new Date(b.date);
@@ -1925,7 +1985,7 @@ function renderBilans() {
     const roi = r.staked > 0 ? (r.net / r.staked) * 100 : 0;
     const wr = r.dec > 0 ? (r.wins / r.dec) * 100 : 0;
     return `<tr>
-      <td style="font-weight:700;">${r.key}</td>
+      <td style="font-weight:700;">${esc(r.key)}</td>
       <td>${r.count}</td>
       <td>${fmtEur(r.staked)}</td>
       <td class="${r.net >= 0 ? 'text-green' : 'text-red'}" style="font-weight:700;">${fmtEur(r.net, true)}</td>
@@ -1938,31 +1998,32 @@ function renderBilans() {
 }
 
 function renderActivites() {
-  const recent = [...state.bets].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 30);
+  const recent = [...(state.bets || [])].sort((a, b) => (new Date(b.date).getTime() || 0) - (new Date(a.date).getTime() || 0)).slice(0, 30);
   document.getElementById('activityFeed').innerHTML = recent.map(b => {
+    const st = normalizeStatus(b.status);
     const net = calcNet(b);
     return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;background:var(--bg-input);border:1px solid var(--border);border-radius:9px;flex-wrap:wrap;">
       <div>
         <div style="font-weight:600;">${esc(b.selection || b.match)} <span class="tag">${esc(b.sport)}</span></div>
-        <div style="font-size:12px;color:var(--text-secondary);">${fmtDate(b.date)} • Cote ${Number(b.odds).toFixed(2)} • Mise ${fmtEur(b.stake)}</div>
+        <div style="font-size:12px;color:var(--text-secondary);">${fmtDate(b.date)} • Cote ${(Number(b.odds) || 1).toFixed(2)} • Mise ${fmtEur(b.stake)}</div>
       </div>
       <div style="text-align:right;">
-        <span class="status-select st-${b.status}" style="display:inline-block;border:1px solid;">${b.status}</span>
-        ${b.status !== 'En cours' ? `<div class="${net >= 0 ? 'text-green' : 'text-red'}" style="font-weight:700;margin-top:3px;">${fmtEur(net, true)}</div>` : ''}
+        <span class="status-select ${statusCssClass(st)}" style="display:inline-block;">${esc(st)}</span>
+        ${st !== 'En cours' ? `<div class="${net >= 0 ? 'text-green' : 'text-red'}" style="font-weight:700;margin-top:3px;">${fmtEur(net, true)}</div>` : ''}
       </div>
     </div>`;
   }).join('');
 }
 
 function renderSuivis() {
-  document.getElementById('followsList').innerHTML = state.follows.map(f => `
+  document.getElementById('followsList').innerHTML = (state.follows || []).map(f => `
     <div style="padding:12px;background:var(--bg-input);border:1px solid var(--border);border-radius:9px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
       <div>
         <div style="font-weight:700;">${esc(f.name)} <span class="tag">${esc(f.sport)}</span></div>
         <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">ROI : <strong class="text-green">+${f.roi}%</strong> • WR : ${f.wr}% • Unité : ${fmtEur(f.unit)}</div>
         ${f.note ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${esc(f.note)}</div>` : ''}
       </div>
-      <button class="btn btn-danger btn-icon" onclick="deleteFollow('${f.id}')">✕</button>
+      <button class="btn btn-danger btn-icon" onclick="deleteFollow('${esc(f.id)}')">✕</button>
     </div>`).join('') || '<div class="text-muted">Aucun suivi enregistré.</div>';
 }
 
@@ -2010,7 +2071,7 @@ function stepMontante(id, won) {
   if (lastCap <= 0) return;
   const oddsStr = prompt('Cote réelle du palier :', m.targetOdds);
   if (oddsStr === null) return;
-  const odds = parseFloat(oddsStr.replace(',', '.')) || m.targetOdds;
+  const odds = parseFloat(String(oddsStr).replace(',', '.')) || m.targetOdds;
   const result = won ? +(lastCap * odds).toFixed(2) : 0;
   m.steps.push({ n: m.steps.length + 1, stake: lastCap, odds, status: won ? 'Gagné' : 'Perdu', result });
   saveState('Palier enregistré', won ? `Capital porté à ${fmtEur(result)}` : 'Montante stoppée');
@@ -2024,7 +2085,7 @@ function deleteMontante(id) {
 }
 
 function renderMontantes() {
-  document.getElementById('montantesContainer').innerHTML = state.montantes.map(m => {
+  document.getElementById('montantesContainer').innerHTML = (state.montantes || []).map(m => {
     const cur = m.steps.length ? m.steps[m.steps.length - 1].result : m.startStake;
     const pct = Math.min(100, (cur / m.target) * 100);
     const lost = m.steps.some(s => s.status === 'Perdu');
@@ -2034,7 +2095,7 @@ function renderMontantes() {
           <div class="card-title">${esc(m.name)}</div>
           <div class="card-subtitle">Départ ${fmtEur(m.startStake)} → Objectif ${fmtEur(m.target)} (cote cible ${m.targetOdds})</div>
         </div>
-        <button class="btn btn-danger btn-icon" onclick="deleteMontante('${m.id}')">✕</button>
+        <button class="btn btn-danger btn-icon" onclick="deleteMontante('${esc(m.id)}')">✕</button>
       </div>
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
         <span>Capital actuel : <strong class="${lost ? 'text-red' : 'text-green'}">${fmtEur(cur)}</strong></span>
@@ -2042,8 +2103,8 @@ function renderMontantes() {
       </div>
       <div class="bar-track" style="margin-bottom:12px;"><div class="bar-fill" style="width:${pct}%;background:${lost ? 'var(--accent-red)' : 'var(--accent-green)'};"></div></div>
       ${!lost ? `<div style="display:flex;gap:8px;margin-bottom:12px;">
-        <button class="btn btn-green btn-sm" onclick="stepMontante('${m.id}', true)">✓ Palier ${m.steps.length + 1} gagné (Mise ${fmtEur(cur)})</button>
-        <button class="btn btn-danger btn-sm" onclick="stepMontante('${m.id}', false)">✕ Perdu</button>
+        <button class="btn btn-green btn-sm" onclick="stepMontante('${esc(m.id)}', true)">✓ Palier ${m.steps.length + 1} gagné (Mise ${fmtEur(cur)})</button>
+        <button class="btn btn-danger btn-sm" onclick="stepMontante('${esc(m.id)}', false)">✕ Perdu</button>
       </div>` : '<div class="text-red" style="font-size:12.5px;margin-bottom:10px;">Montante terminée sur une perte.</div>'}
       <div style="font-size:12px;color:var(--text-secondary);">
         ${m.steps.map(s => `<div>Palier #${s.n} : Mise ${fmtEur(s.stake)} @ ${s.odds} → <strong class="${s.status === 'Gagné' ? 'text-green' : 'text-red'}">${s.status} (${fmtEur(s.result)})</strong></div>`).join('') || 'Aucun palier validé.'}
@@ -2123,13 +2184,13 @@ function openBetModal(id = null) {
     document.getElementById('bId').value = b.id;
     setBetType(b.type || 'Simple');
     document.getElementById('bDate').value = (b.date || '').slice(0, 16);
-    document.getElementById('bBookmaker').value = b.bookmaker;
-    document.getElementById('bSport').value = b.sport;
+    document.getElementById('bBookmaker').value = b.bookmaker || 'SG Casino';
+    document.getElementById('bSport').value = b.sport || 'Football';
     document.getElementById('bSelection').value = b.selection || b.match || '';
     document.getElementById('bOdds').value = b.odds;
     document.getElementById('bStake').value = b.stake;
     document.getElementById('bStakeUnit').value = 'EUR';
-    document.getElementById('bStatus').value = b.status;
+    document.getElementById('bStatus').value = normalizeStatus(b.status);
     document.getElementById('bCashout').value = b.cashoutAmount || '';
     document.getElementById('bLive').checked = !!b.isLive;
     document.getElementById('bFreebet').checked = !!b.isFreebet;
@@ -2260,7 +2321,14 @@ function importJSON(e) {
     try {
       const data = JSON.parse(ev.target.result);
       if (!Array.isArray(data.bets)) throw new Error('Format invalide');
-      state = data;
+      const init = getInitialData();
+      state = {
+        bets: data.bets,
+        transactions: Array.isArray(data.transactions) ? data.transactions : init.transactions,
+        follows: Array.isArray(data.follows) ? data.follows : init.follows,
+        montantes: Array.isArray(data.montantes) ? data.montantes : init.montantes,
+        settings: Object.assign({ discreet: false, hideBankroll: false }, data.settings || {})
+      };
       saveState('Restauration réussie', `${state.bets.length} paris chargés`);
       renderAll();
     } catch (err) {
@@ -2273,8 +2341,8 @@ function importJSON(e) {
 
 function exportCSV() {
   const head = ['Date', 'Bookmaker', 'Sport', 'Selection', 'Type', 'Cote', 'Mise', 'Paye', 'Net', 'Statut'];
-  const rows = state.bets.map(b => [
-    b.date, b.bookmaker, b.sport, b.selection || b.match, b.type, b.odds, b.stake, calcPayout(b), calcNet(b), b.status
+  const rows = (state.bets || []).map(b => [
+    b.date, b.bookmaker, b.sport, b.selection || b.match, b.type, b.odds, b.stake, calcPayout(b), calcNet(b), normalizeStatus(b.status)
   ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
   const blob = new Blob(['\uFEFF' + [head.join(';'), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
@@ -2288,7 +2356,7 @@ function runBatchImport() {
   const raw = document.getElementById('batchImportText').value.trim();
   if (!raw) return;
   const lines = raw.split(/\r?\n/).filter(l => l.trim());
-  const existingKeys = new Set(state.bets.map(b => `${b.date}|${b.selection || b.match}|${b.stake}`));
+  const existingKeys = new Set((state.bets || []).map(b => `${b.date}|${b.selection || b.match}|${b.stake}`));
   let added = 0, skipped = 0;
 
   lines.forEach((line, i) => {
@@ -2314,7 +2382,7 @@ function runBatchImport() {
       odds: parseFloat(String(odds).replace(',', '.')) || 1,
       stake: stNum,
       payout: pay !== undefined && pay !== '' ? parseFloat(String(pay).replace(',', '.')) : null,
-      status: status || 'Gagné',
+      status: normalizeStatus(status || 'Gagné'),
       isLive: false, isFreebet: false, cashoutAmount: 0
     });
     added++;
@@ -2333,6 +2401,7 @@ function resetFactory() {
 
 function showToast(title, msg) {
   const c = document.getElementById('toastContainer');
+  if (!c) return;
   const el = document.createElement('div');
   el.className = 'toast';
   el.innerHTML = `<div class="toast-title">${esc(title)}</div>${msg ? `<div class="toast-msg">${esc(msg)}</div>` : ''}<div class="toast-bar"></div>`;
@@ -2341,22 +2410,32 @@ function showToast(title, msg) {
 }
 
 function renderAll() {
-  document.getElementById('btnDiscret').classList.toggle('active-pill', state.settings.discreet);
-  document.getElementById('discretLabel').textContent = state.settings.discreet ? 'Mode Discret : ON' : 'Mode Discret';
-  renderOfficial();
-  if (currentView === 'bankrolls') renderBankrolls();
-  if (currentView === 'analyzer') renderAnalyzer();
-  if (currentView === 'optimizer') renderOptimizer();
-  if (currentView === 'bilans') renderBilans();
-  if (currentView === 'activites') renderActivites();
-  if (currentView === 'suivis') renderSuivis();
-  if (currentView === 'montantes') renderMontantes();
-  if (currentView === 'calculateurs') { renderCalcCombo(); updateDutching(); updateTRJ(); updateKelly(); }
-  document.getElementById('chkHideBankroll1').checked = state.settings.hideBankroll;
-  document.getElementById('chkHideBankroll2').checked = state.settings.hideBankroll;
+  try {
+    document.getElementById('btnDiscret').classList.toggle('active-pill', !!(state.settings && state.settings.discreet));
+    document.getElementById('discretLabel').textContent = (state.settings && state.settings.discreet) ? 'Mode Discret : ON' : 'Mode Discret';
+    renderOfficial();
+    if (currentView === 'bankrolls') renderBankrolls();
+    if (currentView === 'analyzer') renderAnalyzer();
+    if (currentView === 'optimizer') renderOptimizer();
+    if (currentView === 'bilans') renderBilans();
+    if (currentView === 'activites') renderActivites();
+    if (currentView === 'suivis') renderSuivis();
+    if (currentView === 'montantes') renderMontantes();
+    if (currentView === 'calculateurs') { renderCalcCombo(); updateDutching(); updateTRJ(); updateKelly(); }
+    const c1 = document.getElementById('chkHideBankroll1');
+    const c2 = document.getElementById('chkHideBankroll2');
+    if (c1) c1.checked = !!(state.settings && state.settings.hideBankroll);
+    if (c2) c2.checked = !!(state.settings.hideBankroll);
+  } catch (err) {
+    console.error('BetKoryx render error:', err);
+  }
 }
 
-document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
+document.addEventListener('DOMContentLoaded', () => {
+  const txDateEl = document.getElementById('txDate');
+  if (txDateEl) txDateEl.value = new Date().toISOString().slice(0, 10);
+  renderAll();
+});
 renderAll();
 window.addEventListener('resize', () => { if (currentView === 'official' && officialSubmode === 'list') renderOfficial(); });
 </script>
