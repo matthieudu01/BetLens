@@ -566,7 +566,7 @@
       <button class="nav-item active" data-view="official" onclick="switchView('official')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
         Official
-        <span class="nav-badge" id="navPendingBadge">0</span>
+        <span class="nav-badge" id="navPendingBadge">8</span>
       </button>
       <button class="nav-item" data-view="analyzer" onclick="switchView('analyzer')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
@@ -1067,7 +1067,7 @@
               <div><label>Probabilité estimée (%)</label><input type="number" step="0.5" id="kellyProb" value="55" oninput="updateKelly()" /></div>
             </div>
             <div class="form-row" style="margin-bottom:10px;">
-              <div><label>Bankroll (€)</label><input type="number" step="0.01" id="kellyBankroll" value="193.24" oninput="updateKelly()" /></div>
+              <div><label>Bankroll (€)</label><input type="number" step="0.01" id="kellyBankroll" value="204.34" oninput="updateKelly()" /></div>
               <div><label>Fraction Kelly</label>
                 <select id="kellyFrac" onchange="updateKelly()">
                   <option value="1">Kelly complet (100%)</option>
@@ -1115,6 +1115,7 @@
               <option>Football</option>
               <option>Basket</option>
               <option>Tennis</option>
+              <option>Rugby</option>
               <option>Baseball</option>
               <option>Esport</option>
               <option>Multi-Sports</option>
@@ -1189,7 +1190,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betkoryx_videos_v1';
+const STORAGE_KEY = 'betkoryx_full_v4';
 
 const RAW_VIDEO_BETS = [
   ["2026-07-18T00:07:27", "Football", "Los Angeles Galaxy vs. Los Angeles FC", "Simple", 75.00, 0.00, "Perdu"],
@@ -1440,8 +1441,71 @@ const RAW_VIDEO_BETS = [
   ["2026-10-31T04:53:39", "Basket", "DAL Mavericks vs. HOU Rockets, GSW vs. LAL", "Combiné", 1.00, 1.59, "Gagné"]
 ];
 
+const NOVEMBER_AND_OPEN_BETS = [
+  { id: "bet-1795997631756", date: "2026-11-30T00:13", bookmaker: "SG Casino", sport: "Football", competition: "", match: "liverpool", selection: "liverpool", type: "Simple", odds: 1.37, stake: 1.5, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "bet-1795997603687", date: "2026-11-30T00:13", bookmaker: "SG Casino", sport: "Football", competition: "", match: "buteur isak", selection: "buteur isak", type: "Simple", odds: 2.5, stake: 1, payout: null, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "bet-1795997586369", date: "2026-11-30T00:12", bookmaker: "SG Casino", sport: "Football", competition: "", match: "nul valence", selection: "nul valence", type: "Simple", odds: 3, stake: 1, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "bet-1795997563268", date: "2026-11-30T00:12", bookmaker: "SG Casino", sport: "Football", competition: "", match: "aja et barça", selection: "aja et barça", type: "Simple", odds: 1.575, stake: 1.5, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "bet-1795997535078", date: "2026-11-30T00:12", bookmaker: "SG Casino", sport: "Football", competition: "", match: "barça", selection: "barça", type: "Simple", odds: 1.8, stake: 2.5, payout: null, status: "Remboursé", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "bet-1795997516501", date: "2026-11-30T00:11", bookmaker: "SG Casino", sport: "Football", competition: "", match: "man city et fulham", selection: "man city et fulham", type: "Simple", odds: 1.662, stake: 2, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "bet-1795997486044", date: "2026-11-30T00:11", bookmaker: "SG Casino", sport: "Football", competition: "", match: "man city", selection: "man city", type: "Simple", odds: 1.8, stake: 0.1, payout: null, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "bet-1795997473556", date: "2026-11-30T00:10", bookmaker: "SG Casino", sport: "Football", competition: "", match: "leverkusen", selection: "leverkusen", type: "Simple", odds: 1.8, stake: 0.1, payout: null, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "bet-1795997450006", date: "2026-11-30T00:10", bookmaker: "SG Casino", sport: "Football", competition: "", match: "combi foot", selection: "combi foot", type: "Simple", odds: 1.61, stake: 1, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "bet-1795997412970", date: "2026-11-30T00:09", bookmaker: "SG Casino", sport: "Football", competition: "", match: "ol et arselnal +1.5nuty dans les 2 match", selection: "ol et arselnal +1.5nuty dans les 2 match", type: "Simple", odds: 1.55, stake: 2, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "bet-1795997347225", date: "2026-11-30T00:08", bookmaker: "SG Casino", sport: "Football", competition: "", match: "ol maqrque 2 mt et la vic de lyon", selection: "ol maqrque 2 mt et la vic de lyon", type: "Simple", odds: 4.26, stake: 0.1, payout: null, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "bet-1795997308856", date: "2026-11-30T00:08", bookmaker: "SG Casino", sport: "Rugby", competition: "", match: "try louis biel", selection: "try louis biel", type: "Simple", odds: 2, stake: 0.1, payout: null, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "bet-1795997272123", date: "2026-11-30T00:07", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "victoire nyc", selection: "victoire nyc", type: "Simple", odds: 1.66, stake: 1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "bet-1795997252978", date: "2026-11-30T00:07", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "jalen 1.5 3 pts et 9.5rebonds de kat", selection: "jalen 1.5 3 pts et 9.5rebonds de kat", type: "Simple", odds: 1.52, stake: 1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "bet-1795997202025", date: "2026-11-30T00:06", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "D MITCHEL HEAT +5.5 P", selection: "D MITCHEL HEAT +5.5 P", type: "Simple", odds: 1.5, stake: 1, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "bet-1795990425140", date: "2026-11-29T22:12", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "victoire spurs", selection: "victoire spurs", type: "Simple", odds: 1.61, stake: 1, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "act-02", date: "2026-11-28T17:59", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple (Gain pot. 2,50 €)", selection: "Simple (Gain pot. 2,50 €)", type: "Simple", odds: 2.5, stake: 1, payout: null, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "act-03", date: "2026-09-28T20:21", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "NBA 2026/27 - Victoires - San Antonio Spurs", selection: "NBA 2026/27 - Victoires - San Antonio Spurs", type: "Simple", odds: 1.7, stake: 1, payout: null, status: "En cours", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "act-04", date: "2026-09-28T20:21", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "NBA 2026/27 - Victoires - Oklahoma City Thunder", selection: "NBA 2026/27 - Victoires - Oklahoma City Thunder", type: "Simple", odds: 1.75, stake: 1, payout: null, status: "En cours", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "act-05", date: "2026-08-20T19:29", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Bundesliga 2026/27 - Ordre exact", selection: "Bundesliga 2026/27 - Ordre exact", type: "Simple", odds: 3.25, stake: 1, payout: null, status: "En cours", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "act-06", date: "2026-08-20T19:27", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Premier League 2026/27 - Top 4", selection: "Premier League 2026/27 - Top 4", type: "Simple", odds: 1.6, stake: 1, payout: null, status: "En cours", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "act-07", date: "2026-08-20T19:26", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Premier League 2026/27 - Top 4 (#2)", selection: "Premier League 2026/27 - Top 4 (#2)", type: "Simple", odds: 1.7, stake: 0.2, payout: null, status: "En cours", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "act-08", date: "2026-08-20T19:26", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Premier League 2026/27 - Top 6", selection: "Premier League 2026/27 - Top 6", type: "Simple", odds: 1.7, stake: 0.2, payout: null, status: "En cours", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "act-09", date: "2026-08-20T19:25", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Ligue 1 2026/27 - Meilleur Buteur", selection: "Ligue 1 2026/27 - Meilleur Buteur", type: "Simple", odds: 9, stake: 0.1, payout: null, status: "En cours", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "act-10", date: "2026-08-20T19:25", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Ligue 1 2026/27 - Top 5", selection: "Ligue 1 2026/27 - Top 5", type: "Simple", odds: 1.4, stake: 1, payout: null, status: "En cours", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1032", date: "2026-11-29T04:56", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "Simple NBA (Rockets vs 76ers)", selection: "Simple NBA (Rockets vs 76ers)", type: "Simple", odds: 1.6, stake: 1.5, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1031", date: "2026-11-29T01:29", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "Simple NBA (Wizards vs Magic)", selection: "Simple NBA (Wizards vs Magic)", type: "Simple", odds: 1, stake: 1, payout: 1, status: "Remboursé", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1030", date: "2026-11-28T22:58", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Combiné 2 matchs (PSG / Real Madrid)", selection: "Combiné 2 matchs (PSG / Real Madrid)", type: "Combiné", odds: 1.85, stake: 1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1029", date: "2026-11-28T22:56", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple LaLiga (Real Madrid)", selection: "Simple LaLiga (Real Madrid)", type: "Simple", odds: 1.9, stake: 0.1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1028", date: "2026-11-28T22:56", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple LaLiga (Real Madrid #2)", selection: "Simple LaLiga (Real Madrid #2)", type: "Simple", odds: 1.8, stake: 2, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1027", date: "2026-11-28T22:47", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Combiné 2 matchs (Aston Villa / Strasbourg)", selection: "Combiné 2 matchs (Aston Villa / Strasbourg)", type: "Combiné", odds: 1.813, stake: 1.5, payout: 2.72, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1026", date: "2026-11-28T22:40", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple (Le Mans vs Lille)", selection: "Simple (Le Mans vs Lille)", type: "Simple", odds: 1.75, stake: 1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1025", date: "2026-11-28T22:37", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple (PSG vs Lorient)", selection: "Simple (PSG vs Lorient)", type: "Simple", odds: 1, stake: 2, payout: 2, status: "Remboursé", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1024", date: "2026-11-28T22:19", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple (Le Mans vs Lille #2)", selection: "Simple (Le Mans vs Lille #2)", type: "Simple", odds: 1.72, stake: 1, payout: 1.72, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1023", date: "2026-11-28T21:55", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple LaLiga (Atletico Madrid)", selection: "Simple LaLiga (Atletico Madrid)", type: "Simple", odds: 2.1, stake: 0.1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1022", date: "2026-11-28T20:59", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Combiné 2 matchs (Aston Villa / Strasbourg #2)", selection: "Combiné 2 matchs (Aston Villa / Strasbourg #2)", type: "Combiné", odds: 1.94, stake: 1, payout: 1.94, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1021", date: "2026-11-28T19:25", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple Ligue 1 (Angers vs Lens)", selection: "Simple Ligue 1 (Angers vs Lens)", type: "Simple", odds: 1.5, stake: 0.1, payout: 0.15, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1020", date: "2026-11-28T19:09", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple Ligue 1 (Angers vs Lens #2)", selection: "Simple Ligue 1 (Angers vs Lens #2)", type: "Simple", odds: 1, stake: 2, payout: 2, status: "Remboursé", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1019", date: "2026-11-28T18:08", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple Premier League (Man Utd vs Brentford)", selection: "Simple Premier League (Man Utd vs Brentford)", type: "Simple", odds: 1.95, stake: 1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1018", date: "2026-11-28T18:08", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple Premier League (Man Utd vs Brentford #2)", selection: "Simple Premier League (Man Utd vs Brentford #2)", type: "Simple", odds: 2.2, stake: 0.1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1017", date: "2026-11-28T17:53", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Combiné 2 matchs (Man Utd / Lens)", selection: "Combiné 2 matchs (Man Utd / Lens)", type: "Combiné", odds: 2.3, stake: 1.5, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1016", date: "2026-11-28T17:53", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple Premier League (Man Utd vs Brentford #3)", selection: "Simple Premier League (Man Utd vs Brentford #3)", type: "Simple", odds: 2.4, stake: 0.1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1015", date: "2026-11-28T17:23", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple Bundesliga (Bayern Munich)", selection: "Simple Bundesliga (Bayern Munich)", type: "Simple", odds: 1.6, stake: 1, payout: 1.6, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1014", date: "2026-11-28T16:18", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple Premier League (Man Utd vs Brentford #4)", selection: "Simple Premier League (Man Utd vs Brentford #4)", type: "Simple", odds: 2.05, stake: 20, payout: 41, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1013", date: "2026-11-28T16:18", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple Premier League (Man Utd vs Brentford #5)", selection: "Simple Premier League (Man Utd vs Brentford #5)", type: "Simple", odds: 2, stake: 20, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1012", date: "2026-11-11T04:27", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "Simple NBA (76ers vs Celtics)", selection: "Simple NBA (76ers vs Celtics)", type: "Simple", odds: 1.713, stake: 1.5, payout: 2.57, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1011", date: "2026-11-10T22:57", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple LDC (F) (PSG vs Bayern)", selection: "Simple LDC (F) (PSG vs Bayern)", type: "Simple", odds: 3.5, stake: 0.5, payout: 1.75, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1010", date: "2026-11-10T05:08", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "Simple NBA (Rockets vs Nuggets)", selection: "Simple NBA (Rockets vs Nuggets)", type: "Simple", odds: 1.6, stake: 1.5, payout: 2.4, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1009", date: "2026-11-09T23:09", bookmaker: "SG Casino", sport: "Tennis", competition: "", match: "Simple WTA (Sabalenka vs Muchova)", selection: "Simple WTA (Sabalenka vs Muchova)", type: "Simple", odds: 3.45, stake: 1, payout: 3.45, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1008", date: "2026-11-09T04:25", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "Simple NBA (Bucks vs Celtics)", selection: "Simple NBA (Bucks vs Celtics)", type: "Simple", odds: 1.64, stake: 1, payout: 1.64, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1007", date: "2026-11-09T04:16", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "Combiné 3 matchs NBA", selection: "Combiné 3 matchs NBA", type: "Combiné", odds: 1.52, stake: 1, payout: 1.52, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1006", date: "2026-11-08T23:56", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "Simple NBA (Bulls vs 76ers)", selection: "Simple NBA (Bulls vs 76ers)", type: "Simple", odds: 1.66, stake: 1, payout: 1.66, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1005", date: "2026-11-08T23:47", bookmaker: "SG Casino", sport: "Multi-Sports", competition: "", match: "Combiné 2 matchs (Lens / Bulls)", selection: "Combiné 2 matchs (Lens / Bulls)", type: "Combiné", odds: 1.52, stake: 2.5, payout: 3.8, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1004", date: "2026-11-08T15:31", bookmaker: "SG Casino", sport: "Football", competition: "", match: "Simple Ligue 1 (Rennes vs Lille)", selection: "Simple Ligue 1 (Rennes vs Lille)", type: "Simple", odds: 1.52, stake: 1.25, payout: 1.9, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1003", date: "2026-11-08T06:49", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "Combiné 2 matchs NBA (Blazers / Hawks)", selection: "Combiné 2 matchs NBA (Blazers / Hawks)", type: "Combiné", odds: 1.42, stake: 1, payout: 1.42, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1002", date: "2026-11-08T06:37", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "Simple NBA (Blazers vs Spurs)", selection: "Simple NBA (Blazers vs Spurs)", type: "Simple", odds: 1.64, stake: 1, payout: 1.64, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1001", date: "2026-11-08T05:25", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "Simple NBA (Suns vs Rockets)", selection: "Simple NBA (Suns vs Rockets)", type: "Simple", odds: 1.44, stake: 1, payout: 1.44, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-1000", date: "2026-11-08T04:31", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "Simple NBA (Cavaliers vs Knicks)", selection: "Simple NBA (Cavaliers vs Knicks)", type: "Simple", odds: 1.62, stake: 1, payout: 1.62, status: "Gagné", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-0999", date: "2026-11-08T01:39", bookmaker: "SG Casino", sport: "Basket", competition: "", match: "Simple NBA (Pacers vs Nuggets)", selection: "Simple NBA (Pacers vs Nuggets)", type: "Simple", odds: 1.85, stake: 1, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 },
+  { id: "sg-0998", date: "2026-11-07T22:59", bookmaker: "SG Casino", sport: "Football", competition: "", match: "BetBuilder: PSG & +1.5 + Bayern & -6.5", selection: "BetBuilder: PSG & +1.5 + Bayern & -6.5", type: "Combiné", odds: 1.625, stake: 1.25, payout: 0, status: "Perdu", isLive: false, isFreebet: false, cashoutAmount: 0 }
+];
+
 function getInitialData() {
-  const bets = RAW_VIDEO_BETS.map((row, idx) => {
+  const vidBets = RAW_VIDEO_BETS.map((row, idx) => {
     const [date, sport, selection, type, stake, payout, status] = row;
     const impliedOdds = (status === 'Gagné' && stake > 0 && payout > 0)
       ? +(payout / stake).toFixed(3)
@@ -1465,10 +1529,12 @@ function getInitialData() {
     };
   });
 
+  const bets = [...NOVEMBER_AND_OPEN_BETS, ...vidBets];
+
   return {
     bets,
     transactions: [
-      { id: 'tx-1', date: '2026-07-19', type: 'deposit', amount: 50, note: 'Dépôt SG Casino (50,00 €)' },
+      { id: 'tx-1', date: '2026-07-19', type: 'deposit', amount: 50, note: 'Dépôt initial SG Casino (50,00 €)' },
       { id: 'tx-2', date: '2026-07-19', type: 'adjustment', amount: 33.68, note: 'Report SG Casino (+33,68 €)' }
     ],
     follows: [
@@ -2727,9 +2793,9 @@ function runBatchImport() {
 }
 
 function resetFactory() {
-  if (!confirm('Réinitialiser BetKoryx avec les 246 paris extraits des vidéos ?')) return;
+  if (!confirm('Réinitialiser BetKoryx avec les 298 paris (vidéos + novembre) ?')) return;
   state = getInitialData();
-  saveState('Base réinitialisée', '246 paris chargés depuis les vidéos');
+  saveState('Base réinitialisée', '298 paris chargés • Bankroll 204,34 €');
   renderAll();
 }
 
