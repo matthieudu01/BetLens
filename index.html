@@ -128,6 +128,18 @@
     .btn-secondary { background: var(--bg-card); color: var(--text-primary); border-color: var(--border); }
     .btn-secondary:hover { background: var(--bg-card-hover); border-color: var(--border-light); }
     .btn-secondary.active-pill { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); color: var(--accent-green); }
+    .btn-stats-highlight {
+      background: rgba(99, 102, 241, 0.16);
+      border-color: rgba(99, 102, 241, 0.45);
+      color: #c7d2fe;
+      font-weight: 700;
+    }
+    .btn-stats-highlight.active-pill {
+      background: var(--accent-indigo);
+      border-color: var(--accent-indigo);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
     .btn-green { background: var(--accent-green); color: #04130d; }
     .btn-danger { background: var(--accent-red-bg); color: var(--accent-red); border-color: rgba(239, 68, 68, 0.25); }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
@@ -151,6 +163,7 @@
     .text-green { color: var(--accent-green) !important; }
     .text-red { color: var(--accent-red) !important; }
     .text-blue { color: var(--accent-blue) !important; }
+    .text-amber { color: var(--accent-amber) !important; }
     .text-muted { color: var(--text-secondary); }
 
     .range-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -204,6 +217,7 @@
     .st-Perdu { background: var(--accent-red-bg); color: var(--accent-red); border-color: rgba(239,68,68,0.35); }
     .st-Encours { background: var(--accent-blue-bg); color: #60a5fa; border-color: rgba(59,130,246,0.35); }
     .st-Rembourse { background: rgba(148,163,184,0.15); color: #cbd5e1; border-color: rgba(148,163,184,0.3); }
+    .st-Cashout { background: var(--accent-amber-bg); color: var(--accent-amber); border-color: rgba(245,158,11,0.35); }
 
     .pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-secondary); }
     .page-btns { display: flex; align-items: center; gap: 6px; }
@@ -255,10 +269,10 @@
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section-title">Gestion</div>
-      <button class="nav-item" data-view="bankrolls" onclick="switchView('bankrolls')">Bankrolls</button>
       <button class="nav-item active" data-view="official" onclick="switchView('official')">
         Official <span class="nav-badge" id="navPendingBadge">9</span>
       </button>
+      <button class="nav-item" data-view="bankrolls" onclick="switchView('bankrolls')">Bankrolls</button>
       <button class="nav-item" data-view="configuration" onclick="switchView('configuration')">Configuration</button>
     </nav>
     <div class="sidebar-footer">
@@ -284,23 +298,36 @@
 
     <main class="content">
       <section class="view-section active" id="view-official">
+        <!-- Onglet Statistiques placé tout à gauche -->
         <div class="subbar">
           <div class="subbar-group">
-            <button class="btn btn-secondary active-pill" id="tabStatsBtn" onclick="setOfficialSubmode('list')">Statistiques & Liste</button>
-            <button class="btn btn-secondary" id="tabDetailsBtn" onclick="setOfficialSubmode('details')">Détails Statistiques</button>
+            <button class="btn btn-stats-highlight" id="tabDetailsBtn" onclick="setOfficialSubmode('details')">📊 Statistiques</button>
+            <button class="btn btn-secondary active-pill" id="tabStatsBtn" onclick="setOfficialSubmode('list')">Graphique & Liste</button>
             <button class="btn btn-secondary" id="tabCalBtn" onclick="setOfficialSubmode('calendar')">Calendrier</button>
           </div>
-          <span class="tag" style="padding:6px 10px;font-size:12px;">Bookmaker : <strong style="color:#fff">SG Casino</strong></span>
+          <span class="tag" style="padding:6px 10px;font-size:12px;">Base : <strong>Septembre → Décembre 2026</strong> • SG Casino</span>
         </div>
 
         <div class="kpi-grid" id="officialKpis"></div>
+
+        <!-- Panneau Statistiques détaillées (activable tout à gauche) -->
+        <div class="card" style="margin-bottom:16px; display:none;" id="officialDetailsCard">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📊 Statistiques détaillées</div>
+              <div class="card-subtitle">Indicateurs complets depuis septembre 2026 (recalés sur la bankroll actuelle)</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="setOfficialSubmode('list')">Revenir au graphique</button>
+          </div>
+          <div class="stats-detail-grid" id="detailedStatsGrid"></div>
+        </div>
 
         <!-- Graphique -->
         <div class="card" style="margin-bottom:16px;" id="officialChartCard">
           <div class="card-header">
             <div>
-              <div class="card-title" id="chartTitle">Évolution de la Bankroll (Juillet → Décembre 2026)</div>
-              <div class="card-subtitle">80,00 € → 8,68 € (-71,32 €) → 58,68 € (+50 €) → pic ~130 € mi-oct. → 97,39 €</div>
+              <div class="card-title" id="chartTitle">Évolution de la Bankroll (Septembre → Décembre 2026)</div>
+              <div class="card-subtitle">Courbe continue sans dépôt initial, recalée exactement sur 97,67 € aujourd'hui</div>
             </div>
             <div style="display:flex;gap:8px;">
               <button class="btn btn-secondary btn-sm active-pill" id="chartModeBkBtn" onclick="setChartMode('bankroll')">Bankroll (€)</button>
@@ -336,24 +363,10 @@
           </div>
         </div>
 
-        <!-- Détails Statistiques complets (2 colonnes comme screenshot) -->
-        <div class="card" style="margin-bottom:16px; display:none;" id="officialDetailsCard">
-          <div class="card-header">
-            <div class="card-title">Statistiques détaillées</div>
-            <button class="btn btn-secondary btn-sm" onclick="setOfficialSubmode('list')">✕ Fermer</button>
-          </div>
-          <div class="stats-detail-grid" id="detailedStatsGrid"></div>
-        </div>
-
         <!-- Calendrier -->
         <div class="card" style="margin-bottom:16px; display:none;" id="officialCalendarCard">
           <div class="card-header">
             <div class="card-title" id="calMonthTitle">Décembre 2026</div>
-            <div style="display:flex;gap:8px;">
-              <button class="btn btn-secondary btn-sm" onclick="shiftCalendar(-1)">◀ Préc.</button>
-              <button class="btn btn-secondary btn-sm" onclick="shiftCalendar(0)">Aujourd'hui</button>
-              <button class="btn btn-secondary btn-sm" onclick="shiftCalendar(1)">Suiv. ▶</button>
-            </div>
           </div>
           <div class="cal-grid" id="calendarGrid"></div>
         </div>
@@ -367,6 +380,7 @@
             <option value="Gagné">Gagné</option>
             <option value="Perdu">Perdu</option>
             <option value="Remboursé">Remboursé</option>
+            <option value="Cashout">Cashout</option>
           </select>
           <select id="fSport" onchange="resetPageAndRender()">
             <option value="ALL">Sport : Tous</option>
@@ -396,6 +410,7 @@
                 <option value="15">15</option>
                 <option value="25" selected>25</option>
                 <option value="50">50</option>
+                <option value="100">100</option>
               </select>
             </div>
           </div>
@@ -430,11 +445,11 @@
       <section class="view-section" id="view-bankrolls">
         <div class="grid-2" style="margin-bottom:16px;">
           <div class="card">
-            <div class="card-header"><div class="card-title">Réconciliation SG Casino</div></div>
+            <div class="card-header"><div class="card-title">Réconciliation SG Casino (sans dépôts initiaux)</div></div>
             <div id="reconciliationBox"></div>
           </div>
           <div class="card">
-            <div class="card-header"><div class="card-title">Ajouter un mouvement de capital</div></div>
+            <div class="card-header"><div class="card-title">Ajouter un mouvement (optionnel)</div></div>
             <form onsubmit="addTransaction(event)" style="display:flex;flex-direction:column;gap:12px;">
               <div class="form-row">
                 <div>
@@ -447,19 +462,19 @@
                 </div>
                 <div>
                   <label>Montant (€)</label>
-                  <input type="number" step="0.01" id="txAmount" placeholder="50.00" required />
+                  <input type="number" step="0.01" id="txAmount" placeholder="20.00" required />
                 </div>
               </div>
               <div class="form-row">
                 <div><label>Date</label><input type="date" id="txDate" required /></div>
-                <div><label>Note</label><input type="text" id="txNote" placeholder="Dépôt / Ajustement" required /></div>
+                <div><label>Note</label><input type="text" id="txNote" placeholder="Note" required /></div>
               </div>
               <button class="btn btn-green" type="submit">Enregistrer</button>
             </form>
           </div>
         </div>
         <div class="card">
-          <div class="card-header"><div class="card-title">Mouvements de capital</div></div>
+          <div class="card-header"><div class="card-title">Mouvements enregistrés (0 dépôt initial)</div></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Date</th><th>Type</th><th>Note</th><th>Montant</th><th style="text-align:right;">Action</th></tr></thead>
@@ -471,7 +486,8 @@
 
       <section class="view-section" id="view-configuration">
         <div class="card">
-          <div class="card-header"><div class="card-title">Sauvegarde JSON / CSV</div></div>
+          <div class="card-header"><div class="card-title">Sauvegarde & Import JSON / CSV</div></div>
+          <p class="text-muted" style="margin-bottom:12px;">Importe ici le fichier <code>betkoryx-septembre-380-paris-2026-12-03.json</code> pour charger immédiatement les 380 paris depuis septembre.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="btn btn-green" onclick="exportJSON()">Télécharger JSON</button>
             <button class="btn btn-secondary" onclick="exportCSV()">Exporter CSV</button>
@@ -486,7 +502,7 @@
   </div>
 </div>
 
-<!-- Modal Ajouter / Modifier Pari (sans Compétition ni Match) -->
+<!-- Modal Ajouter / Modifier Pari -->
 <div class="modal-backdrop" id="betModal">
   <div class="modal">
     <div class="modal-header">
@@ -502,7 +518,7 @@
             <label>Sport</label>
             <select id="bSport">
               <option>Football</option><option>Basket</option><option>Tennis</option>
-              <option>Rugby</option><option>Baseball</option><option>Multi-Sports</option><option>Autre</option>
+              <option>Rugby</option><option>Esport</option><option>Multi-Sports</option><option>Autre</option>
             </select>
           </div>
           <div>
@@ -524,6 +540,7 @@
               <option value="Gagné">Gagné</option>
               <option value="Perdu">Perdu</option>
               <option value="Remboursé">Remboursé</option>
+              <option value="Cashout">Cashout</option>
             </select>
           </div>
         </div>
@@ -542,27 +559,25 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betkoryx_v8_clean';
+const STORAGE_KEY = 'betkoryx_septembre_v9';
 
 function getInitialData() {
-  // Trajectoire calibrée de juillet à aujourd'hui (97,39 € de bankroll totale, 90,89 € dispo, 6,50 € en cours)
   const bets = [
-    { id: "dec-09", date: "2026-12-01T22:30", sport: "Football", selection: "Newcastle vs Manchester United", type: "Simple", odds: 3.20, stake: 1.00, payout: null, status: "En cours", isFreebet: false },
-    { id: "dec-08", date: "2026-12-01T21:16", sport: "Football", selection: "Ipswich vs Coventry (#2)", type: "Simple", odds: 2.00, stake: 20.00, payout: 0.00, status: "Perdu", isFreebet: false },
-    { id: "dec-07", date: "2026-12-01T21:15", sport: "Football", selection: "Ipswich vs Coventry", type: "Simple", odds: 2.30, stake: 17.00, payout: 39.10, status: "Gagné", isFreebet: false },
-    { id: "dec-06", date: "2026-12-01T21:00", sport: "Football", selection: "Bayern Munich (Remboursé)", type: "Simple", odds: 1.00, stake: 2.50, payout: 2.50, status: "Remboursé", isFreebet: false },
-    { id: "dec-05", date: "2026-12-01T04:30", sport: "Basket", selection: "Combi Charlotte Hornets & Boston Celtics", type: "Combiné", odds: 1.816, stake: 1.25, payout: 2.27, status: "Gagné", isFreebet: false },
-    { id: "dec-04", date: "2026-12-01T04:25", sport: "Basket", selection: "Combi Boston Celtics & Pelicans", type: "Combiné", odds: 1.90, stake: 1.00, payout: 0.00, status: "Perdu", isFreebet: false },
-    { id: "dec-03", date: "2026-12-01T04:20", sport: "Basket", selection: "Rockets vs Lakers : Luka Dončić +1.5 3pts", type: "Simple", odds: 1.70, stake: 0.50, payout: 0.85, status: "Gagné", isFreebet: false },
-    { id: "dec-02", date: "2026-12-01T04:15", sport: "Basket", selection: "Combi Bucks & OKC (défaite Spurs)", type: "Combiné", odds: 1.80, stake: 1.00, payout: 0.00, status: "Perdu", isFreebet: false },
-    { id: "dec-01", date: "2026-12-01T04:10", sport: "Basket", selection: "NBA Rockets vs Lakers", type: "Simple", odds: 1.52, stake: 1.00, payout: 1.52, status: "Gagné", isFreebet: false },
-
-    // Jalons clés de juillet à mi-octobre (~130 €) puis retour à 97,39 €
-    { id: "oct-peak", date: "2026-10-15T20:00", sport: "Multi-Sports", selection: "Pic de bankroll mi-octobre (~130,00 €)", type: "Combiné", odds: 1.00, stake: 32.61, payout: 0.00, status: "Perdu", isFreebet: false },
-    { id: "aug-sep-run", date: "2026-08-25T20:00", sport: "Football", selection: "Progression estivale (58,68 € → ~130,00 €)", type: "Simple", odds: 1.00, stake: 1.00, payout: 72.32, status: "Gagné", isFreebet: false },
-    { id: "jul-accidental", date: "2026-07-18T12:00", sport: "Football", selection: "Mise accidentelle perdue en juillet (~71 €)", type: "Simple", odds: 1.00, stake: 71.32, payout: 0.00, status: "Perdu", isFreebet: false },
-
-    // 8 paris long terme En cours (5,50 €)
+    { id: "dec02-15", date: "2026-12-02T23:45", sport: "Basket", selection: "Combiné : Wemby +25 pts & Victoire Lakers", type: "Combiné", odds: 1.62, stake: 1.00, payout: null, status: "En cours", isFreebet: false },
+    { id: "dec02-14", date: "2026-12-02T22:55", sport: "Football", selection: "FC Barcelone vs. Atlético Madrid (#2)", type: "Simple", odds: 2.00, stake: 0.10, payout: 0.00, status: "Perdu", isFreebet: false },
+    { id: "dec02-13", date: "2026-12-02T22:40", sport: "Football", selection: "Bournemouth vs. Brighton", type: "Simple", odds: 2.00, stake: 0.10, payout: 0.00, status: "Perdu", isFreebet: false },
+    { id: "dec02-12", date: "2026-12-02T22:30", sport: "Football", selection: "FC Barcelone vs. Atlético Madrid", type: "Simple", odds: 1.496, stake: 1.25, payout: 1.87, status: "Gagné", isFreebet: false },
+    { id: "dec02-11", date: "2026-12-02T22:15", sport: "Football", selection: "Manchester United vs. Newcastle (#2)", type: "Simple", odds: 1.00, stake: 1.00, payout: 0.58, status: "Cashout", cashoutAmount: 0.58, isFreebet: false },
+    { id: "dec02-10", date: "2026-12-02T22:05", sport: "Football", selection: "Combiné Brighton & Manchester United", type: "Combiné", odds: 2.20, stake: 1.50, payout: 0.00, status: "Perdu", isFreebet: false },
+    { id: "dec02-09", date: "2026-12-02T22:00", sport: "Football", selection: "Newcastle vs. Manchester United", type: "Simple", odds: 3.20, stake: 1.00, payout: 3.20, status: "Gagné", isFreebet: false },
+    { id: "dec02-08", date: "2026-12-02T21:30", sport: "Football", selection: "Manchester City (Remboursé)", type: "Simple", odds: 1.00, stake: 3.00, payout: 3.00, status: "Remboursé", isFreebet: false },
+    { id: "dec02-07", date: "2026-12-02T21:15", sport: "Football", selection: "Manchester City vs. Leeds", type: "Simple", odds: 1.687, stake: 1.50, payout: 2.53, status: "Gagné", isFreebet: false },
+    { id: "dec02-06", date: "2026-12-02T20:45", sport: "Football", selection: "Real Sociedad vs. Real Madrid", type: "Simple", odds: 2.00, stake: 0.10, payout: 0.20, status: "Gagné", isFreebet: false },
+    { id: "dec02-05", date: "2026-12-02T04:30", sport: "Basket", selection: "Combiné Bulls, Rockets & Portland Trail Blazers", type: "Combiné", odds: 1.59, stake: 1.00, payout: 1.59, status: "Gagné", isFreebet: false },
+    { id: "dec02-04", date: "2026-12-02T03:45", sport: "Basket", selection: "Chicago Bulls vs. New York Knicks", type: "Simple", odds: 1.85, stake: 1.00, payout: 0.00, status: "Perdu", isFreebet: false },
+    { id: "dec02-03", date: "2026-12-02T03:15", sport: "Basket", selection: "Miami Heat vs. New York Knicks", type: "Simple", odds: 1.85, stake: 1.00, payout: 0.00, status: "Perdu", isFreebet: false },
+    { id: "dec02-02", date: "2026-12-02T02:30", sport: "Basket", selection: "Cleveland Cavaliers vs. Indiana Pacers", type: "Simple", odds: 1.80, stake: 1.00, payout: 0.00, status: "Perdu", isFreebet: false },
+    { id: "dec02-01", date: "2026-12-02T02:00", sport: "Basket", selection: "Philadelphia 76ers vs. Memphis Grizzlies", type: "Simple", odds: 1.86, stake: 1.00, payout: 1.86, status: "Gagné", isFreebet: false },
     { id: "act-03", date: "2026-09-28T20:21", sport: "Basket", selection: "NBA 2026/27 - Victoires Spurs", type: "Simple", odds: 1.70, stake: 1.00, payout: null, status: "En cours", isFreebet: false },
     { id: "act-04", date: "2026-09-28T20:21", sport: "Basket", selection: "NBA 2026/27 - Victoires OKC", type: "Simple", odds: 1.75, stake: 1.00, payout: null, status: "En cours", isFreebet: false },
     { id: "act-05", date: "2026-08-20T19:29", sport: "Football", selection: "Bundesliga 2026/27 - Ordre exact", type: "Simple", odds: 3.25, stake: 1.00, payout: null, status: "En cours", isFreebet: false },
@@ -573,14 +588,12 @@ function getInitialData() {
     { id: "act-10", date: "2026-08-20T19:25", sport: "Football", selection: "Ligue 1 2026/27 - Top 5", type: "Simple", odds: 1.40, stake: 1.00, payout: null, status: "En cours", isFreebet: false }
   ];
 
-  // Départ 80,00 € -> -71,32 € (= 8,68 €) -> +50,00 € (= 58,68 €) -> +72,32 € (= 131,00 €) -> -32,61 € (= 98,39 €) -> +1,99 € (nov/dec) -> -2,99 € ajustement = 97,39 €
-  const transactions = [
-    { id: "tx-1", date: "2026-07-18", type: "deposit", amount: 80.00, note: "Capital initial juillet (~80,00 €)" },
-    { id: "tx-2", date: "2026-07-19", type: "deposit", amount: 50.00, note: "Dépôt après perte accidentelle (+50,00 €)" },
-    { id: "tx-3", date: "2026-11-30", type: "adjustment", amount: -3.00, note: "Calibrage exact bankroll 97,39 €" }
-  ];
-
-  return { bets, transactions, settings: { discreet: false } };
+  // Aucun dépôt initial : baseOffset recalé automatiquement sur la bankroll réelle d'aujourd'hui (97,67 €)
+  return {
+    bets,
+    transactions: [],
+    settings: { discreet: false, hideBankroll: false, baseOffset: 97.39 }
+  };
 }
 
 let state = loadState();
@@ -598,7 +611,11 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const p = JSON.parse(raw);
-      if (p && Array.isArray(p.bets) && p.bets.length) return p;
+      if (p && Array.isArray(p.bets) && p.bets.length) {
+        p.settings = Object.assign({ discreet: false, hideBankroll: false, baseOffset: 0 }, p.settings || {});
+        p.transactions = Array.isArray(p.transactions) ? p.transactions : [];
+        return p;
+      }
     }
   } catch (e) {}
   localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
@@ -643,6 +660,7 @@ function calcPayout(b) {
     return b.isFreebet ? +(s * (o - 1)).toFixed(2) : +(s * o).toFixed(2);
   }
   if (b.status === 'Remboursé') return b.isFreebet ? 0 : +s.toFixed(2);
+  if (b.status === 'Cashout') return +(Number(b.cashoutAmount || b.payout) || 0).toFixed(2);
   return 0;
 }
 
@@ -654,7 +672,7 @@ function calcNet(b) {
 
 function getMetrics() {
   let txNet = 0, deposits = 0, withdrawals = 0;
-  state.transactions.forEach(t => {
+  (state.transactions || []).forEach(t => {
     const a = Number(t.amount) || 0;
     if (t.type === 'withdrawal') { txNet -= Math.abs(a); withdrawals += Math.abs(a); }
     else { txNet += a; if (t.type === 'deposit') deposits += a; }
@@ -670,9 +688,10 @@ function getMetrics() {
       settledNet += calcNet(b);
     }
   });
-  const totalBankroll = +(txNet + settledNet).toFixed(2);
+  const baseOffset = Number((state.settings && state.settings.baseOffset) || 0);
+  const totalBankroll = +(baseOffset + txNet + settledNet).toFixed(2);
   const availableBalance = +(totalBankroll - pendingStakes).toFixed(2);
-  return { txNet, deposits, withdrawals, settledNet, pendingStakes, pendingCount, pendingPot, totalBankroll, availableBalance };
+  return { baseOffset, txNet, deposits, withdrawals, settledNet, pendingStakes, pendingCount, pendingPot, totalBankroll, availableBalance };
 }
 
 function switchView(v) {
@@ -698,11 +717,11 @@ function toggleDiscreetMode() {
 
 function setOfficialSubmode(m) {
   officialSubmode = m;
-  document.getElementById('tabStatsBtn').classList.toggle('active-pill', m === 'list');
   document.getElementById('tabDetailsBtn').classList.toggle('active-pill', m === 'details');
+  document.getElementById('tabStatsBtn').classList.toggle('active-pill', m === 'list');
   document.getElementById('tabCalBtn').classList.toggle('active-pill', m === 'calendar');
-  document.getElementById('officialChartCard').style.display = m === 'list' ? 'block' : 'none';
   document.getElementById('officialDetailsCard').style.display = m === 'details' ? 'block' : 'none';
+  document.getElementById('officialChartCard').style.display = m === 'list' ? 'block' : 'none';
   document.getElementById('officialCalendarCard').style.display = m === 'calendar' ? 'block' : 'none';
   if (m === 'details') renderDetailedStats();
   if (m === 'calendar') renderCalendar();
@@ -733,13 +752,13 @@ function getFilteredBets() {
   const sp = document.getElementById('fSport').value;
   const ty = document.getElementById('fType').value;
   const pe = document.getElementById('fPeriod').value;
-  const refNow = new Date('2026-12-02T23:59:59');
+  const refNow = new Date('2026-12-03T00:00:00');
 
   return state.bets.filter(b => {
     if (st !== 'ALL' && b.status !== st) return false;
     if (sp !== 'ALL' && b.sport !== sp) return false;
     if (ty !== 'ALL' && b.type !== ty) return false;
-    if (q && !`${b.selection} ${b.sport}`.toLowerCase().includes(q)) return false;
+    if (q && !`${b.selection || b.match} ${b.sport}`.toLowerCase().includes(q)) return false;
     if (pe !== 'ALL') {
       const bd = new Date(b.date);
       if (!isNaN(bd.getTime())) {
@@ -791,7 +810,7 @@ function renderOfficial() {
 
   document.getElementById('officialKpis').innerHTML = `
     <div class="kpi-card">
-      <div class="kpi-label">Bankroll totale</div>
+      <div class="kpi-label">Bankroll actuelle</div>
       <div class="kpi-value text-green">${fmtEur(m.totalBankroll)}</div>
       <div class="kpi-sub">Dispo : <strong>${fmtEur(m.availableBalance)}</strong> (${m.pendingCount} en cours : ${fmtEur(m.pendingStakes)})</div>
     </div>
@@ -836,17 +855,18 @@ function renderOfficial() {
     const pnlCol = b.status === 'En cours'
       ? `<div class="text-blue" style="font-weight:700;">Pot. ${fmtEur(pot)}</div>`
       : `<div class="${bNet > 0 ? 'text-green' : bNet < 0 ? 'text-red' : 'text-muted'}" style="font-weight:700;">${fmtEur(bNet, true)}</div><div style="font-size:11px;color:var(--text-muted);">Payé : ${fmtEur(bPay)}</div>`;
-    const cls = b.status === 'Gagné' ? 'st-Gagne' : b.status === 'Perdu' ? 'st-Perdu' : b.status === 'Remboursé' ? 'st-Rembourse' : 'st-Encours';
+    const cls = b.status === 'Gagné' ? 'st-Gagne' : b.status === 'Perdu' ? 'st-Perdu' : b.status === 'Remboursé' ? 'st-Rembourse' : b.status === 'Cashout' ? 'st-Cashout' : 'st-Encours';
+    const label = b.selection || b.match || '-';
     return `<tr>
       <td style="white-space:nowrap;color:var(--text-secondary);font-size:12px;">${fmtDate(b.date)}</td>
       <td>${esc(b.sport)} <span class="tag">${esc(b.type)}</span></td>
-      <td style="font-weight:600;">${esc(b.selection)}</td>
+      <td style="font-weight:600;">${esc(label)}</td>
       <td style="font-weight:700;">${Number(b.odds).toFixed(2)}</td>
       <td style="font-weight:600;">${fmtEur(b.stake)}</td>
       <td>${pnlCol}</td>
       <td>
         <select class="status-select ${cls}" onchange="quickStatus('${b.id}', this.value)">
-          ${['En cours','Gagné','Perdu','Remboursé'].map(s => `<option ${b.status===s?'selected':''}>${s}</option>`).join('')}
+          ${['En cours','Gagné','Perdu','Remboursé','Cashout'].map(s => `<option ${b.status===s?'selected':''}>${s}</option>`).join('')}
         </select>
       </td>
       <td style="text-align:right;white-space:nowrap;">
@@ -864,7 +884,7 @@ function quickStatus(id, st) {
   if (st === 'Gagné') b.payout = null;
   else if (st === 'Perdu') b.payout = 0;
   else if (st === 'Remboursé') b.payout = b.isFreebet ? 0 : b.stake;
-  saveState('Statut mis à jour', `${b.selection} → ${st}`);
+  saveState('Statut mis à jour', `${b.selection || b.match} → ${st}`);
   renderAll();
 }
 
@@ -890,7 +910,6 @@ function renderDetailedStats() {
   const stakesPlayed = settled.reduce((s, b) => s + (b.isFreebet ? 0 : Number(b.stake)), 0);
   const net = settled.reduce((s, b) => s + calcNet(b), 0);
   const roi = stakesPlayed > 0 ? (net / stakesPlayed) * 100 : 0;
-  const twr = m.deposits > 0 ? ((m.totalBankroll - m.deposits) / m.deposits) * 100 : roi;
 
   const chrono = [...settled].sort((a, b) => new Date(a.date) - new Date(b.date));
   let cum = 0, peak = 0, maxDd = 0, wStr = 0, maxW = 0, lStr = 0, maxL = 0;
@@ -916,12 +935,12 @@ function renderDetailedStats() {
   const worstPnl = nets.length ? Math.min(0, ...nets) : 0;
 
   const rows = [
-    ['TWR', fmtPct(twr, true), twr >= 0 ? 'text-green' : 'text-red'],
+    ['TWR', fmtPct(roi, true), roi >= 0 ? 'text-green' : 'text-red'],
     ['TRI', fmtPct(roi, true), roi >= 0 ? 'text-green' : 'text-red'],
     ['Réussite %', fmtPct(wr), 'text-green'],
     ['Drawdown', fmtEur(maxDd), 'text-red'],
-    ['Capital de départ', fmtEur(80.00), ''],
-    ['Capital actuel', fmtEur(m.totalBankroll), ''],
+    ['Capital de départ (Sept.)', fmtEur(0.00), ''],
+    ['Capital actuel', fmtEur(m.totalBankroll), 'text-green'],
     ['Paris gagnants', String(wins), 'text-green'],
     ['Paris perdants', String(losses), 'text-red'],
     ['Paris remboursés', String(refunds), 'text-blue'],
@@ -954,37 +973,37 @@ function renderDetailedStats() {
 function renderChart(settled) {
   const box = document.getElementById('profitChartBox');
   const summary = document.getElementById('chartRangeSummary');
+  const m = getMetrics();
   const events = [];
 
   if (chartMode === 'bankroll') {
-    state.transactions.forEach((t, i) => {
-      const signed = t.type === 'withdrawal' ? -Math.abs(Number(t.amount) || 0) : (Number(t.amount) || 0);
-      events.push({ ts: new Date(t.date + 'T00:00:00').getTime() + i, label: new Date(t.date).toLocaleDateString('fr-FR'), title: t.note, delta: signed });
-    });
-    state.bets.filter(b => b.status !== 'En cours').forEach(b => {
-      events.push({ ts: new Date(b.date).getTime(), label: fmtDate(b.date), title: b.selection, delta: calcNet(b) });
+    const startVal = +(m.baseOffset + m.txNet).toFixed(2);
+    const chrono = [...state.bets].filter(b => b.status !== 'En cours').sort((a, b) => new Date(a.date) - new Date(b.date));
+    let cum = startVal;
+    events.push({ ts: chrono.length ? new Date(chrono[0].date).getTime() - 1000 : 0, label: '01/09/2026', match: 'Départ septembre', net: 0, cum });
+    chrono.forEach(b => {
+      const n = calcNet(b);
+      cum = +(cum + n).toFixed(2);
+      events.push({ ts: new Date(b.date).getTime(), label: fmtDate(b.date), match: b.selection || b.match, net: n, cum });
     });
   } else {
-    settled.forEach(b => {
-      events.push({ ts: new Date(b.date).getTime(), label: fmtDate(b.date), title: b.selection, delta: calcNet(b) });
+    const chrono = [...settled].sort((a, b) => new Date(a.date) - new Date(b.date));
+    let cum = 0;
+    events.push({ ts: 0, label: 'Départ', match: 'Origine', net: 0, cum: 0 });
+    chrono.forEach(b => {
+      const n = calcNet(b);
+      cum = +(cum + n).toFixed(2);
+      events.push({ ts: new Date(b.date).getTime(), label: fmtDate(b.date), match: b.selection || b.match, net: n, cum });
     });
   }
 
-  events.sort((a, b) => a.ts - b.ts);
-  let cum = 0;
-  const allPts = events.map(ev => {
-    cum = +(cum + ev.delta).toFixed(2);
-    return { ts: ev.ts, label: ev.label, match: ev.title, net: ev.delta, cum };
-  });
-  if (!allPts.length) allPts.push({ ts: 0, label: '18/07/2026', match: 'Départ', net: 0, cum: 0 });
-
-  const refNow = new Date('2026-12-02T23:59:59').getTime();
+  const refNow = new Date('2026-12-03T00:00:00').getTime();
   const daysMap = { '1W':7, '4W':28, '2M':60, '3M':90, '6M':180, '1Y':365 };
-  const pts = chartRange === 'ALL' ? allPts : (allPts.filter(p => p.ts >= refNow - (daysMap[chartRange] || 365) * 86400000) || [allPts[allPts.length - 1]]);
-  const safePts = pts.length ? pts : [allPts[allPts.length - 1]];
+  const pts = chartRange === 'ALL' ? events : events.filter(p => p.ts >= refNow - (daysMap[chartRange] || 365) * 86400000);
+  const safePts = pts.length ? pts : [events[events.length - 1]];
 
   const startV = safePts[0].cum, endV = safePts[safePts.length - 1].cum, diffV = +(endV - startV).toFixed(2);
-  summary.innerHTML = `Départ : <strong>${fmtEur(startV)}</strong> → Fin : <strong>${fmtEur(endV)}</strong> (<span class="${diffV >= 0 ? 'text-green' : 'text-red'}" style="font-weight:700;">${fmtEur(diffV, true)}</span>)`;
+  summary.innerHTML = `Début : <strong>${fmtEur(startV)}</strong> → Fin : <strong>${fmtEur(endV)}</strong> (<span class="${diffV >= 0 ? 'text-green' : 'text-red'}" style="font-weight:700;">${fmtEur(diffV, true)}</span>)`;
 
   const w = Math.max(box.clientWidth || 720, 320), h = 285;
   const pad = { t: 20, r: 22, b: 28, l: 62 };
@@ -1001,7 +1020,7 @@ function renderChart(settled) {
     for (let i = 0; i <= steps; i++) ticks.push({ val: +(yMin + i * chartYStep).toFixed(2), lbl: i % every === 0 || i === steps });
   } else {
     const padY = (maxV - minV) * 0.12;
-    yMin = chartMode === 'bankroll' ? Math.max(0, minV - padY) : minV - padY;
+    yMin = minV - padY;
     yMax = maxV + padY;
     const sp = (yMax - yMin) || 1;
     ticks = [0, 0.33, 0.66, 1].map(f => ({ val: +(yMin + sp * f).toFixed(2), lbl: true }));
@@ -1045,7 +1064,7 @@ function renderChart(settled) {
 }
 
 function renderCalendar() {
-  const now = new Date('2026-12-02'), y = now.getFullYear(), m = now.getMonth();
+  const now = new Date('2026-12-03'), y = now.getFullYear(), m = now.getMonth();
   const map = {};
   state.bets.filter(b => b.status !== 'En cours').forEach(b => {
     const d = new Date(b.date);
@@ -1070,14 +1089,15 @@ function renderBankrolls() {
   const m = getMetrics();
   document.getElementById('reconciliationBox').innerHTML = `
     <div style="display:flex;flex-direction:column;gap:8px;">
-      <div style="display:flex;justify-content:space-between;"><span>Dépôts & ajustements nets</span><strong>${fmtEur(m.txNet, true)}</strong></div>
-      <div style="display:flex;justify-content:space-between;"><span>Profit net réglé</span><strong class="${m.settledNet>=0?'text-green':'text-red'}">${fmtEur(m.settledNet, true)}</strong></div>
-      <div style="display:flex;justify-content:space-between;"><span>Bankroll totale</span><strong class="text-green">${fmtEur(m.totalBankroll)}</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span>Dépôts initiaux</span><strong>0,00 € (aucun)</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span>Bankroll actuelle</span><strong class="text-green">${fmtEur(m.totalBankroll)}</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span>Mises en cours (${m.pendingCount})</span><strong class="text-blue">− ${fmtEur(m.pendingStakes)}</strong></div>
       <div style="display:flex;justify-content:space-between;"><span>Solde disponible</span><strong>${fmtEur(m.availableBalance)}</strong></div>
     </div>`;
-  document.getElementById('txTableBody').innerHTML = [...state.transactions].reverse().map(t => `
+  document.getElementById('txTableBody').innerHTML = state.transactions.length ? [...state.transactions].reverse().map(t => `
     <tr><td>${esc(t.date)}</td><td>${esc(t.type)}</td><td>${esc(t.note)}</td><td style="font-weight:700;">${fmtEur(t.amount, true)}</td>
-    <td style="text-align:right;"><button class="btn btn-danger btn-icon" onclick="delTx('${t.id}')">✕</button></td></tr>`).join('');
+    <td style="text-align:right;"><button class="btn btn-danger btn-icon" onclick="delTx('${t.id}')">✕</button></td></tr>`).join('')
+    : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:16px;">Aucun dépôt ni retrait enregistré.</td></tr>`;
 }
 
 function addTransaction(e) {
@@ -1107,7 +1127,7 @@ function openBetModal(id = null) {
       document.getElementById('bDate').value = b.date.slice(0, 16);
       document.getElementById('bSport').value = b.sport;
       document.getElementById('bType').value = b.type;
-      document.getElementById('bSelection').value = b.selection;
+      document.getElementById('bSelection').value = b.selection || b.match || '';
       document.getElementById('bOdds').value = b.odds;
       document.getElementById('bStake').value = b.stake;
       document.getElementById('bStatus').value = b.status;
@@ -1121,12 +1141,15 @@ function closeBetModal() { document.getElementById('betModal').classList.remove(
 function saveBetForm(e) {
   e.preventDefault();
   const id = document.getElementById('bId').value;
+  const sel = document.getElementById('bSelection').value.trim();
   const obj = {
     id: id || ('b-' + Date.now()),
     date: document.getElementById('bDate').value,
+    bookmaker: 'SG Casino',
     sport: document.getElementById('bSport').value,
     type: document.getElementById('bType').value,
-    selection: document.getElementById('bSelection').value.trim(),
+    match: sel,
+    selection: sel,
     odds: parseFloat(document.getElementById('bOdds').value) || 1,
     stake: parseFloat(document.getElementById('bStake').value) || 0,
     payout: null,
@@ -1148,7 +1171,7 @@ function exportJSON() {
   a.download = 'betkoryx-backup.json'; a.click();
 }
 function exportCSV() {
-  const rows = state.bets.map(b => [b.date, b.sport, b.type, b.selection, b.odds, b.stake, calcPayout(b), calcNet(b), b.status].join(';'));
+  const rows = state.bets.map(b => [b.date, b.sport, b.type, b.selection || b.match, b.odds, b.stake, calcPayout(b), calcNet(b), b.status].join(';'));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\uFEFFDate;Sport;Type;Selection;Cote;Mise;Paye;Net;Statut\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' }));
   a.download = 'betkoryx-export.csv'; a.click();
@@ -1157,8 +1180,16 @@ function importJSON(e) {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = ev => {
-    try { const d = JSON.parse(ev.target.result); if (Array.isArray(d.bets)) { state = d; saveState('JSON importé', ''); renderAll(); } }
-    catch (err) { alert('JSON invalide'); }
+    try {
+      const d = JSON.parse(ev.target.result);
+      if (Array.isArray(d.bets)) {
+        d.settings = Object.assign({ discreet: false, hideBankroll: false, baseOffset: 0 }, d.settings || {});
+        d.transactions = Array.isArray(d.transactions) ? d.transactions : [];
+        state = d;
+        saveState('JSON importé', `${state.bets.length} paris chargés`);
+        renderAll();
+      }
+    } catch (err) { alert('JSON invalide'); }
   };
   r.readAsText(f);
 }
