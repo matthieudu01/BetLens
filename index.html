@@ -178,7 +178,6 @@
     .stat-tile-lbl { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
     .stat-tile-val { font-size: 14px; font-weight: 800; white-space: nowrap; }
 
-    .subbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
     .tag { font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; background: #1e293b; color: var(--text-secondary); }
 
     .filter-bar {
@@ -294,15 +293,14 @@
     </header>
 
     <main class="content">
-      <!-- VUE 1 : GRAPHIQUE & PARIS -->
       <section class="view-section active" id="view-official">
         <div class="kpi-grid" id="officialKpis"></div>
 
         <div class="card" style="margin-bottom:16px;" id="officialChartCard">
           <div class="card-header">
             <div>
-              <div class="card-title" id="chartTitle">Évolution de la Bankroll (Septembre → Décembre 2026)</div>
-              <div class="card-subtitle">Bankroll actuelle : <strong>98,57 €</strong> • Écart calculé depuis le tout premier jour</div>
+              <div class="card-title" id="chartTitle">Évolution de la Bankroll (Août → Décembre 2026)</div>
+              <div class="card-subtitle">Repère août (23/08 : 52,48 €) • Bankroll actuelle : <strong>98,57 €</strong></div>
             </div>
             <div style="display:flex;gap:8px;">
               <button class="btn btn-secondary btn-sm active-pill" id="chartModeBkBtn" onclick="setChartMode('bankroll')">Bankroll (€)</button>
@@ -338,7 +336,6 @@
           </div>
         </div>
 
-        <!-- Filtres -->
         <div class="filter-bar">
           <input type="text" id="fSearch" placeholder="Rechercher sélection, sport..." oninput="resetPageAndRender()" />
           <select id="fStatus" onchange="resetPageAndRender()">
@@ -367,7 +364,6 @@
           <button class="btn btn-secondary btn-sm" onclick="clearFilters()">Réinit.</button>
         </div>
 
-        <!-- Tableau -->
         <div class="card">
           <div class="card-header">
             <div class="card-title">Historique & Paris actifs <span class="text-muted" id="tableCountLabel"></span></div>
@@ -409,7 +405,6 @@
         </div>
       </section>
 
-      <!-- VUE 2 : BANKROLLS -->
       <section class="view-section" id="view-bankrolls">
         <div class="grid-2" style="margin-bottom:16px;">
           <div class="card">
@@ -452,7 +447,6 @@
         </div>
       </section>
 
-      <!-- VUE 3 : CALENDRIER (Septembre 2026 -> Décembre 2028) -->
       <section class="view-section" id="view-calendar">
         <div class="card">
           <div class="card-header">
@@ -471,7 +465,6 @@
         </div>
       </section>
 
-      <!-- VUE 4 : STATISTIQUES (Page dédiée à gauche) -->
       <section class="view-section" id="view-statistics">
         <div class="card">
           <div class="card-header">
@@ -484,11 +477,10 @@
         </div>
       </section>
 
-      <!-- VUE 5 : CONFIGURATION (Placée en dernier) -->
       <section class="view-section" id="view-configuration">
         <div class="card">
           <div class="card-header"><div class="card-title">⚙️ Configuration & Sauvegarde JSON / CSV</div></div>
-          <p class="text-muted" style="margin-bottom:12px;">Importe ton fichier <code>betkoryx-septembre-380-paris-2026-12-03.json</code> (380 paris, bankroll 98,57 €).</p>
+          <p class="text-muted" style="margin-bottom:12px;">Importe ton fichier <code>betkoryx-officiel-381-paris-2026-12-03.json</code> (381 paris, bankroll 98,57 €).</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="btn btn-green" onclick="exportJSON()">Télécharger JSON</button>
             <button class="btn btn-secondary" onclick="exportCSV()">Exporter CSV</button>
@@ -503,7 +495,6 @@
   </div>
 </div>
 
-<!-- Modal Ajouter / Modifier Pari -->
 <div class="modal-backdrop" id="betModal">
   <div class="modal">
     <div class="modal-header">
@@ -560,7 +551,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betkoryx_v10_9857';
+const STORAGE_KEY = 'betkoryx_v11_official_9857';
 
 function getInitialData() {
   const bets = [
@@ -579,6 +570,7 @@ function getInitialData() {
     { id: "dec02-03", date: "2026-12-02T03:15", sport: "Basket", selection: "Miami Heat vs. New York Knicks", type: "Simple", odds: 1.85, stake: 1.00, payout: 0.00, status: "Perdu", isFreebet: false },
     { id: "dec02-02", date: "2026-12-02T02:30", sport: "Basket", selection: "Cleveland Cavaliers vs. Indiana Pacers", type: "Simple", odds: 1.80, stake: 1.00, payout: 0.00, status: "Perdu", isFreebet: false },
     { id: "dec02-01", date: "2026-12-02T02:00", sport: "Basket", selection: "Philadelphia 76ers vs. Memphis Grizzlies", type: "Simple", odds: 1.86, stake: 1.00, payout: 1.86, status: "Gagné", isFreebet: false },
+    { id: "488507974", date: "2026-08-23T22:53:28", sport: "Football", selection: "Rennes vs. PSG — Désiré Doué +0.5 passes décisives", type: "Simple", odds: 4.00, stake: 0.10, payout: 0.00, status: "Perdu", isFreebet: false, realBalanceAfter: 52.48 },
     { id: "act-03", date: "2026-09-28T20:21", sport: "Basket", selection: "NBA 2026/27 - Victoires Spurs", type: "Simple", odds: 1.70, stake: 1.00, payout: null, status: "En cours", isFreebet: false },
     { id: "act-04", date: "2026-09-28T20:21", sport: "Basket", selection: "NBA 2026/27 - Victoires OKC", type: "Simple", odds: 1.75, stake: 1.00, payout: null, status: "En cours", isFreebet: false },
     { id: "act-05", date: "2026-08-20T19:29", sport: "Football", selection: "Bundesliga 2026/27 - Ordre exact", type: "Simple", odds: 3.25, stake: 1.00, payout: null, status: "En cours", isFreebet: false },
@@ -589,11 +581,10 @@ function getInitialData() {
     { id: "act-10", date: "2026-08-20T19:25", sport: "Football", selection: "Ligue 1 2026/27 - Top 5", type: "Simple", odds: 1.40, stake: 1.00, payout: null, status: "En cours", isFreebet: false }
   ];
 
-  // Bankroll actuelle cible : 98,57 € (sans dépôt initial)
   return {
     bets,
     transactions: [],
-    settings: { discreet: false, hideBankroll: false, baseOffset: 98.29, targetBankroll: 98.57 }
+    settings: { discreet: false, hideBankroll: false, baseOffset: 98.39, targetBankroll: 98.57 }
   };
 }
 
@@ -605,7 +596,7 @@ let chartYStep = 0;
 let currentPage = 1;
 let pageSize = 25;
 let calYear = 2026;
-let calMonth = 11; // 0-indexed: 11 = Décembre 2026
+let calMonth = 11;
 
 function loadState() {
   const init = getInitialData();
@@ -666,7 +657,6 @@ function calcPayout(b) {
   return 0;
 }
 
-// Bénéfice = Payé - Mise (ex: mise 50 €, payé 75 € -> bénéfice +25,00 €)
 function calcNet(b) {
   if (b.status === 'En cours') return 0;
   const s = b.isFreebet ? 0 : (Number(b.stake) || 0);
@@ -751,7 +741,7 @@ function getFilteredBets() {
   const sp = document.getElementById('fSport').value;
   const ty = document.getElementById('fType').value;
   const pe = document.getElementById('fPeriod').value;
-  const refNow = new Date('2026-12-03T00:00:00');
+  const refNow = new Date('2026-12-03T02:00:00');
 
   return state.bets.filter(b => {
     if (st !== 'ALL' && b.status !== st) return false;
@@ -973,7 +963,6 @@ function renderChart(settled) {
   const m = getMetrics();
   const events = [];
 
-  // Point initial : écart = 0,00 € le tout premier jour, et bankroll initiale correspondante
   const initialBk = +(m.baseOffset + m.txNet).toFixed(2);
   const chrono = [...state.bets].filter(b => b.status !== 'En cours').sort((a, b) => new Date(a.date) - new Date(b.date));
 
@@ -1001,7 +990,7 @@ function renderChart(settled) {
     });
   });
 
-  const refNow = new Date('2026-12-03T00:00:00').getTime();
+  const refNow = new Date('2026-12-03T02:00:00').getTime();
   const daysMap = { '1W':7, '4W':28, '2M':60, '3M':90, '6M':180, '1Y':365 };
   const pts = chartRange === 'ALL' ? events : events.filter(p => p.ts >= refNow - (daysMap[chartRange] || 365) * 86400000);
   const safePts = pts.length ? pts : [events[events.length - 1]];
@@ -1074,12 +1063,11 @@ function renderChart(settled) {
   hit.addEventListener('mouseleave', () => { hl.style.display = 'none'; hd.style.display = 'none'; tip.style.display = 'none'; });
 }
 
-// Calendrier de Septembre 2026 à Décembre 2028 (28 mois)
 function initCalendarSelector() {
   const sel = document.getElementById('calMonthSelect');
   if (!sel) return;
   const opts = [];
-  let y = 2026, m = 8; // Septembre 2026
+  let y = 2026, m = 8;
   while (y < 2028 || (y === 2028 && m <= 11)) {
     const d = new Date(y, m, 1);
     const label = d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
@@ -1108,7 +1096,6 @@ function shiftCalendar(delta) {
     calMonth += delta;
     while (calMonth > 11) { calMonth -= 12; calYear++; }
     while (calMonth < 0) { calMonth += 12; calYear--; }
-    // Borne Septembre 2026 -> Décembre 2028
     if (calYear < 2026 || (calYear === 2026 && calMonth < 8)) { calYear = 2026; calMonth = 8; }
     if (calYear > 2028) { calYear = 2028; calMonth = 11; }
   }
@@ -1229,7 +1216,7 @@ function saveBetForm(e) {
 function exportJSON() {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-  a.download = 'betkoryx-septembre-380-paris-2026-12-03.json'; a.click();
+  a.download = 'betkoryx-officiel-381-paris-2026-12-03.json'; a.click();
 }
 function exportCSV() {
   const rows = state.bets.map(b => [b.date, b.sport, b.type, b.selection || b.match, b.odds, b.stake, calcPayout(b), calcNet(b), b.status].join(';'));
@@ -1255,7 +1242,7 @@ function importJSON(e) {
   r.readAsText(f);
 }
 function resetFactory() {
-  if (!confirm('Réinitialiser la base sur 98,57 € ?')) return;
+  if (!confirm('Réinitialiser la base officielle sur 98,57 € ?')) return;
   state = getInitialData(); saveState('Réinitialisé', 'Bankroll 98,57 €'); renderAll();
 }
 
