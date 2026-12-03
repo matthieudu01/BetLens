@@ -310,7 +310,6 @@
     </header>
 
     <main class="content">
-      <!-- VUE BANKROLL ACTIVE (OFFICIELLE OU CRÉÉE) -->
       <section class="view-section active" id="view-official">
         <div class="kpi-grid" id="officialKpis"></div>
 
@@ -387,7 +386,7 @@
           <div class="filter-subrow">
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <button type="button" class="btn btn-secondary btn-sm" id="btnBigOdds" onclick="toggleBigOdds()">🔥 Grosse cote (≥ 3.00)</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btnBigStake" onclick="toggleBigStake()">💰 Grosse mise (≥ 10.00)</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnBigStake" onclick="toggleBigStake()">💰 Grosse mise (≥ 10,00 €)</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btnPendingOnly" onclick="togglePendingQuick()">⏳ En cours</button>
             </div>
             <span style="font-size:12px;color:var(--text-muted);">Clique sur <strong>Statut</strong> pour trier ▲ / ▼</span>
@@ -436,7 +435,6 @@
         </div>
       </section>
 
-      <!-- VUE TOUTES LES BANKROLLS -->
       <section class="view-section" id="view-bankrolls">
         <div class="grid-2" style="margin-bottom:16px;">
           <div class="card">
@@ -475,7 +473,6 @@
         </div>
       </section>
 
-      <!-- VUE BILAN -->
       <section class="view-section" id="view-bilan">
         <div class="card">
           <div class="card-header">
@@ -488,7 +485,6 @@
         </div>
       </section>
 
-      <!-- VUE MONTANTES -->
       <section class="view-section" id="view-montantes">
         <div class="grid-2">
           <div class="card">
@@ -510,7 +506,6 @@
         </div>
       </section>
 
-      <!-- VUE CALENDRIER -->
       <section class="view-section" id="view-calendar">
         <div class="card">
           <div class="card-header">
@@ -529,7 +524,6 @@
         </div>
       </section>
 
-      <!-- VUE MON COMPTE -->
       <section class="view-section" id="view-account">
         <div class="card">
           <div class="card-header"><div class="card-title">👤 Mon Compte</div></div>
@@ -586,7 +580,6 @@
         </div>
       </section>
 
-      <!-- VUE CONFIGURATION (BOOKMAKERS + JSON/CSV) -->
       <section class="view-section" id="view-configuration">
         <div class="grid-2" style="margin-bottom:16px;">
           <div class="card">
@@ -617,7 +610,6 @@
   </div>
 </div>
 
-<!-- MODAL AJOUTER / MODIFIER PARI -->
 <div class="modal-backdrop" id="betModal">
   <div class="modal">
     <div class="modal-header">
@@ -702,7 +694,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betkoryx_v16_official_9857';
+const STORAGE_KEY = 'betkoryx_v17_openfix_9857';
 
 function cleanStatusName(st) {
   const s = String(st || 'En cours').trim();
@@ -828,10 +820,13 @@ function getActiveBk() {
 }
 
 function openBankrollTab(id) {
-  state.activeBankrollId = id;
+  const found = state.bankrolls.find(b => b.id === id);
+  if (!found) return;
+  state.activeBankrollId = found.id;
   currentView = 'official';
   currentPage = 1;
-  saveState('Bankroll sélectionnée', getActiveBk().name);
+  clearFilters();
+  saveState('Bankroll ouverte', found.name);
   renderAll();
 }
 
@@ -922,14 +917,8 @@ function getBkMetrics(bk) {
 
 function switchView(v) {
   currentView = v;
-  document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-  document.getElementById('view-' + v).classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-  const activeNav = document.querySelector(`.nav-item[data-view="${v}"]`);
-  if (activeNav) activeNav.classList.add('active');
-  renderSidebarAndHeader();
-  toggleSidebar(false);
   renderAll();
+  toggleSidebar(false);
 }
 
 function renderSidebarAndHeader() {
@@ -945,6 +934,14 @@ function renderSidebarAndHeader() {
       💼 ${esc(b.name)} ${pCnt ? `<span class="nav-badge">${pCnt}</span>` : ''}
     </button>`;
   }).join('');
+
+  document.querySelectorAll('.nav-item[data-view]').forEach(el => {
+    el.classList.toggle('active', currentView === el.dataset.view);
+  });
+
+  document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+  const activeSec = document.getElementById('view-' + currentView);
+  if (activeSec) activeSec.classList.add('active');
 
   const titles = {
     official: bk.name,
@@ -1067,7 +1064,8 @@ function clearFilters() {
   document.getElementById('fMinOdds').value = '';
   document.getElementById('fMinStake').value = '';
   statusSortDir = 'none';
-  resetPageAndRender();
+  currentPage = 1;
+  renderOfficial();
 }
 
 function renderOfficial() {
@@ -1329,7 +1327,6 @@ function renderChart() {
   hit.addEventListener('mouseleave', () => { hl.style.display = 'none'; hd.style.display = 'none'; tip.style.display = 'none'; });
 }
 
-// BANKROLLS : CRÉER, DUPLIQUER, FUSIONNER
 function renderBankrollsList() {
   const opts = state.bankrolls.map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
   document.getElementById('mergeSourceSelect').innerHTML = opts;
@@ -1344,9 +1341,9 @@ function renderBankrollsList() {
       <td class="${m.benefice>=0?'text-green':'text-red'}" style="font-weight:700;">${fmtMoney(m.benefice, true)}</td>
       <td>${(bk.bets || []).length}</td>
       <td style="text-align:right;white-space:nowrap;">
-        <button class="btn btn-secondary btn-sm" onclick="openBankrollTab('${bk.id}')">Ouvrir</button>
-        <button class="btn btn-secondary btn-sm" onclick="duplicateBankroll('${bk.id}')">Dupliquer</button>
-        ${state.bankrolls.length > 1 && bk.id !== 'bk-officielle' ? `<button class="btn btn-danger btn-icon" onclick="deleteBankroll('${bk.id}')">✕</button>` : ''}
+        <button class="btn btn-secondary btn-sm" onclick="openBankrollTab('${esc(bk.id)}')">Ouvrir</button>
+        <button class="btn btn-secondary btn-sm" onclick="duplicateBankroll('${esc(bk.id)}')">Dupliquer</button>
+        ${state.bankrolls.length > 1 && bk.id !== 'bk-officielle' ? `<button class="btn btn-danger btn-icon" onclick="deleteBankroll('${esc(bk.id)}')">✕</button>` : ''}
       </td>
     </tr>`;
   }).join('');
@@ -1360,6 +1357,8 @@ function createBankroll(e) {
   state.bankrolls.push(newBk);
   state.activeBankrollId = newBk.id;
   currentView = 'official';
+  currentPage = 1;
+  clearFilters();
   saveState('Bankroll créée', name);
   e.target.reset();
   renderAll();
@@ -1404,7 +1403,6 @@ function deleteBankroll(id) {
   renderAll();
 }
 
-// BILAN
 function renderBilanView() {
   const bk = getActiveBk();
   const m = getBkMetrics(bk);
@@ -1438,7 +1436,6 @@ function renderBilanView() {
     </div>`).join('');
 }
 
-// MONTANTES
 function createMontante(e) {
   e.preventDefault();
   const name = document.getElementById('mName').value.trim();
@@ -1492,14 +1489,13 @@ function renderMontantesView() {
         Palier #${last.n} • Mise : <strong>${fmtMoney(last.stake)}</strong> • Cote : <strong>${fmtOdds(last.odds)}</strong> • Retour : <strong class="text-green">${fmtMoney(last.gain)}</strong>
       </div>
       <div style="display:flex;gap:8px;">
-        <button class="btn btn-green btn-sm" onclick="resolveMontanteStep('${m.id}','Gagné')">✓ Palier gagné</button>
-        <button class="btn btn-danger btn-sm" onclick="resolveMontanteStep('${m.id}','Perdu')">✕ Palier perdu</button>
+        <button class="btn btn-green btn-sm" onclick="resolveMontanteStep('${esc(m.id)}','Gagné')">✓ Palier gagné</button>
+        <button class="btn btn-danger btn-sm" onclick="resolveMontanteStep('${esc(m.id)}','Perdu')">✕ Palier perdu</button>
       </div>
     </div>`;
   }).join('') : '<div class="text-muted">Aucune montante.</div>';
 }
 
-// CALENDRIER
 function initCalendarSelector() {
   const sel = document.getElementById('calMonthSelect');
   if (!sel) return;
@@ -1565,7 +1561,6 @@ function renderCalendar() {
   document.getElementById('calendarGrid').innerHTML = html;
 }
 
-// MON COMPTE
 function renderAccountForm() {
   document.getElementById('accPseudo').value = state.account.pseudo || 'Matthieu01';
   document.getElementById('accAvatar').value = state.account.avatar || 'M1';
@@ -1593,7 +1588,6 @@ function saveAccountSettings(e) {
   renderAll();
 }
 
-// CONFIGURATION : BOOKMAKERS & JSON/CSV
 function renderBookmakersConfig() {
   const box = document.getElementById('bookmakersListBox');
   if (!box) return;
@@ -1634,7 +1628,6 @@ function removeBookmaker(name) {
   renderAll();
 }
 
-// MODAL PARI : MISES PRÉRÉGLÉES & % DU CAPITAL
 function setQuickStake(val) {
   document.getElementById('bStake').value = Number(val).toFixed(2);
 }
