@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>BetKoryx — Gestion & Analyse de Paris Sportifs</title>
+  <title>BetKoryx — Gestion de Bankrolls</title>
   <style>
     :root {
       --bg-main: #080c17;
@@ -24,7 +24,7 @@
       --accent-red-bg: rgba(239, 68, 68, 0.12);
       --accent-blue: #3b82f6;
       --accent-blue-bg: rgba(59, 130, 246, 0.12);
-      --sidebar-w: 252px;
+      --sidebar-w: 256px;
       --radius: 12px;
       --radius-sm: 8px;
       --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
@@ -167,13 +167,11 @@
       font-size: 12px; box-shadow: var(--shadow); z-index: 15; display: none; min-width: 230px;
     }
 
-    .stats-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .stat-tile {
+    .bilan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .bilan-tile {
       background: #0d1424; border: 1px solid var(--border); border-radius: 10px;
       padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .stat-tile-lbl { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
-    .stat-tile-val { font-size: 14px; font-weight: 800; white-space: nowrap; }
 
     .tag { font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; background: #1e293b; color: var(--text-secondary); }
 
@@ -252,9 +250,9 @@
       .sidebar-overlay.open { display: block; }
       .main-wrap { margin-left: 0; }
       .menu-toggle { display: inline-flex; }
-      .grid-2 { grid-template-columns: 1fr; }
+      .grid-2, .bilan-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 560px) { .kpi-grid, .stats-detail-grid, .filter-bar, .form-row, .form-row-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .kpi-grid, .filter-bar, .form-row, .form-row-3 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -267,12 +265,13 @@
       <div class="brand-name">Bet<span>Koryx</span></div>
     </div>
     <nav class="sidebar-nav">
-      <div class="nav-section-title">Navigation</div>
-      <button class="nav-item active" data-view="official" onclick="switchView('official')">
-        📈 Graphique & Paris <span class="nav-badge" id="navPendingBadge">3</span>
-      </button>
+      <div class="nav-section-title">Bankrolls</div>
+      <div id="dynamicBankrollTabs"></div>
       <button class="nav-item" data-view="bankrolls" onclick="switchView('bankrolls')">
-        💳 Bankrolls & Bilan
+        💳 Toutes les Bankrolls
+      </button>
+      <button class="nav-item" data-view="bilan" onclick="switchView('bilan')">
+        📑 Bilan
       </button>
       <button class="nav-item" data-view="montantes" onclick="switchView('montantes')">
         🪜 Montantes
@@ -280,18 +279,20 @@
       <button class="nav-item" data-view="calendar" onclick="switchView('calendar')">
         📅 Calendrier
       </button>
-      <button class="nav-item" data-view="statistics" onclick="switchView('statistics')">
-        📊 Statistiques & Analyzer
+
+      <div class="nav-section-title">Compte & Réglages</div>
+      <button class="nav-item" data-view="account" onclick="switchView('account')">
+        👤 Mon Compte
       </button>
       <button class="nav-item" data-view="configuration" onclick="switchView('configuration')">
         ⚙️ Configuration
       </button>
     </nav>
     <div class="sidebar-footer">
-      <div class="user-avatar">M1</div>
+      <div class="user-avatar" id="sidebarAvatar">M1</div>
       <div>
-        <div style="font-weight:600;font-size:13.5px;">Matthieu01</div>
-        <div class="text-green" style="font-size:11px;font-weight:600;">● Socle 98,57 €</div>
+        <div style="font-weight:600;font-size:13.5px;" id="sidebarPseudo">Matthieu01</div>
+        <div class="text-green" style="font-size:11px;font-weight:600;" id="sidebarBookmakerMain">● SG Casino</div>
       </div>
     </div>
   </aside>
@@ -300,28 +301,28 @@
     <header class="topbar">
       <div class="topbar-left">
         <button class="menu-toggle" onclick="toggleSidebar(true)">☰</button>
-        <h1 class="page-title" id="topbarTitle">Graphique & Paris</h1>
+        <h1 class="page-title" id="topbarTitle">Bankroll Officielle</h1>
       </div>
       <div class="topbar-right">
-        <select id="activeBankrollSelect" style="width:auto;" onchange="switchActiveBankroll(this.value)"></select>
         <button class="btn btn-secondary" id="btnDiscret" onclick="toggleDiscreetMode()">Mode Discret</button>
         <button class="btn btn-primary" onclick="openBetModal()">+ Ajouter pari</button>
       </div>
     </header>
 
     <main class="content">
+      <!-- VUE BANKROLL ACTIVE (OFFICIELLE OU CRÉÉE) -->
       <section class="view-section active" id="view-official">
         <div class="kpi-grid" id="officialKpis"></div>
 
-        <div class="card" style="margin-bottom:16px;" id="officialChartCard">
+        <div class="card" style="margin-bottom:16px;">
           <div class="card-header">
             <div>
-              <div class="card-title" id="chartTitle">Évolution de la Bankroll (pari par pari, avec heures)</div>
+              <div class="card-title" id="chartTitle">Évolution de la Bankroll (pari par pari)</div>
               <div class="card-subtitle">Glisse verticalement sur l'axe gauche (↕) pour étirer/resserrer les graduations</div>
             </div>
             <div style="display:flex;gap:8px;">
-              <button class="btn btn-secondary btn-sm active-pill" id="chartModeBkBtn" onclick="setChartMode('bankroll')">Bankroll (€)</button>
-              <button class="btn btn-secondary btn-sm" id="chartModePnlBtn" onclick="setChartMode('profit')">Bénéfice (€)</button>
+              <button class="btn btn-secondary btn-sm active-pill" id="chartModeBkBtn" onclick="setChartMode('bankroll')">Bankroll</button>
+              <button class="btn btn-secondary btn-sm" id="chartModePnlBtn" onclick="setChartMode('profit')">Bénéfice</button>
             </div>
           </div>
 
@@ -339,10 +340,10 @@
             <div class="range-group" id="chartStepBar">
               <span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Pas Y :</span>
               <button type="button" class="step-btn active" data-step="0" onclick="setChartYStep(0)">Auto</button>
-              <button type="button" class="step-btn" data-step="1" onclick="setChartYStep(1)">1 €</button>
-              <button type="button" class="step-btn" data-step="2" onclick="setChartYStep(2)">2 €</button>
-              <button type="button" class="step-btn" data-step="5" onclick="setChartYStep(5)">5 €</button>
-              <button type="button" class="step-btn" data-step="10" onclick="setChartYStep(10)">10 €</button>
+              <button type="button" class="step-btn" data-step="1" onclick="setChartYStep(1)">1</button>
+              <button type="button" class="step-btn" data-step="2" onclick="setChartYStep(2)">2</button>
+              <button type="button" class="step-btn" data-step="5" onclick="setChartYStep(5)">5</button>
+              <button type="button" class="step-btn" data-step="10" onclick="setChartYStep(10)">10</button>
               <button type="button" class="step-btn" onclick="resetZoomY()">Reset zoom</button>
             </div>
 
@@ -377,7 +378,7 @@
               <input type="number" step="0.1" min="1.00" id="fMinOdds" placeholder="Ex: 3.00" oninput="resetPageAndRender()" />
             </div>
             <div>
-              <label>Mise min (€)</label>
+              <label>Mise min</label>
               <input type="number" step="0.1" min="0" id="fMinStake" placeholder="Ex: 10.00" oninput="resetPageAndRender()" />
             </div>
             <button class="btn btn-secondary btn-sm" onclick="clearFilters()">Réinit.</button>
@@ -386,7 +387,7 @@
           <div class="filter-subrow">
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <button type="button" class="btn btn-secondary btn-sm" id="btnBigOdds" onclick="toggleBigOdds()">🔥 Grosse cote (≥ 3.00)</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btnBigStake" onclick="toggleBigStake()">💰 Grosse mise (≥ 10,00 €)</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnBigStake" onclick="toggleBigStake()">💰 Grosse mise (≥ 10.00)</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btnPendingOnly" onclick="togglePendingQuick()">⏳ En cours</button>
             </div>
             <span style="font-size:12px;color:var(--text-muted);">Clique sur <strong>Statut</strong> pour trier ▲ / ▼</span>
@@ -410,15 +411,14 @@
             <table>
               <thead>
                 <tr>
-                  <th>Date & Heure</th>
+                  <th id="thDate">Date & Heure</th>
                   <th>Sport</th>
                   <th>Sélection & Infos</th>
+                  <th id="thBookmaker">Bookmaker</th>
                   <th>Cote</th>
                   <th>Mise</th>
                   <th>Payé / Bénéfice</th>
-                  <th class="sortable-th" onclick="toggleStatusSort()" title="Trier par statut">
-                    Statut <span id="statusSortArrow">⇅</span>
-                  </th>
+                  <th class="sortable-th" onclick="toggleStatusSort()">Statut <span id="statusSortArrow">⇅</span></th>
                   <th style="text-align:right;">Actions</th>
                 </tr>
               </thead>
@@ -436,36 +436,26 @@
         </div>
       </section>
 
-      <!-- BANKROLLS, DUPLIQUER, FUSIONNER & BILAN -->
+      <!-- VUE TOUTES LES BANKROLLS -->
       <section class="view-section" id="view-bankrolls">
-        <div class="card" style="margin-bottom:16px;">
-          <div class="card-header">
-            <div>
-              <div class="card-title">Bilan global (toutes bankrolls combinées)</div>
-              <div class="card-subtitle">Vue d'ensemble des performances combinées</div>
-            </div>
-          </div>
-          <div id="bilanGlobalBox"></div>
-        </div>
-
         <div class="grid-2" style="margin-bottom:16px;">
           <div class="card">
-            <div class="card-header"><div class="card-title">Créer une nouvelle bankroll</div></div>
+            <div class="card-header"><div class="card-title">Ajouter une bankroll</div></div>
             <form onsubmit="createBankroll(event)" style="display:flex;flex-direction:column;gap:12px;">
               <div class="form-row">
-                <div><label>Nom</label><input type="text" id="bkNewName" placeholder="Ex: NBA / Montante" required /></div>
-                <div><label>Capital initial (€)</label><input type="number" step="0.01" min="0" id="bkNewStart" value="50.00" required /></div>
+                <div><label>Nom de la bankroll</label><input type="text" id="bkNewName" placeholder="Ex: NBA / Montante" required /></div>
+                <div><label>Bankroll de départ</label><input type="number" step="0.01" min="0" id="bkNewStart" value="52.48" required /></div>
               </div>
-              <button class="btn btn-green" type="submit">+ Créer la bankroll</button>
+              <button class="btn btn-green" type="submit">+ Ajouter une bankroll</button>
             </form>
           </div>
 
           <div class="card">
-            <div class="card-header"><div class="card-title">Fusionner 2 bankrolls ensemble</div></div>
+            <div class="card-header"><div class="card-title">Fusionner 2 bankrolls</div></div>
             <form onsubmit="mergeBankrolls(event)" style="display:flex;flex-direction:column;gap:12px;">
               <div class="form-row">
-                <div><label>Bankroll source (absorbée)</label><select id="mergeSourceSelect"></select></div>
-                <div><label>Bankroll cible (conservée)</label><select id="mergeTargetSelect"></select></div>
+                <div><label>Bankroll source</label><select id="mergeSourceSelect"></select></div>
+                <div><label>Bankroll cible</label><select id="mergeTargetSelect"></select></div>
               </div>
               <button class="btn btn-primary" type="submit">Fusionner les 2 bankrolls</button>
             </form>
@@ -473,11 +463,11 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><div class="card-title">Mes bankrolls (dupliquer / sélectionner)</div></div>
+          <div class="card-header"><div class="card-title">Liste des bankrolls</div></div>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Nom</th><th>Capital initial</th><th>Bankroll actuelle</th><th>Bénéfice</th><th>Paris</th><th style="text-align:right;">Actions</th></tr>
+                <tr><th>Bankroll</th><th>Départ</th><th>Actuelle</th><th>Bénéfice</th><th>Paris</th><th style="text-align:right;">Actions</th></tr>
               </thead>
               <tbody id="bankrollsTableBody"></tbody>
             </table>
@@ -485,28 +475,42 @@
         </div>
       </section>
 
-      <!-- MONTANTES -->
+      <!-- VUE BILAN -->
+      <section class="view-section" id="view-bilan">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📑 Bilan & Analyse Bankrolls</div>
+              <div class="card-subtitle">Analyse consolidée sur la bankroll active et l'ensemble de tes bankrolls</div>
+            </div>
+          </div>
+          <div class="bilan-grid" id="bilanDetailsGrid"></div>
+        </div>
+      </section>
+
+      <!-- VUE MONTANTES -->
       <section class="view-section" id="view-montantes">
-        <div class="grid-2" style="margin-bottom:16px;">
+        <div class="grid-2">
           <div class="card">
             <div class="card-header"><div class="card-title">Créer une montante</div></div>
             <form onsubmit="createMontante(event)" style="display:flex;flex-direction:column;gap:12px;">
-              <div><label>Nom de la montante</label><input type="text" id="mName" placeholder="Ex: Montante NBA x1.50" required /></div>
+              <div><label>Nom</label><input type="text" id="mName" placeholder="Ex: Montante Foot" required /></div>
               <div class="form-row-3">
-                <div><label>Mise départ (€)</label><input type="number" step="0.01" min="0.1" id="mStartStake" value="2.00" required /></div>
+                <div><label>Mise départ</label><input type="number" step="0.01" min="0.1" id="mStartStake" value="2.00" required /></div>
                 <div><label>Cote cible</label><input type="number" step="0.01" min="1.05" id="mTargetOdds" value="1.50" required /></div>
-                <div><label>Objectif (€)</label><input type="number" step="0.01" min="1" id="mTarget" value="15.00" required /></div>
+                <div><label>Objectif</label><input type="number" step="0.01" min="1" id="mTarget" value="15.00" required /></div>
               </div>
-              <button class="btn btn-green" type="submit">+ Lancer la montante</button>
+              <button class="btn btn-green" type="submit">+ Créer montante</button>
             </form>
           </div>
           <div class="card">
-            <div class="card-header"><div class="card-title">Suivi des paliers</div></div>
+            <div class="card-header"><div class="card-title">Montantes en cours</div></div>
             <div id="montantesListBox"></div>
           </div>
         </div>
       </section>
 
+      <!-- VUE CALENDRIER -->
       <section class="view-section" id="view-calendar">
         <div class="card">
           <div class="card-header">
@@ -525,39 +529,95 @@
         </div>
       </section>
 
-      <section class="view-section" id="view-statistics">
+      <!-- VUE MON COMPTE -->
+      <section class="view-section" id="view-account">
         <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">📊 Statistiques & Analyzer (30+ indicateurs)</div>
-              <div class="card-subtitle">Analyse détaillée sur la bankroll active</div>
+          <div class="card-header"><div class="card-title">👤 Mon Compte</div></div>
+          <form onsubmit="saveAccountSettings(event)" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="form-row-3">
+              <div><label>Pseudo</label><input type="text" id="accPseudo" required /></div>
+              <div><label>Avatar (2 caractères)</label><input type="text" id="accAvatar" maxlength="2" required /></div>
+              <div>
+                <label>Langue</label>
+                <select id="accLang">
+                  <option value="fr">Français</option>
+                  <option value="en">English</option>
+                </select>
+              </div>
             </div>
-          </div>
-          <div class="stats-detail-grid" id="detailedStatsGrid"></div>
+
+            <div class="form-row-3">
+              <div>
+                <label>Fuseau horaire</label>
+                <select id="accTz">
+                  <option value="Europe/Paris">Europe/Paris (CET/CEST)</option>
+                  <option value="UTC">UTC</option>
+                  <option value="America/Toronto">America/Toronto (EST)</option>
+                </select>
+              </div>
+              <div>
+                <label>Format des cotes</label>
+                <select id="accOddsFormat">
+                  <option value="decimal">Décimale (1.80)</option>
+                  <option value="american">Américaine (-125 / +150)</option>
+                  <option value="fractional">Fractionnaire (4/5)</option>
+                </select>
+              </div>
+              <div>
+                <label>Devise</label>
+                <select id="accCurrency">
+                  <option value="EUR">Euro (€)</option>
+                  <option value="USD">Dollar ($)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card" style="background:#0d1424;">
+              <div class="card-title" style="margin-bottom:10px;">Affichage des paris</div>
+              <div class="check-row">
+                <label class="check-label"><input type="checkbox" id="accHideTime" /> Enlever l'heure sur les paris</label>
+                <label class="check-label"><input type="checkbox" id="accShowBetFormat" /> Afficher le format du pari</label>
+                <label class="check-label"><input type="checkbox" id="accHideBookmaker" /> Masquer le bookmaker</label>
+              </div>
+            </div>
+
+            <div><button class="btn btn-green" type="submit">Enregistrer Mon Compte</button></div>
+          </form>
         </div>
       </section>
 
+      <!-- VUE CONFIGURATION (BOOKMAKERS + JSON/CSV) -->
       <section class="view-section" id="view-configuration">
-        <div class="card">
-          <div class="card-header"><div class="card-title">⚙️ Configuration & Sauvegarde JSON / CSV</div></div>
-          <p class="text-muted" style="margin-bottom:12px;">Importe ou exporte ton fichier <code>.json</code> à tout moment.</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-            <button class="btn btn-green" onclick="exportJSON()">Télécharger JSON</button>
-            <button class="btn btn-secondary" onclick="exportCSV()">Exporter CSV</button>
-            <label class="btn btn-primary" style="margin:0;cursor:pointer;">
-              Importer JSON
-              <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
-            </label>
-            <button class="btn btn-danger btn-sm" onclick="resetFactory()">Réinitialiser socle (98,57 €)</button>
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Bookmakers</div></div>
+            <form onsubmit="addBookmaker(event)" style="display:flex;gap:8px;margin-bottom:12px;">
+              <input type="text" id="newBookmakerName" placeholder="Nouveau bookmaker (ex: Betclic, Winamax...)" required />
+              <button class="btn btn-primary" type="submit">Ajouter</button>
+            </form>
+            <div id="bookmakersListBox"></div>
           </div>
-          <div id="jsonImportStatus" style="margin-top:12px;font-size:12.5px;color:var(--text-secondary);"></div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Sauvegarde JSON / CSV</div></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <button class="btn btn-green" onclick="exportJSON()">Télécharger JSON</button>
+              <button class="btn btn-secondary" onclick="exportCSV()">Exporter CSV</button>
+              <label class="btn btn-primary" style="margin:0;cursor:pointer;">
+                Importer JSON
+                <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+              </label>
+              <button class="btn btn-danger btn-sm" onclick="resetFactory()">Réinitialiser socle</button>
+            </div>
+            <div id="jsonImportStatus" style="margin-top:12px;font-size:12.5px;color:var(--text-secondary);"></div>
+          </div>
         </div>
       </section>
     </main>
   </div>
 </div>
 
-<!-- Modal Ajouter / Modifier Pari avec mises prédéfinies, % du capital et infos complémentaires -->
+<!-- MODAL AJOUTER / MODIFIER PARI -->
 <div class="modal-backdrop" id="betModal">
   <div class="modal">
     <div class="modal-header">
@@ -570,12 +630,19 @@
         <div class="form-row-3">
           <div><label>Date et heure</label><input type="datetime-local" id="bDate" required /></div>
           <div>
+            <label>Bookmaker</label>
+            <select id="bBookmaker"></select>
+          </div>
+          <div>
             <label>Sport</label>
             <select id="bSport">
               <option>Football</option><option>Basket</option><option>Tennis</option>
               <option>Rugby</option><option>Esport</option><option>Multi-Sports</option><option>Autre</option>
             </select>
           </div>
+        </div>
+
+        <div class="form-row-3">
           <div>
             <label>Type de pari</label>
             <select id="bType">
@@ -585,21 +652,15 @@
               <option value="Long terme">Long terme</option>
             </select>
           </div>
-        </div>
-
-        <div class="form-row">
-          <div><label>Compétition</label><input type="text" id="bCompetition" placeholder="Ex: NBA, Ligue 1, Premier League..." /></div>
-          <div><label>Catégorie</label><input type="text" id="bCategory" placeholder="Ex: Résultat, Joueurs pts, +2.5 buts..." /></div>
+          <div><label>Compétition</label><input type="text" id="bCompetition" placeholder="Ex: NBA, Ligue 1..." /></div>
+          <div><label>Catégorie</label><input type="text" id="bCategory" placeholder="Ex: Résultat, Joueurs..." /></div>
         </div>
 
         <div><label>Sélection</label><input type="text" id="bSelection" required placeholder="Ex: Victoire Spurs, +2.5 buts..." /></div>
 
         <div class="form-row-3">
           <div><label>Cote</label><input type="number" step="0.001" min="1.00" id="bOdds" value="1.80" required /></div>
-          <div>
-            <label>Mise (€)</label>
-            <input type="number" step="0.01" min="0.01" id="bStake" value="1.00" required />
-          </div>
+          <div><label>Mise</label><input type="number" step="0.01" min="0.01" id="bStake" value="1.00" required /></div>
           <div>
             <label>Statut</label>
             <select id="bStatus">
@@ -612,14 +673,14 @@
         </div>
 
         <div>
-          <label>Mises rapides (€) & % du capital</label>
+          <label>Mises prêtes & % du capital</label>
           <div class="quick-stakes-row">
-            <button type="button" class="stake-chip" onclick="setQuickStake(0.5)">0,50 €</button>
-            <button type="button" class="stake-chip" onclick="setQuickStake(1)">1 €</button>
-            <button type="button" class="stake-chip" onclick="setQuickStake(1.25)">1,25 €</button>
-            <button type="button" class="stake-chip" onclick="setQuickStake(1.5)">1,50 €</button>
-            <button type="button" class="stake-chip" onclick="setQuickStake(2)">2 €</button>
-            <button type="button" class="stake-chip" onclick="setQuickStake(2.5)">2,50 €</button>
+            <button type="button" class="stake-chip" onclick="setQuickStake(0.5)">0,50</button>
+            <button type="button" class="stake-chip" onclick="setQuickStake(1)">1</button>
+            <button type="button" class="stake-chip" onclick="setQuickStake(1.25)">1,25</button>
+            <button type="button" class="stake-chip" onclick="setQuickStake(1.5)">1,50</button>
+            <button type="button" class="stake-chip" onclick="setQuickStake(2)">2</button>
+            <button type="button" class="stake-chip" onclick="setQuickStake(2.5)">2,50</button>
             <button type="button" class="stake-chip" onclick="setPctStake(1)">1 % capital</button>
             <button type="button" class="stake-chip" onclick="setPctStake(2)">2 % capital</button>
             <button type="button" class="stake-chip" onclick="setPctStake(5)">5 % capital</button>
@@ -641,7 +702,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betkoryx_v15_socle_9857';
+const STORAGE_KEY = 'betkoryx_v16_official_9857';
 
 function cleanStatusName(st) {
   const s = String(st || 'En cours').trim();
@@ -675,17 +736,18 @@ function getSocleBets() {
 
 function getInitialData() {
   return {
-    activeBankrollId: "bk-main",
+    activeBankrollId: "bk-officielle",
     bankrolls: [
       {
-        id: "bk-main",
-        name: "Socle Principal (98,57 €)",
-        startBankroll: 50.00,
+        id: "bk-officielle",
+        name: "Bankroll Officielle",
+        startBankroll: 52.48,
         currentBankroll: 98.57,
         bets: getSocleBets()
       }
     ],
-    transactions: [],
+    bookmakers: ["SG Casino", "Betclic", "Winamax", "Unibet"],
+    mainBookmaker: "SG Casino",
     montantes: [
       {
         id: "m-1",
@@ -693,10 +755,21 @@ function getInitialData() {
         startStake: 2.00,
         targetOdds: 1.50,
         target: 15.00,
-        steps: [{ n: 1, stake: 2.00, odds: 1.50, status: "Gagné", gain: 3.00 }]
+        steps: [{ n: 1, stake: 2.00, odds: 1.50, status: "En cours", gain: 3.00 }]
       }
     ],
-    settings: { discreet: false, hideBankroll: false }
+    account: {
+      pseudo: "Matthieu01",
+      avatar: "M1",
+      lang: "fr",
+      tz: "Europe/Paris",
+      oddsFormat: "decimal",
+      currency: "EUR",
+      hideTime: false,
+      showBetFormat: true,
+      hideBookmaker: false
+    },
+    settings: { discreet: false }
   };
 }
 
@@ -723,9 +796,11 @@ function loadState() {
           bk.bets = (bk.bets || []).map(b => Object.assign({}, b, { status: cleanStatusName(b.status) }));
         });
         p.activeBankrollId = p.activeBankrollId || p.bankrolls[0].id;
-        p.montantes = Array.isArray(p.montantes) ? p.montantes : [];
-        p.transactions = Array.isArray(p.transactions) ? p.transactions : [];
-        p.settings = Object.assign({ discreet: false, hideBankroll: false }, p.settings || {});
+        p.bookmakers = Array.isArray(p.bookmakers) && p.bookmakers.length ? p.bookmakers : init.bookmakers;
+        p.mainBookmaker = p.mainBookmaker || p.bookmakers[0];
+        p.montantes = Array.isArray(p.montantes) ? p.montantes : init.montantes;
+        p.account = Object.assign({}, init.account, p.account || {});
+        p.settings = Object.assign({}, init.settings, p.settings || {});
         return p;
       }
     }
@@ -752,28 +827,59 @@ function getActiveBk() {
   return state.bankrolls.find(b => b.id === state.activeBankrollId) || state.bankrolls[0];
 }
 
-function switchActiveBankroll(id) {
+function openBankrollTab(id) {
   state.activeBankrollId = id;
+  currentView = 'official';
   currentPage = 1;
-  saveState('Bankroll active', getActiveBk().name);
+  saveState('Bankroll sélectionnée', getActiveBk().name);
   renderAll();
 }
 
 function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
-function fmtEur(v, signed = false) {
-  if (state.settings && state.settings.discreet) return '•••• €';
-  const n = Number(v) || 0;
-  return (signed && n > 0 ? '+' : '') + n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+
+function fmtMoney(v, signed = false) {
+  if (state.settings && state.settings.discreet) return '••••';
+  const isUsd = state.account && state.account.currency === 'USD';
+  const rate = isUsd ? 1.08 : 1.0;
+  const sym = isUsd ? '$' : '€';
+  const n = (Number(v) || 0) * rate;
+  const str = (signed && n > 0 ? '+' : '') + n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return isUsd ? `${sym} ${str}` : `${str} ${sym}`;
 }
+
 function fmtPct(v, signed = false) {
   const n = Number(v) || 0;
   return (signed && n > 0 ? '+' : '') + n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %';
 }
+
+function fmtOdds(o) {
+  const num = Number(o) || 1;
+  const mode = (state.account && state.account.oddsFormat) || 'decimal';
+  if (mode === 'american') {
+    if (num >= 2) return '+' + Math.round((num - 1) * 100);
+    if (num > 1) return String(Math.round(-100 / (num - 1)));
+    return '0';
+  }
+  if (mode === 'fractional') {
+    if (num <= 1) return '0/1';
+    const dec = num - 1;
+    const denom = 100;
+    const g = (a, b) => b === 0 ? a : g(b, a % b);
+    const numF = Math.round(dec * denom);
+    const d = g(numF, denom);
+    return `${Math.round(numF / d)}/${Math.round(denom / d)}`;
+  }
+  return num.toFixed(2);
+}
+
 function fmtDate(iso) {
   const d = new Date(iso);
   if (isNaN(d.getTime())) return iso || '-';
-  return d.toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric' }) + ' ' +
-         d.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
+  const opts = { day:'2-digit', month:'2-digit', year:'numeric', timeZone: (state.account && state.account.tz) || 'Europe/Paris' };
+  const datePart = d.toLocaleDateString('fr-FR', opts);
+  if (state.account && state.account.hideTime) return datePart;
+  const timePart = d.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit', timeZone: (state.account && state.account.tz) || 'Europe/Paris' });
+  return `${datePart} ${timePart}`;
 }
 
 function calcPayout(b) {
@@ -814,23 +920,42 @@ function getBkMetrics(bk) {
   return { startBankroll, settledRawNet, pendingStakes, pendingCount, pendingPot, totalBankroll, availableBalance, benefice };
 }
 
-const VIEW_TITLES = {
-  official: 'Graphique & Paris',
-  bankrolls: 'Bankrolls & Bilan',
-  montantes: 'Montantes',
-  calendar: 'Calendrier',
-  statistics: 'Statistiques & Analyzer',
-  configuration: 'Configuration'
-};
-
 function switchView(v) {
   currentView = v;
   document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
   document.getElementById('view-' + v).classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.view === v));
-  document.getElementById('topbarTitle').textContent = VIEW_TITLES[v] || v;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const activeNav = document.querySelector(`.nav-item[data-view="${v}"]`);
+  if (activeNav) activeNav.classList.add('active');
+  renderSidebarAndHeader();
   toggleSidebar(false);
   renderAll();
+}
+
+function renderSidebarAndHeader() {
+  const bk = getActiveBk();
+  document.getElementById('sidebarPseudo').textContent = state.account.pseudo || 'Matthieu01';
+  document.getElementById('sidebarAvatar').textContent = (state.account.avatar || 'M1').slice(0, 2).toUpperCase();
+  document.getElementById('sidebarBookmakerMain').textContent = `● ${state.mainBookmaker || 'SG Casino'}`;
+
+  document.getElementById('dynamicBankrollTabs').innerHTML = state.bankrolls.map(b => {
+    const isSel = currentView === 'official' && b.id === bk.id;
+    const pCnt = (b.bets || []).filter(x => cleanStatusName(x.status) === 'En cours').length;
+    return `<button class="nav-item ${isSel?'active':''}" onclick="openBankrollTab('${esc(b.id)}')">
+      💼 ${esc(b.name)} ${pCnt ? `<span class="nav-badge">${pCnt}</span>` : ''}
+    </button>`;
+  }).join('');
+
+  const titles = {
+    official: bk.name,
+    bankrolls: 'Toutes les Bankrolls',
+    bilan: 'Bilan',
+    montantes: 'Montantes',
+    calendar: 'Calendrier',
+    account: 'Mon Compte',
+    configuration: 'Configuration'
+  };
+  document.getElementById('topbarTitle').textContent = titles[currentView] || bk.name;
 }
 
 function toggleSidebar(o) {
@@ -947,14 +1072,14 @@ function clearFilters() {
 
 function renderOfficial() {
   const bk = getActiveBk();
-  const selBk = document.getElementById('activeBankrollSelect');
-  selBk.innerHTML = state.bankrolls.map(b => `<option value="${esc(b.id)}" ${b.id===bk.id?'selected':''}>${esc(b.name)}</option>`).join('');
-
   const sportSel = document.getElementById('fSport');
   const curSp = sportSel.value;
   const sports = [...new Set((bk.bets || []).map(b => b.sport))].sort();
   sportSel.innerHTML = '<option value="ALL">Sport : Tous</option>' + sports.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
   if (sports.includes(curSp)) sportSel.value = curSp;
+
+  const thBk = document.getElementById('thBookmaker');
+  if (thBk) thBk.style.display = state.account.hideBookmaker ? 'none' : '';
 
   const arrowEl = document.getElementById('statusSortArrow');
   if (arrowEl) arrowEl.textContent = statusSortDir === 'asc' ? '▲' : statusSortDir === 'desc' ? '▼' : '⇅';
@@ -962,7 +1087,6 @@ function renderOfficial() {
   const filtered = getFilteredBets();
   const settled = filtered.filter(b => cleanStatusName(b.status) !== 'En cours');
   const m = getBkMetrics(bk);
-  document.getElementById('navPendingBadge').textContent = m.pendingCount;
 
   const staked = settled.reduce((s, b) => s + (b.isFreebet ? 0 : Number(b.stake)), 0);
   const netSettled = settled.reduce((s, b) => s + calcNet(b), 0);
@@ -977,18 +1101,18 @@ function renderOfficial() {
   document.getElementById('officialKpis').innerHTML = `
     <div class="kpi-card">
       <div class="kpi-label">Bankroll actuelle</div>
-      <div class="kpi-value text-green">${fmtEur(m.totalBankroll)}</div>
-      <div class="kpi-sub">Dispo : <strong>${fmtEur(m.availableBalance)}</strong> (${m.pendingCount} en cours : ${fmtEur(m.pendingStakes)})</div>
+      <div class="kpi-value text-green">${fmtMoney(m.totalBankroll)}</div>
+      <div class="kpi-sub">Dispo : <strong>${fmtMoney(m.availableBalance)}</strong> (${m.pendingCount} en cours : ${fmtMoney(m.pendingStakes)})</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Bénéfice</div>
-      <div class="kpi-value ${benefice >= 0 ? 'text-green' : 'text-red'}">${fmtEur(benefice, true)}</div>
-      <div class="kpi-sub">${fmtEur(m.totalBankroll)} − ${fmtEur(m.startBankroll)} initial</div>
+      <div class="kpi-value ${benefice >= 0 ? 'text-green' : 'text-red'}">${fmtMoney(benefice, true)}</div>
+      <div class="kpi-sub">Départ : ${fmtMoney(m.startBankroll)}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">ROI</div>
       <div class="kpi-value ${roi >= 0 ? 'text-green' : 'text-red'}">${fmtPct(roi, true)}</div>
-      <div class="kpi-sub">${settled.length} réglés • Mises : ${fmtEur(staked)}</div>
+      <div class="kpi-sub">${settled.length} réglés • Mises : ${fmtMoney(staked)}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Réussite %</div>
@@ -997,7 +1121,7 @@ function renderOfficial() {
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Cote moyenne</div>
-      <div class="kpi-value">${avgOdds.toFixed(2)}</div>
+      <div class="kpi-value">${fmtOdds(avgOdds || 1)}</div>
       <div class="kpi-sub">Sur ${filtered.length} pari(s)</div>
     </div>`;
 
@@ -1018,17 +1142,19 @@ function renderOfficial() {
     const bPay = calcPayout(b);
     const pot = b.isFreebet ? b.stake * (b.odds - 1) : b.stake * b.odds;
     const pnlCol = st === 'En cours'
-      ? `<div class="text-blue" style="font-weight:700;">Pot. ${fmtEur(pot)}</div>`
-      : `<div class="${bBen > 0 ? 'text-green' : bBen < 0 ? 'text-red' : 'text-muted'}" style="font-weight:700;">${fmtEur(bBen, true)}</div><div style="font-size:11px;color:var(--text-muted);">Payé : ${fmtEur(bPay)}</div>`;
+      ? `<div class="text-blue" style="font-weight:700;">Pot. ${fmtMoney(pot)}</div>`
+      : `<div class="${bBen > 0 ? 'text-green' : bBen < 0 ? 'text-red' : 'text-muted'}" style="font-weight:700;">${fmtMoney(bBen, true)}</div><div style="font-size:11px;color:var(--text-muted);">Payé : ${fmtMoney(bPay)}</div>`;
     const cls = st === 'Gagné' ? 'st-Gagne' : st === 'Perdu' ? 'st-Perdu' : st === 'Remboursé' ? 'st-Rembourse' : 'st-Encours';
     const label = b.selection || b.match || '-';
-    const extra = [b.competition, b.category].filter(Boolean).join(' • ');
+    const meta = [b.competition, b.category, state.account.showBetFormat ? b.type : ''].filter(Boolean).join(' • ');
+    const bkCell = state.account.hideBookmaker ? '' : `<td><span class="tag">${esc(b.bookmaker || state.mainBookmaker)}</span></td>`;
     return `<tr>
       <td style="white-space:nowrap;color:var(--text-secondary);font-size:12px;">${fmtDate(b.date)}</td>
-      <td>${esc(b.sport)} <span class="tag">${esc(b.type)}</span></td>
-      <td><div style="font-weight:600;">${esc(label)}</div>${extra ? `<div style="font-size:11px;color:var(--text-muted);">${esc(extra)}</div>` : ''}</td>
-      <td style="font-weight:700;">${Number(b.odds).toFixed(2)}</td>
-      <td style="font-weight:600;">${fmtEur(b.stake)}</td>
+      <td>${esc(b.sport)}</td>
+      <td><div style="font-weight:600;">${esc(label)}</div>${meta ? `<div style="font-size:11px;color:var(--text-muted);">${esc(meta)}</div>` : ''}</td>
+      ${bkCell}
+      <td style="font-weight:700;">${fmtOdds(b.odds)}</td>
+      <td style="font-weight:600;">${fmtMoney(b.stake)}</td>
       <td>${pnlCol}</td>
       <td>
         <select class="status-select ${cls}" onchange="quickStatus('${b.id}', this.value)">
@@ -1065,105 +1191,6 @@ function deleteBet(id) {
   bk.bets = (bk.bets || []).filter(x => x.id !== id);
   saveState('Pari supprimé', '');
   renderAll();
-}
-
-function renderDetailedStats() {
-  const bk = getActiveBk();
-  const filtered = getFilteredBets();
-  const settled = filtered.filter(b => cleanStatusName(b.status) !== 'En cours');
-  const pending = filtered.filter(b => cleanStatusName(b.status) === 'En cours');
-  const m = getBkMetrics(bk);
-
-  const wins = settled.filter(b => cleanStatusName(b.status) === 'Gagné').length;
-  const losses = settled.filter(b => cleanStatusName(b.status) === 'Perdu').length;
-  const refunds = settled.filter(b => cleanStatusName(b.status) === 'Remboursé').length;
-  const dec = wins + losses;
-  const wr = dec > 0 ? (wins / dec) * 100 : 0;
-
-  const stakesPlayed = settled.reduce((s, b) => s + (b.isFreebet ? 0 : Number(b.stake)), 0);
-  const netSettled = settled.reduce((s, b) => s + calcNet(b), 0);
-  const roi = staked > 0 ? (netSettled / staked) * 100 : 0;
-
-  const chrono = [...settled].sort((a, b) => new Date(a.date) - new Date(b.date));
-  let cum = 0, peak = 0, maxDd = 0, wStr = 0, maxW = 0, lStr = 0, maxL = 0;
-  chrono.forEach(b => {
-    cum += calcNet(b);
-    if (cum > peak) peak = cum;
-    if (cum - peak < maxDd) maxDd = cum - peak;
-    const st = cleanStatusName(b.status);
-    if (st === 'Gagné') { wStr++; lStr = 0; if (wStr > maxW) maxW = wStr; }
-    else if (st === 'Perdu') { lStr++; wStr = 0; if (lStr > maxL) maxL = lStr; }
-  });
-
-  const stakesAll = filtered.map(b => Number(b.stake) || 0);
-  const avgStake = stakesAll.length ? stakesAll.reduce((a, b) => a + b, 0) / stakesAll.length : 0;
-  const maxStake = stakesAll.length ? Math.max(...stakesAll) : 0;
-  const minStake = stakesAll.length ? Math.min(...stakesAll) : 0;
-
-  const oddsValid = filtered.map(b => Number(b.odds) || 0).filter(o => o > 1);
-  const avgOdds = oddsValid.length ? oddsValid.reduce((a, b) => a + b, 0) / oddsValid.length : 0;
-  const wonOdds = settled.filter(b => cleanStatusName(b.status) === 'Gagné').map(b => Number(b.odds) || 0);
-  const maxWonOdds = wonOdds.length ? Math.max(...wonOdds) : 0;
-  const minWonOdds = wonOdds.length ? Math.min(...wonOdds) : 0;
-
-  const nets = settled.map(b => calcNet(b));
-  const bestPnl = nets.length ? Math.max(0, ...nets) : 0;
-  const worstPnl = nets.length ? Math.min(0, ...nets) : 0;
-
-  const simples = filtered.filter(b => b.type === 'Simple').length;
-  const combines = filtered.filter(b => b.type === 'Combiné').length;
-  const footCount = filtered.filter(b => b.sport === 'Football').length;
-  const basketCount = filtered.filter(b => b.sport === 'Basket').length;
-  const tennisCount = filtered.filter(b => b.sport === 'Tennis').length;
-  const yieldRate = stakesPlayed > 0 ? (netSettled / stakesPlayed) * 100 : 0;
-  const avgGainWin = wins > 0 ? settled.filter(b => cleanStatusName(b.status) === 'Gagné').reduce((a, b) => a + calcNet(b), 0) / wins : 0;
-  const avgLoss = losses > 0 ? Math.abs(settled.filter(b => cleanStatusName(b.status) === 'Perdu').reduce((a, b) => a + calcNet(b), 0) / losses) : 0;
-  const ratioGL = avgLoss > 0 ? avgGainWin / avgLoss : 0;
-  const freebetCount = filtered.filter(b => b.isFreebet).length;
-  const potGain = pending.reduce((s, b) => s + (b.isFreebet ? b.stake * (b.odds - 1) : b.stake * b.odds), 0);
-
-  const rows = [
-    ['1. Bénéfice', fmtEur(m.benefice, true), m.benefice >= 0 ? 'text-green' : 'text-red'],
-    ['2. Bankroll actuelle', fmtEur(m.totalBankroll), 'text-green'],
-    ['3. Bankroll initiale', fmtEur(m.startBankroll), ''],
-    ['4. ROI', fmtPct(roi, true), roi >= 0 ? 'text-green' : 'text-red'],
-    ['5. Yield', fmtPct(yieldRate, true), yieldRate >= 0 ? 'text-green' : 'text-red'],
-    ['6. Réussite %', fmtPct(wr), 'text-green'],
-    ['7. Drawdown max', fmtEur(maxDd), 'text-red'],
-    ['8. Paris réglés', String(settled.length), ''],
-    ['9. Paris gagnants', String(wins), 'text-green'],
-    ['10. Paris perdants', String(losses), 'text-red'],
-    ['11. Paris remboursés', String(refunds), 'text-blue'],
-    ['12. Paris en cours', String(pending.length), ''],
-    ['13. Mises jouées', fmtEur(stakesPlayed), ''],
-    ['14. Mises en cours', fmtEur(m.pendingStakes), ''],
-    ['15. Gains potentiels en cours', fmtEur(potGain), 'text-green'],
-    ['16. Série victoires max', String(maxW), 'text-green'],
-    ['17. Série défaites max', String(maxL), 'text-red'],
-    ['18. Mise moyenne', fmtEur(avgStake), ''],
-    ['19. Mise max', fmtEur(maxStake), ''],
-    ['20. Mise min', fmtEur(minStake), ''],
-    ['21. Cote moyenne', avgOdds.toFixed(3), ''],
-    ['22. Plus grosse cote gagnée', maxWonOdds.toFixed(3), ''],
-    ['23. Plus petite cote gagnée', minWonOdds.toFixed(3), ''],
-    ['24. Plus gros bénéfice', fmtEur(bestPnl, true), 'text-green'],
-    ['25. Plus grosse perte', fmtEur(worstPnl), 'text-red'],
-    ['26. Gain moyen / pari gagné', fmtEur(avgGainWin, true), 'text-green'],
-    ['27. Perte moyenne / pari perdu', fmtEur(-avgLoss), 'text-red'],
-    ['28. Ratio Gain / Perte', ratioGL.toFixed(2), ''],
-    ['29. Paris Simples', String(simples), ''],
-    ['30. Paris Combinés', String(combines), ''],
-    ['31. Paris Football', String(footCount), ''],
-    ['32. Paris Basket', String(basketCount), ''],
-    ['33. Paris Tennis', String(tennisCount), ''],
-    ['34. Paris Freebet', String(freebetCount), '']
-  ];
-
-  document.getElementById('detailedStatsGrid').innerHTML = rows.map(([l, v, c]) => `
-    <div class="stat-tile">
-      <span class="stat-tile-lbl">${esc(l)}</span>
-      <span class="stat-tile-val ${c}">${esc(v)}</span>
-    </div>`).join('');
 }
 
 function renderChart() {
@@ -1215,7 +1242,7 @@ function renderChart() {
   const valFn = p => chartMode === 'bankroll' ? p.bankrollPoint : p.ecartInitial;
   const startV = valFn(safePts[0]);
   const endV = valFn(safePts[safePts.length - 1]);
-  summary.innerHTML = `Bankroll : <strong>${fmtEur(m.totalBankroll)}</strong> • Bénéfice : <strong class="${m.benefice >= 0 ? 'text-green' : 'text-red'}">${fmtEur(m.benefice, true)}</strong> • Zoom Y : <strong>${yZoomFactor.toFixed(1)}x</strong>`;
+  summary.innerHTML = `Bankroll : <strong>${fmtMoney(m.totalBankroll)}</strong> • Bénéfice : <strong class="${m.benefice >= 0 ? 'text-green' : 'text-red'}">${fmtMoney(m.benefice, true)}</strong> • Zoom Y : <strong>${yZoomFactor.toFixed(1)}x</strong>`;
 
   const w = Math.max(box.clientWidth || 720, 320), h = 285;
   const pad = { t: 20, r: 22, b: 28, l: 64 };
@@ -1259,7 +1286,7 @@ function renderChart() {
       ${ticks.map(t => {
         const y = yPos(t.val).toFixed(1);
         return `<line x1="${pad.l}" y1="${y}" x2="${w - pad.r}" y2="${y}" stroke="#1e293b" stroke-dasharray="3,4"/>` +
-               (t.lbl ? `<text x="${pad.l - 8}" y="${Number(y) + 4}" text-anchor="end" fill="#94a3b8" font-size="11" style="cursor:ns-resize;">${state.settings.discreet ? '••' : (chartYStep > 0 ? t.val.toFixed(0)+'€' : t.val.toFixed(2)+'€')}</text>` : '');
+               (t.lbl ? `<text x="${pad.l - 8}" y="${Number(y) + 4}" text-anchor="end" fill="#94a3b8" font-size="11" style="cursor:ns-resize;">${state.settings.discreet ? '••' : (chartYStep > 0 ? t.val.toFixed(0) : t.val.toFixed(2))}</text>` : '');
       }).join('')}
       <rect id="yAxisDragZone" x="0" y="${pad.t}" width="${pad.l}" height="${h - pad.t - pad.b}" fill="rgba(99,102,241,0.03)" style="cursor:ns-resize;" title="Glisser haut/bas pour étirer ou resserrer l'axe Y"/>
       <path d="${area}" fill="${col}" fill-opacity="0.16"/>
@@ -1293,33 +1320,17 @@ function renderChart() {
     tip.innerHTML = `
       <div style="font-weight:700;margin-bottom:2px;">${esc(p.match)}</div>
       <div style="font-size:11px;color:var(--text-muted);margin-bottom:5px;">${esc(p.label)}</div>
-      <div>Mouvement : <strong class="${p.stepDelta >= 0 ? 'text-green' : 'text-red'}">${fmtEur(p.stepDelta, true)}</strong></div>
-      <div>Écart initial : <strong class="${p.ecartInitial >= 0 ? 'text-green' : 'text-red'}">${fmtEur(p.ecartInitial, true)}</strong></div>
-      <div>Bankroll : <strong class="text-green">${fmtEur(p.bankrollPoint)}</strong></div>`;
+      <div>Mouvement : <strong class="${p.stepDelta >= 0 ? 'text-green' : 'text-red'}">${fmtMoney(p.stepDelta, true)}</strong></div>
+      <div>Écart initial : <strong class="${p.ecartInitial >= 0 ? 'text-green' : 'text-red'}">${fmtMoney(p.ecartInitial, true)}</strong></div>
+      <div>Bankroll : <strong class="text-green">${fmtMoney(p.bankrollPoint)}</strong></div>`;
     tip.style.left = Math.min(box.clientWidth - 245, Math.max(10, cx + 12)) + 'px';
     tip.style.top = Math.max(8, cy - 66) + 'px';
   });
   hit.addEventListener('mouseleave', () => { hl.style.display = 'none'; hd.style.display = 'none'; tip.style.display = 'none'; });
 }
 
-// MULTI-BANKROLLS : CRÉER, DUPLIQUER, FUSIONNER, BILAN
-function renderBankrollsView() {
-  let sumStart = 0, sumCur = 0, sumBets = 0;
-  state.bankrolls.forEach(bk => {
-    sumStart += Number(bk.startBankroll) || 0;
-    sumCur += Number(bk.currentBankroll) || 0;
-    sumBets += (bk.bets || []).length;
-  });
-  const totalBen = +(sumCur - sumStart).toFixed(2);
-
-  document.getElementById('bilanGlobalBox').innerHTML = `
-    <div class="kpi-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:0;">
-      <div class="kpi-card"><div class="kpi-label">Bankrolls</div><div class="kpi-value">${state.bankrolls.length}</div><div class="kpi-sub">Portefeuilles actifs</div></div>
-      <div class="kpi-card"><div class="kpi-label">Capital initial combiné</div><div class="kpi-value">${fmtEur(sumStart)}</div><div class="kpi-sub">Somme des départs</div></div>
-      <div class="kpi-card"><div class="kpi-label">Bankroll combinée</div><div class="kpi-value text-green">${fmtEur(sumCur)}</div><div class="kpi-sub">Total actuel</div></div>
-      <div class="kpi-card"><div class="kpi-label">Bénéfice combiné</div><div class="kpi-value ${totalBen>=0?'text-green':'text-red'}">${fmtEur(totalBen, true)}</div><div class="kpi-sub">${sumBets} pari(s) au total</div></div>
-    </div>`;
-
+// BANKROLLS : CRÉER, DUPLIQUER, FUSIONNER
+function renderBankrollsList() {
   const opts = state.bankrolls.map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
   document.getElementById('mergeSourceSelect').innerHTML = opts;
   document.getElementById('mergeTargetSelect').innerHTML = opts;
@@ -1328,14 +1339,14 @@ function renderBankrollsView() {
     const m = getBkMetrics(bk);
     return `<tr>
       <td style="font-weight:700;">${esc(bk.name)} ${bk.id===state.activeBankrollId?'<span class="tag text-green">Active</span>':''}</td>
-      <td>${fmtEur(m.startBankroll)}</td>
-      <td class="text-green" style="font-weight:700;">${fmtEur(m.totalBankroll)}</td>
-      <td class="${m.benefice>=0?'text-green':'text-red'}" style="font-weight:700;">${fmtEur(m.benefice, true)}</td>
+      <td>${fmtMoney(m.startBankroll)}</td>
+      <td class="text-green" style="font-weight:700;">${fmtMoney(m.totalBankroll)}</td>
+      <td class="${m.benefice>=0?'text-green':'text-red'}" style="font-weight:700;">${fmtMoney(m.benefice, true)}</td>
       <td>${(bk.bets || []).length}</td>
       <td style="text-align:right;white-space:nowrap;">
-        <button class="btn btn-secondary btn-sm" onclick="switchActiveBankroll('${bk.id}');switchView('official');">Ouvrir</button>
+        <button class="btn btn-secondary btn-sm" onclick="openBankrollTab('${bk.id}')">Ouvrir</button>
         <button class="btn btn-secondary btn-sm" onclick="duplicateBankroll('${bk.id}')">Dupliquer</button>
-        ${state.bankrolls.length > 1 && bk.id !== 'bk-main' ? `<button class="btn btn-danger btn-icon" onclick="deleteBankroll('${bk.id}')">✕</button>` : ''}
+        ${state.bankrolls.length > 1 && bk.id !== 'bk-officielle' ? `<button class="btn btn-danger btn-icon" onclick="deleteBankroll('${bk.id}')">✕</button>` : ''}
       </td>
     </tr>`;
   }).join('');
@@ -1344,10 +1355,11 @@ function renderBankrollsView() {
 function createBankroll(e) {
   e.preventDefault();
   const name = document.getElementById('bkNewName').value.trim();
-  const start = parseFloat(document.getElementById('bkNewStart').value) || 0;
+  const start = Math.max(0, parseFloat(document.getElementById('bkNewStart').value) || 0);
   const newBk = { id: 'bk-' + Date.now(), name, startBankroll: start, currentBankroll: start, bets: [] };
   state.bankrolls.push(newBk);
   state.activeBankrollId = newBk.id;
+  currentView = 'official';
   saveState('Bankroll créée', name);
   e.target.reset();
   renderAll();
@@ -1392,6 +1404,40 @@ function deleteBankroll(id) {
   renderAll();
 }
 
+// BILAN
+function renderBilanView() {
+  const bk = getActiveBk();
+  const m = getBkMetrics(bk);
+  const allBets = bk.bets || [];
+  const settled = allBets.filter(b => cleanStatusName(b.status) !== 'En cours');
+  const wins = settled.filter(b => cleanStatusName(b.status) === 'Gagné').length;
+  const losses = settled.filter(b => cleanStatusName(b.status) === 'Perdu').length;
+  const refunds = settled.filter(b => cleanStatusName(b.status) === 'Remboursé').length;
+  const staked = settled.reduce((s, b) => s + (b.isFreebet ? 0 : Number(b.stake)), 0);
+  const net = settled.reduce((s, b) => s + calcNet(b), 0);
+  const roi = staked > 0 ? (net / staked) * 100 : 0;
+
+  let allStart = 0, allCur = 0;
+  state.bankrolls.forEach(b => { allStart += Number(b.startBankroll) || 0; allCur += Number(b.currentBankroll) || 0; });
+
+  const items = [
+    ['Bankroll active', bk.name, ''],
+    ['Bankroll de départ (active)', fmtMoney(m.startBankroll), ''],
+    ['Bankroll actuelle (active)', fmtMoney(m.totalBankroll), 'text-green'],
+    ['Bénéfice (active)', fmtMoney(m.benefice, true), m.benefice >= 0 ? 'text-green' : 'text-red'],
+    ['ROI (active)', fmtPct(roi, true), roi >= 0 ? 'text-green' : 'text-red'],
+    ['Paris gagnants / perdants / remb.', `${wins} / ${losses} / ${refunds}`, ''],
+    ['Total bankrolls (toutes)', fmtMoney(allCur), 'text-green'],
+    ['Bénéfice cumulé (toutes bankrolls)', fmtMoney(allCur - allStart, true), (allCur - allStart) >= 0 ? 'text-green' : 'text-red']
+  ];
+
+  document.getElementById('bilanDetailsGrid').innerHTML = items.map(([l, v, c]) => `
+    <div class="bilan-tile">
+      <span class="text-muted">${esc(l)}</span>
+      <strong class="${c}">${esc(v)}</strong>
+    </div>`).join('');
+}
+
 // MONTANTES
 function createMontante(e) {
   e.preventDefault();
@@ -1421,7 +1467,7 @@ function resolveMontanteStep(mId, result) {
   if (result === 'Gagné') {
     const nextStake = +cur.gain.toFixed(2);
     if (nextStake >= m.target) {
-      showToast('Objectif atteint !', `${m.name} : ${fmtEur(nextStake)}`);
+      showToast('Objectif atteint !', `${m.name} : ${fmtMoney(nextStake)}`);
     } else {
       m.steps.push({ n: cur.n + 1, stake: nextStake, odds: m.targetOdds, status: 'En cours', gain: +(nextStake * m.targetOdds).toFixed(2) });
     }
@@ -1440,17 +1486,17 @@ function renderMontantesView() {
     return `<div style="background:#0d1424;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <strong>${esc(m.name)}</strong>
-        <span class="tag">Objectif : ${fmtEur(m.target)}</span>
+        <span class="tag">Objectif : ${fmtMoney(m.target)}</span>
       </div>
       <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:8px;">
-        Palier #${last.n} • Mise : <strong>${fmtEur(last.stake)}</strong> • Cote : <strong>${Number(last.odds).toFixed(2)}</strong> • Retour : <strong class="text-green">${fmtEur(last.gain)}</strong>
+        Palier #${last.n} • Mise : <strong>${fmtMoney(last.stake)}</strong> • Cote : <strong>${fmtOdds(last.odds)}</strong> • Retour : <strong class="text-green">${fmtMoney(last.gain)}</strong>
       </div>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-green btn-sm" onclick="resolveMontanteStep('${m.id}','Gagné')">✓ Palier gagné</button>
         <button class="btn btn-danger btn-sm" onclick="resolveMontanteStep('${m.id}','Perdu')">✕ Palier perdu</button>
       </div>
     </div>`;
-  }).join('') : '<div class="text-muted">Aucune montante active.</div>';
+  }).join('') : '<div class="text-muted">Aucune montante.</div>';
 }
 
 // CALENDRIER
@@ -1513,10 +1559,79 @@ function renderCalendar() {
     const cls = !st ? '' : st.n > 0 ? 'pos' : st.n < 0 ? 'neg' : '';
     html += `<div class="cal-day ${cls}">
       <div style="font-size:12px;font-weight:700;">${d}</div>
-      ${st ? `<div class="${st.n>=0?'text-green':'text-red'}" style="font-weight:800;">${fmtEur(st.n, true)}</div><div style="font-size:11px;color:var(--text-muted);">${st.c} pari(s)</div>` : ''}
+      ${st ? `<div class="${st.n>=0?'text-green':'text-red'}" style="font-weight:800;">${fmtMoney(st.n, true)}</div><div style="font-size:11px;color:var(--text-muted);">${st.c} pari(s)</div>` : ''}
     </div>`;
   }
   document.getElementById('calendarGrid').innerHTML = html;
+}
+
+// MON COMPTE
+function renderAccountForm() {
+  document.getElementById('accPseudo').value = state.account.pseudo || 'Matthieu01';
+  document.getElementById('accAvatar').value = state.account.avatar || 'M1';
+  document.getElementById('accLang').value = state.account.lang || 'fr';
+  document.getElementById('accTz').value = state.account.tz || 'Europe/Paris';
+  document.getElementById('accOddsFormat').value = state.account.oddsFormat || 'decimal';
+  document.getElementById('accCurrency').value = state.account.currency || 'EUR';
+  document.getElementById('accHideTime').checked = !!state.account.hideTime;
+  document.getElementById('accShowBetFormat').checked = !!state.account.showBetFormat;
+  document.getElementById('accHideBookmaker').checked = !!state.account.hideBookmaker;
+}
+
+function saveAccountSettings(e) {
+  e.preventDefault();
+  state.account.pseudo = document.getElementById('accPseudo').value.trim() || 'Matthieu01';
+  state.account.avatar = (document.getElementById('accAvatar').value.trim() || 'M1').slice(0, 2).toUpperCase();
+  state.account.lang = document.getElementById('accLang').value;
+  state.account.tz = document.getElementById('accTz').value;
+  state.account.oddsFormat = document.getElementById('accOddsFormat').value;
+  state.account.currency = document.getElementById('accCurrency').value;
+  state.account.hideTime = document.getElementById('accHideTime').checked;
+  state.account.showBetFormat = document.getElementById('accShowBetFormat').checked;
+  state.account.hideBookmaker = document.getElementById('accHideBookmaker').checked;
+  saveState('Compte mis à jour', 'Préférences enregistrées');
+  renderAll();
+}
+
+// CONFIGURATION : BOOKMAKERS & JSON/CSV
+function renderBookmakersConfig() {
+  const box = document.getElementById('bookmakersListBox');
+  if (!box) return;
+  box.innerHTML = (state.bookmakers || []).map(name => {
+    const isMain = state.mainBookmaker === name;
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:#0d1424;border:1px solid var(--border);border-radius:8px;margin-bottom:7px;">
+      <label class="check-label" style="font-weight:600;">
+        <input type="radio" name="mainBkRadio" ${isMain?'checked':''} onchange="setMainBookmaker('${esc(name)}')" />
+        ${esc(name)} ${isMain ? '<span class="tag text-green">Principal</span>' : ''}
+      </label>
+      ${state.bookmakers.length > 1 ? `<button type="button" class="btn btn-danger btn-icon" onclick="removeBookmaker('${esc(name)}')">✕</button>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function addBookmaker(e) {
+  e.preventDefault();
+  const inp = document.getElementById('newBookmakerName');
+  const val = inp.value.trim();
+  if (!val) return;
+  if (!state.bookmakers.includes(val)) state.bookmakers.push(val);
+  if (!state.mainBookmaker) state.mainBookmaker = val;
+  inp.value = '';
+  saveState('Bookmaker ajouté', val);
+  renderAll();
+}
+
+function setMainBookmaker(name) {
+  state.mainBookmaker = name;
+  saveState('Bookmaker principal', name);
+  renderAll();
+}
+
+function removeBookmaker(name) {
+  state.bookmakers = state.bookmakers.filter(b => b !== name);
+  if (state.mainBookmaker === name) state.mainBookmaker = state.bookmakers[0] || '';
+  saveState('Bookmaker supprimé', name);
+  renderAll();
 }
 
 // MODAL PARI : MISES PRÉRÉGLÉES & % DU CAPITAL
@@ -1536,12 +1651,21 @@ function openBetModal(id = null) {
   document.getElementById('bId').value = '';
   const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
   document.getElementById('bDate').value = now.toISOString().slice(0, 16);
+
+  const bkSel = document.getElementById('bBookmaker');
+  bkSel.innerHTML = (state.bookmakers || ['SG Casino']).map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+  bkSel.value = state.mainBookmaker || (state.bookmakers && state.bookmakers[0]) || 'SG Casino';
+
   if (id) {
     const bk = getActiveBk();
     const b = (bk.bets || []).find(x => x.id === id);
     if (b) {
       document.getElementById('bId').value = b.id;
       document.getElementById('bDate').value = b.date.slice(0, 16);
+      if (b.bookmaker && !state.bookmakers.includes(b.bookmaker)) {
+        bkSel.innerHTML += `<option value="${esc(b.bookmaker)}">${esc(b.bookmaker)}</option>`;
+      }
+      bkSel.value = b.bookmaker || state.mainBookmaker;
       document.getElementById('bSport').value = b.sport;
       document.getElementById('bType').value = b.type || 'Simple';
       document.getElementById('bCompetition').value = b.competition || '';
@@ -1562,14 +1686,15 @@ function saveBetForm(e) {
   const bk = getActiveBk();
   const id = document.getElementById('bId').value;
   const sel = document.getElementById('bSelection').value.trim();
+  const chosenBk = document.getElementById('bBookmaker').value || state.mainBookmaker || 'SG Casino';
   const obj = {
     id: id || ('b-' + Date.now()),
     date: document.getElementById('bDate').value,
-    bookmaker: 'SG Casino',
+    bookmaker: chosenBk,
     sport: document.getElementById('bSport').value,
+    type: document.getElementById('bType').value,
     competition: document.getElementById('bCompetition').value.trim(),
     category: document.getElementById('bCategory').value.trim(),
-    type: document.getElementById('bType').value,
     match: sel,
     selection: sel,
     odds: parseFloat(document.getElementById('bOdds').value) || 1,
@@ -1593,13 +1718,13 @@ function saveBetForm(e) {
 function exportJSON() {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-  a.download = 'betkoryx-socle-9857-2026-12-03.json'; a.click();
+  a.download = 'betkoryx-officielle-9857-2026-12-03.json'; a.click();
 }
 function exportCSV() {
   const bk = getActiveBk();
-  const rows = (bk.bets || []).map(b => [b.date, b.sport, b.competition || '', b.category || '', b.type, b.selection || b.match, b.odds, b.stake, calcPayout(b), calcNet(b), cleanStatusName(b.status)].join(';'));
+  const rows = (bk.bets || []).map(b => [b.date, b.bookmaker || '', b.sport, b.competition || '', b.category || '', b.type, b.selection || b.match, b.odds, b.stake, calcPayout(b), calcNet(b), cleanStatusName(b.status)].join(';'));
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\uFEFFDate;Sport;Competition;Categorie;Type;Selection;Cote;Mise;Paye;Benefice;Statut\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+  a.href = URL.createObjectURL(new Blob(['\uFEFFDate;Bookmaker;Sport;Competition;Categorie;Type;Selection;Cote;Mise;Paye;Benefice;Statut\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' }));
   a.download = 'betkoryx-export.csv'; a.click();
 }
 function importJSON(e) {
@@ -1618,9 +1743,9 @@ function importJSON(e) {
       } else if (Array.isArray(d.bets)) {
         const cleaned = d.bets.map(b => Object.assign({}, b, { status: cleanStatusName(b.status) }));
         const curBk = Number((d.settings && (d.settings.currentBankroll || d.settings.targetBankroll)) || 98.57);
-        const stBk = Math.max(0, Number((d.settings && d.settings.startBankroll) || 50.00));
-        state.bankrolls[0] = { id: 'bk-main', name: 'Socle Principal (98,57 €)', startBankroll: stBk, currentBankroll: curBk, bets: cleaned };
-        state.activeBankrollId = 'bk-main';
+        const stBk = Math.max(0, Number((d.settings && d.settings.startBankroll) || 52.48));
+        state.bankrolls[0] = { id: 'bk-officielle', name: 'Bankroll Officielle', startBankroll: stBk, currentBankroll: curBk, bets: cleaned };
+        state.activeBankrollId = 'bk-officielle';
       } else {
         throw new Error('Format JSON non reconnu.');
       }
@@ -1636,16 +1761,19 @@ function importJSON(e) {
   e.target.value = '';
 }
 function resetFactory() {
-  if (!confirm('Revenir au socle initial (98,57 €) ?')) return;
+  if (!confirm('Revenir au socle Bankroll Officielle (98,57 €) ?')) return;
   state = getInitialData(); saveState('Socle restauré', '98,57 €'); renderAll();
 }
 
 function renderAll() {
+  renderSidebarAndHeader();
   renderOfficial();
-  if (currentView === 'bankrolls') renderBankrollsView();
+  if (currentView === 'bankrolls') renderBankrollsList();
+  if (currentView === 'bilan') renderBilanView();
   if (currentView === 'montantes') renderMontantesView();
   if (currentView === 'calendar') renderCalendar();
-  if (currentView === 'statistics') renderDetailedStats();
+  if (currentView === 'account') renderAccountForm();
+  if (currentView === 'configuration') renderBookmakersConfig();
 }
 renderAll();
 window.addEventListener('resize', () => { if (currentView === 'official') renderOfficial(); });
