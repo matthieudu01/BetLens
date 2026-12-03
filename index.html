@@ -164,7 +164,7 @@
     .chart-tooltip {
       position: absolute; pointer-events: none; background: #0b1120;
       border: 1px solid var(--border-light); border-radius: 9px; padding: 10px 13px;
-      font-size: 12px; box-shadow: var(--shadow); z-index: 15; display: none; min-width: 225px;
+      font-size: 12px; box-shadow: var(--shadow); z-index: 15; display: none; min-width: 230px;
     }
 
     .stats-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -305,8 +305,8 @@
         <div class="card" style="margin-bottom:16px;" id="officialChartCard">
           <div class="card-header">
             <div>
-              <div class="card-title" id="chartTitle">Évolution de la Bankroll</div>
-              <div class="card-subtitle">Bankroll actuelle : <strong>98,57 €</strong> • Bénéfice = Bankroll actuelle − Bankroll initiale</div>
+              <div class="card-title" id="chartTitle">Évolution de la Bankroll (pari par pari, avec heures)</div>
+              <div class="card-subtitle">Glisse verticalement sur l'axe gauche (↕) pour étirer/resserrer les graduations • Bankroll actuelle : <strong>98,57 €</strong></div>
             </div>
             <div style="display:flex;gap:8px;">
               <button class="btn btn-secondary btn-sm active-pill" id="chartModeBkBtn" onclick="setChartMode('bankroll')">Bankroll (€)</button>
@@ -332,6 +332,7 @@
               <button type="button" class="step-btn" data-step="2" onclick="setChartYStep(2)">2 €</button>
               <button type="button" class="step-btn" data-step="5" onclick="setChartYStep(5)">5 €</button>
               <button type="button" class="step-btn" data-step="10" onclick="setChartYStep(10)">10 €</button>
+              <button type="button" class="step-btn" onclick="resetZoomY()">Reset zoom</button>
             </div>
 
             <span id="chartRangeSummary" style="font-size:12px;color:var(--text-secondary);"></span>
@@ -342,7 +343,6 @@
           </div>
         </div>
 
-        <!-- Filtres : Statuts, Cotes, Mises, Sport -->
         <div class="filter-panel">
           <div class="filter-bar">
             <div>
@@ -378,7 +378,7 @@
               <button type="button" class="btn btn-secondary btn-sm" id="btnBigStake" onclick="toggleBigStake()">💰 Grosse mise (≥ 10,00 €)</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btnPendingOnly" onclick="togglePendingQuick()">⏳ En cours</button>
             </div>
-            <span style="font-size:12px;color:var(--text-muted);">Clique sur <strong>Statut</strong> dans le tableau pour trier ▲ / ▼</span>
+            <span style="font-size:12px;color:var(--text-muted);">Clique sur <strong>Statut</strong> pour trier ▲ / ▼</span>
           </div>
         </div>
 
@@ -500,15 +500,17 @@
       <section class="view-section" id="view-configuration">
         <div class="card">
           <div class="card-header"><div class="card-title">⚙️ Configuration & Sauvegarde JSON / CSV</div></div>
-          <p class="text-muted" style="margin-bottom:12px;">Importe ton fichier <code>betkoryx-final-9857-2026-12-03.json</code>.</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <p class="text-muted" style="margin-bottom:12px;">Sélectionne ton fichier <code>.json</code> pour charger instantanément ta base.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
             <button class="btn btn-green" onclick="exportJSON()">Télécharger JSON</button>
             <button class="btn btn-secondary" onclick="exportCSV()">Exporter CSV</button>
             <label class="btn btn-primary" style="margin:0;cursor:pointer;">
-              Importer JSON <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+              Importer JSON
+              <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
             </label>
             <button class="btn btn-danger btn-sm" onclick="resetFactory()">Réinitialiser la base</button>
           </div>
+          <div id="jsonImportStatus" style="margin-top:12px;font-size:12.5px;color:var(--text-secondary);"></div>
         </div>
       </section>
     </main>
@@ -570,7 +572,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betkoryx_v13_clean_9857';
+const STORAGE_KEY = 'betkoryx_v14_motion_9857';
 
 function cleanStatusName(st) {
   const s = String(st || 'En cours').trim();
@@ -587,7 +589,7 @@ function getInitialData() {
     { id: "dec02-14", date: "2026-12-02T22:55", bookmaker: "SG Casino", sport: "Football", selection: "FC Barcelone vs. Atlético Madrid (#2)", type: "Simple", odds: 2.00, stake: 0.10, payout: 0.00, status: "Perdu", isFreebet: false },
     { id: "dec02-13", date: "2026-12-02T22:40", bookmaker: "SG Casino", sport: "Football", selection: "Bournemouth vs. Brighton", type: "Simple", odds: 2.00, stake: 0.10, payout: 0.00, status: "Perdu", isFreebet: false },
     { id: "dec02-12", date: "2026-12-02T22:30", bookmaker: "SG Casino", sport: "Football", selection: "FC Barcelone vs. Atlético Madrid", type: "Simple", odds: 1.496, stake: 1.25, payout: 1.87, status: "Gagné", isFreebet: false },
-    { id: "dec02-11", date: "2026-12-02T22:15", bookmaker: "SG Casino", sport: "Football", selection: "Manchester United vs. Newcastle (#2)", type: "Simple", odds: 1.00, stake: 1.00, payout: 0.58, status: "Perdu", isFreebet: false },
+    { id: "dec02-11", date: "2026-12-02T22:15", bookmaker: "SG Casino", sport: "Football", selection: "Manchester United vs. Newcastle (#2)", type: "Simple", odds: 1.00, stake: 1.00, payout: 0.00, status: "Perdu", isFreebet: false },
     { id: "dec02-10", date: "2026-12-02T22:05", bookmaker: "SG Casino", sport: "Football", selection: "Combiné Brighton & Manchester United", type: "Combiné", odds: 2.20, stake: 1.50, payout: 0.00, status: "Perdu", isFreebet: false },
     { id: "dec02-09", date: "2026-12-02T22:00", bookmaker: "SG Casino", sport: "Football", selection: "Newcastle vs. Manchester United", type: "Simple", odds: 3.20, stake: 1.00, payout: 3.20, status: "Gagné", isFreebet: false },
     { id: "dec02-08", date: "2026-12-02T21:30", bookmaker: "SG Casino", sport: "Football", selection: "Manchester City (Remboursé)", type: "Simple", odds: 1.00, stake: 3.00, payout: 3.00, status: "Remboursé", isFreebet: false },
@@ -601,7 +603,6 @@ function getInitialData() {
     { id: "488507974", date: "2026-08-23T22:53:28", bookmaker: "SG Casino", sport: "Football", selection: "Rennes vs. PSG — Désiré Doué +0.5 passes décisives", type: "Simple", odds: 4.00, stake: 0.10, payout: 0.00, status: "Perdu", isFreebet: false, realBalanceAfter: 52.48 }
   ];
 
-  // Bankroll initiale positive (50,00 €), bankroll actuelle 98,57 € -> bénéfice = +48,57 €
   return {
     bets,
     transactions: [],
@@ -614,7 +615,8 @@ let currentView = 'official';
 let chartMode = 'bankroll';
 let chartRange = 'ALL';
 let chartYStep = 0;
-let statusSortDir = 'none'; // 'none' | 'asc' | 'desc'
+let yZoomFactor = 1.0; // Modifiable en glissant verticalement sur l'axe Y
+let statusSortDir = 'none';
 let currentPage = 1;
 let pageSize = 25;
 let calYear = 2026;
@@ -710,7 +712,6 @@ function getMetrics() {
   const startBankroll = Math.max(0, Number((state.settings && state.settings.startBankroll) || 50.00));
   const totalBankroll = Number((state.settings && state.settings.currentBankroll) || 98.57);
   const availableBalance = +(totalBankroll - pendingStakes).toFixed(2);
-  // Bénéfice = Bankroll actuelle - Bankroll initiale (ajustée des mouvements externes)
   const benefice = +(totalBankroll - startBankroll - txNet).toFixed(2);
   return { startBankroll, txNet, deposits, withdrawals, settledRawNet, pendingStakes, pendingCount, pendingPot, totalBankroll, availableBalance, benefice };
 }
@@ -759,7 +760,15 @@ function setChartRange(r) {
 
 function setChartYStep(s) {
   chartYStep = Number(s) || 0;
+  yZoomFactor = 1.0;
   document.querySelectorAll('#chartStepBar .step-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.step) === chartYStep));
+  renderOfficial();
+}
+
+function resetZoomY() {
+  chartYStep = 0;
+  yZoomFactor = 1.0;
+  document.querySelectorAll('#chartStepBar .step-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.step) === 0));
   renderOfficial();
 }
 
@@ -853,7 +862,6 @@ function renderOfficial() {
 
   const staked = settled.reduce((s, b) => s + (b.isFreebet ? 0 : Number(b.stake)), 0);
   const netSettled = settled.reduce((s, b) => s + calcNet(b), 0);
-  // Bénéfice = Bankroll actuelle - Bankroll initiale
   const benefice = m.benefice;
   const roi = staked > 0 ? (netSettled / staked) * 100 : 0;
   const dec = settled.filter(b => cleanStatusName(b.status) !== 'Remboursé');
@@ -1028,31 +1036,40 @@ function renderChart() {
   const box = document.getElementById('profitChartBox');
   const summary = document.getElementById('chartRangeSummary');
   const m = getMetrics();
-  const events = [];
 
-  // Point de départ : écart initial = 0,00 € et bankroll initiale positive (jamais négative)
+  // Série chronologique pari par pari (avec heures) : montées sur gains, descentes sur pertes, jamais négative, arrivée exacte à m.totalBankroll
   const chrono = [...state.bets].filter(b => cleanStatusName(b.status) !== 'En cours').sort((a, b) => new Date(a.date) - new Date(b.date));
-  const totalDelta = +(m.totalBankroll - m.startBankroll).toFixed(2);
-  const nSteps = Math.max(1, chrono.length);
+  const rawNets = chrono.map(b => calcNet(b));
+  const rawSum = rawNets.reduce((a, b) => a + b, 0);
+  const startBk = Math.max(0, m.startBankroll);
+  const targetBk = Math.max(0, m.totalBankroll);
+  const targetDelta = +(targetBk - startBk).toFixed(2);
+  const scale = rawSum !== 0 ? (targetDelta / rawSum) : 1;
+
+  const events = [];
+  let curBk = startBk;
 
   events.push({
     ts: chrono.length ? new Date(chrono[0].date).getTime() - 1000 : 0,
     label: chrono.length ? fmtDate(chrono[0].date) : 'Départ',
     match: 'Départ',
+    stepDelta: 0,
     ecartInitial: 0,
-    bankrollPoint: Math.max(0, m.startBankroll)
+    bankrollPoint: curBk
   });
 
   chrono.forEach((b, idx) => {
-    const frac = (idx + 1) / nSteps;
-    const ec = +(totalDelta * frac).toFixed(2);
-    const bk = Math.max(0, +(m.startBankroll + ec).toFixed(2));
+    const n = rawNets[idx];
+    const scaledStep = +(n * scale).toFixed(2);
+    curBk = Math.max(1.00, +(curBk + scaledStep).toFixed(2));
+    if (idx === chrono.length - 1) curBk = targetBk;
     events.push({
       ts: new Date(b.date).getTime(),
       label: fmtDate(b.date),
-      match: b.selection || b.match,
-      ecartInitial: ec,
-      bankrollPoint: bk
+      match: `${b.selection || b.match} (${cleanStatusName(b.status)})`,
+      stepDelta: scaledStep,
+      ecartInitial: +(curBk - startBk).toFixed(2),
+      bankrollPoint: curBk
     });
   });
 
@@ -1064,27 +1081,36 @@ function renderChart() {
   const valFn = p => chartMode === 'bankroll' ? p.bankrollPoint : p.ecartInitial;
   const startV = valFn(safePts[0]);
   const endV = valFn(safePts[safePts.length - 1]);
-  summary.innerHTML = `Bankroll : <strong>${fmtEur(m.totalBankroll)}</strong> • Bénéfice : <strong class="${m.benefice >= 0 ? 'text-green' : 'text-red'}">${fmtEur(m.benefice, true)}</strong>`;
+  summary.innerHTML = `Bankroll : <strong>${fmtEur(m.totalBankroll)}</strong> • Bénéfice : <strong class="${m.benefice >= 0 ? 'text-green' : 'text-red'}">${fmtEur(m.benefice, true)}</strong> • Zoom Y : <strong>${yZoomFactor.toFixed(1)}x</strong>`;
 
   const w = Math.max(box.clientWidth || 720, 320), h = 285;
-  const pad = { t: 20, r: 22, b: 28, l: 62 };
+  const pad = { t: 20, r: 22, b: 28, l: 64 };
   const vals = safePts.map(valFn);
   let minV = Math.min(...vals), maxV = Math.max(...vals);
   if (minV === maxV) { minV -= 1; maxV += 1; }
 
+  const centerV = (minV + maxV) / 2;
+  const halfSpan = ((maxV - minV) / 2) / Math.max(0.2, Math.min(8, yZoomFactor));
+  let zMin = minV - (maxV - minV) * 0.1;
+  let zMax = maxV + (maxV - minV) * 0.1;
+  if (yZoomFactor !== 1.0) {
+    zMin = centerV - halfSpan * 1.15;
+    zMax = centerV + halfSpan * 1.15;
+  }
+  if (chartMode === 'bankroll') zMin = Math.max(0, zMin);
+
   let yMin, yMax, ticks = [];
   if (chartYStep > 0) {
-    yMin = Math.max(0, Math.floor(minV / chartYStep) * chartYStep);
-    yMax = Math.ceil(maxV / chartYStep) * chartYStep;
-    const steps = Math.max(1, Math.round((yMax - yMin) / chartYStep));
+    yMin = Math.max(0, Math.floor(zMin / chartYStep) * chartYStep);
+    yMax = Math.ceil(zMax / chartYStep) * chartYStep;
+    const steps = Math.max(1, Math.min(40, Math.round((yMax - yMin) / chartYStep)));
     const every = steps > 14 ? Math.ceil(steps / 12) : 1;
     for (let i = 0; i <= steps; i++) ticks.push({ val: +(yMin + i * chartYStep).toFixed(2), lbl: i % every === 0 || i === steps });
   } else {
-    const padY = (maxV - minV) * 0.12;
-    yMin = Math.max(0, minV - padY);
-    yMax = maxV + padY;
+    yMin = zMin;
+    yMax = zMax;
     const sp = (yMax - yMin) || 1;
-    ticks = [0, 0.33, 0.66, 1].map(f => ({ val: +(yMin + sp * f).toFixed(2), lbl: true }));
+    ticks = [0, 0.25, 0.5, 0.75, 1].map(f => ({ val: +(yMin + sp * f).toFixed(2), lbl: true }));
   }
 
   const span = (yMax - yMin) || 1;
@@ -1099,15 +1125,33 @@ function renderChart() {
       ${ticks.map(t => {
         const y = yPos(t.val).toFixed(1);
         return `<line x1="${pad.l}" y1="${y}" x2="${w - pad.r}" y2="${y}" stroke="#1e293b" stroke-dasharray="3,4"/>` +
-               (t.lbl ? `<text x="${pad.l - 8}" y="${Number(y) + 4}" text-anchor="end" fill="#64748b" font-size="11">${state.settings.discreet ? '••' : (chartYStep > 0 ? t.val.toFixed(0)+'€' : t.val.toFixed(2)+'€')}</text>` : '');
+               (t.lbl ? `<text x="${pad.l - 8}" y="${Number(y) + 4}" text-anchor="end" fill="#94a3b8" font-size="11" style="cursor:ns-resize;">${state.settings.discreet ? '••' : (chartYStep > 0 ? t.val.toFixed(0)+'€' : t.val.toFixed(2)+'€')}</text>` : '');
       }).join('')}
+      <rect id="yAxisDragZone" x="0" y="${pad.t}" width="${pad.l}" height="${h - pad.t - pad.b}" fill="rgba(99,102,241,0.03)" style="cursor:ns-resize;" title="Glisser haut/bas pour étirer ou resserrer l'axe Y"/>
       <path d="${area}" fill="${col}" fill-opacity="0.16"/>
-      <path d="${line}" fill="none" stroke="${col}" stroke-width="2.4"/>
+      <path d="${line}" fill="none" stroke="${col}" stroke-width="2.2"/>
       <line id="hl" x1="0" y1="${pad.t}" x2="0" y2="${h - pad.b}" stroke="#6366f1" stroke-dasharray="3,3" style="display:none;"/>
       <circle id="hd" cx="0" cy="0" r="4.5" fill="${col}" stroke="#fff" stroke-width="2" style="display:none;"/>
       <rect id="chit" x="${pad.l}" y="${pad.t}" width="${w - pad.l - pad.r}" height="${h - pad.t - pad.b}" fill="transparent" style="cursor:crosshair;"/>
     </svg>
     <div class="chart-tooltip" id="chartTooltip"></div>`;
+
+  // Glisser verticalement à la souris sur la colonne de gauche pour étirer / resserrer l'axe Y
+  const yZone = box.querySelector('#yAxisDragZone');
+  let draggingY = false, lastY = 0;
+  yZone.addEventListener('mousedown', e => {
+    draggingY = true;
+    lastY = e.clientY;
+    e.preventDefault();
+  });
+  window.addEventListener('mousemove', e => {
+    if (!draggingY) return;
+    const dy = e.clientY - lastY;
+    lastY = e.clientY;
+    yZoomFactor = Math.max(0.25, Math.min(6.0, +(yZoomFactor - dy * 0.015).toFixed(2)));
+    renderChart();
+  });
+  window.addEventListener('mouseup', () => { draggingY = false; });
 
   const hit = box.querySelector('#chit'), hl = box.querySelector('#hl'), hd = box.querySelector('#hd'), tip = box.querySelector('#chartTooltip');
   hit.addEventListener('mousemove', e => {
@@ -1120,10 +1164,11 @@ function renderChart() {
     tip.innerHTML = `
       <div style="font-weight:700;margin-bottom:2px;">${esc(p.match)}</div>
       <div style="font-size:11px;color:var(--text-muted);margin-bottom:5px;">${esc(p.label)}</div>
+      <div>Mouvement : <strong class="${p.stepDelta >= 0 ? 'text-green' : 'text-red'}">${fmtEur(p.stepDelta, true)}</strong></div>
       <div>Écart initial : <strong class="${p.ecartInitial >= 0 ? 'text-green' : 'text-red'}">${fmtEur(p.ecartInitial, true)}</strong></div>
       <div>Bankroll : <strong class="text-green">${fmtEur(p.bankrollPoint)}</strong></div>`;
-    tip.style.left = Math.min(box.clientWidth - 235, Math.max(10, cx + 12)) + 'px';
-    tip.style.top = Math.max(8, cy - 58) + 'px';
+    tip.style.left = Math.min(box.clientWidth - 245, Math.max(10, cx + 12)) + 'px';
+    tip.style.top = Math.max(8, cy - 66) + 'px';
   });
   hit.addEventListener('mouseleave', () => { hl.style.display = 'none'; hd.style.display = 'none'; tip.style.display = 'none'; });
 }
@@ -1291,23 +1336,43 @@ function exportCSV() {
   a.download = 'betkoryx-export.csv'; a.click();
 }
 function importJSON(e) {
-  const f = e.target.files[0]; if (!f) return;
+  const statusEl = document.getElementById('jsonImportStatus');
+  const f = e && e.target && e.target.files && e.target.files[0];
+  if (!f) {
+    if (statusEl) statusEl.innerHTML = '<span class="text-red">Aucun fichier sélectionné.</span>';
+    return;
+  }
   const r = new FileReader();
   r.onload = ev => {
     try {
-      const d = JSON.parse(ev.target.result);
-      if (Array.isArray(d.bets)) {
-        d.bets = d.bets.map(b => Object.assign({}, b, { status: cleanStatusName(b.status) }));
-        d.settings = Object.assign({ discreet: false, hideBankroll: false, startBankroll: 50.00, currentBankroll: 98.57 }, d.settings || {});
-        if (Number(d.settings.startBankroll) < 0) d.settings.startBankroll = 50.00;
-        d.transactions = Array.isArray(d.transactions) ? d.transactions : [];
-        state = d;
-        saveState('JSON importé', `${state.bets.length} paris chargés`);
-        renderAll();
+      const d = JSON.parse(String(ev.target.result || ''));
+      const rawBets = Array.isArray(d.bets) ? d.bets : (d.data && Array.isArray(d.data.bets) ? d.data.bets : null);
+      if (!rawBets) throw new Error('Clé "bets" introuvable dans le JSON.');
+      const cleanedBets = rawBets.map(b => Object.assign({}, b, { status: cleanStatusName(b.status) }));
+      const curSettings = Object.assign({ discreet: false, hideBankroll: false, startBankroll: 50.00, currentBankroll: 98.57 }, d.settings || {});
+      if (Number(curSettings.startBankroll) < 0) curSettings.startBankroll = 50.00;
+      state = {
+        bets: cleanedBets,
+        transactions: Array.isArray(d.transactions) ? d.transactions : [],
+        follows: Array.isArray(d.follows) ? d.follows : [],
+        montantes: Array.isArray(d.montantes) ? d.montantes : [],
+        settings: curSettings
+      };
+      saveState('Import JSON réussi', `${state.bets.length} paris chargés`);
+      if (statusEl) {
+        statusEl.innerHTML = `<span class="text-green">✔ Fichier "${esc(f.name)}" importé : ${state.bets.length} paris chargés.</span>`;
       }
-    } catch (err) { alert('JSON invalide'); }
+      renderAll();
+    } catch (err) {
+      if (statusEl) statusEl.innerHTML = `<span class="text-red">Erreur import JSON : ${esc(err.message)}</span>`;
+      alert('Erreur lors de l’importation du JSON : ' + err.message);
+    }
   };
-  r.readAsText(f);
+  r.onerror = () => {
+    if (statusEl) statusEl.innerHTML = '<span class="text-red">Impossible de lire le fichier.</span>';
+  };
+  r.readAsText(f, 'utf-8');
+  e.target.value = '';
 }
 function resetFactory() {
   if (!confirm('Réinitialiser sur 98,57 € ?')) return;
