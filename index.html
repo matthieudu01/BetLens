@@ -325,7 +325,6 @@
         <h1 class="page-title" id="topbarTitle">Bankroll Officielle</h1>
       </div>
       <div class="topbar-right">
-        <div id="topbarBeneficeBadge" style="font-size:13px;font-weight:700;padding:7px 11px;border-radius:9px;background:var(--bg-card);border:1px solid var(--border);"></div>
         <button class="btn btn-secondary" id="btnDiscret" onclick="toggleDiscreetMode()">Mode Discret</button>
         <button class="btn btn-primary" onclick="openBetModal()">+ Ajouter pari</button>
       </div>
@@ -368,7 +367,7 @@
               <button type="button" class="step-btn" onclick="resetZoomY()">Reset zoom</button>
             </div>
 
-            <span id="chartRangeSummary" style="font-size:12px;color:var(--text-secondary);"></span>
+            <span id="chartRangeSummary" style="font-size:12px;font-weight:700;"></span>
           </div>
 
           <div class="chart-box" id="profitChartBox">
@@ -458,12 +457,12 @@
         </div>
       </section>
 
+      <!-- VUE STATISTIQUES -->
       <section class="view-section" id="view-statistics">
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">📊 Statistiques détaillées</div>
-              <div class="card-subtitle">Bénéfice = Bankroll actuelle − Bankroll de départ</div>
+              <div class="card-title">Statistiques</div>
             </div>
           </div>
           <div class="stats-detail-grid" id="detailedStatsGrid"></div>
@@ -645,7 +644,6 @@
   </div>
 </div>
 
-<!-- MODAL AJOUTER / MODIFIER PARI -->
 <div class="modal-backdrop" id="betModal">
   <div class="modal">
     <div class="modal-header">
@@ -744,7 +742,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betkoryx_v19_live_compets_9669';
+const STORAGE_KEY = 'betkoryx_v20_stats_pct_9669';
 
 const COMPETITIONS_BY_SPORT = {
   "Football": ["LDC", "EUROPA", "PL", "Ligue 1", "LIGA", "Bundes", "Championnats nationaux", "Autre"],
@@ -775,10 +773,10 @@ function getSocleBets() {
     { id: "dec02-13", date: "2026-12-02T22:40", bookmaker: "SG Casino", sport: "Football", competition: "PL", category: "Résultat", selection: "Bournemouth vs. Brighton", type: "Simple", odds: 2.00, stake: 0.10, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
     { id: "dec02-12", date: "2026-12-02T22:30", bookmaker: "SG Casino", sport: "Football", competition: "LIGA", category: "Résultat", selection: "FC Barcelone vs. Atlético Madrid", type: "Simple", odds: 1.496, stake: 1.25, payout: 1.87, status: "Gagné", isLive: false, isFreebet: false },
     { id: "dec02-11", date: "2026-12-02T22:15", bookmaker: "SG Casino", sport: "Football", competition: "PL", category: "Résultat", selection: "Manchester United vs. Newcastle (#2)", type: "Simple", odds: 1.00, stake: 1.00, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
-    { id: "dec02-10", date: "2026-12-02T22:05", bookmaker: "SG Casino", sport: "Football", competition: "PL", category: "Combiné", selection: "Combiné Brighton & Manchester United", type: "Combiné", odds: 2.20, stake: 1.50, payout: 0.00, status: "Perdu", isFreebet: false },
+    { id: "dec02-10", date: "2026-12-02T22:05", bookmaker: "SG Casino", sport: "Football", competition: "PL", category: "Combiné", selection: "Combiné Brighton & Manchester United", type: "Combiné", odds: 2.20, stake: 1.50, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
     { id: "dec02-09", date: "2026-12-02T22:00", bookmaker: "SG Casino", sport: "Football", competition: "PL", category: "Résultat", selection: "Newcastle vs. Manchester United", type: "Simple", odds: 3.20, stake: 1.00, payout: 3.20, status: "Gagné", isLive: false, isFreebet: false },
     { id: "dec02-08", date: "2026-12-02T21:30", bookmaker: "SG Casino", sport: "Football", competition: "PL", category: "Résultat", selection: "Manchester City (Remboursé)", type: "Simple", odds: 1.00, stake: 3.00, payout: 3.00, status: "Remboursé", isFreebet: false },
-    { id: "dec02-07", date: "2026-12-02T21:15", bookmaker: "SG Casino", sport: "Football", competition: "PL", category: "Résultat", selection: "Manchester City vs. Leeds", type: "Simple", odds: 1.687, stake: 1.50, payout: 2.53, status: "Gagné", isLive: false, isFreebet: false },
+    { id: "dec02-07", date: "2026-12-02T21:15", bookmaker: "SG Casino", sport: "Football", competition: "PL", category: "Résultat", selection: "Manchester City vs. Leeds", type: "Simple", odds: 1.687, stake: 1.50, payout: 2.53, status: "Gagné", isFreebet: false },
     { id: "dec02-06", date: "2026-12-02T20:45", bookmaker: "SG Casino", sport: "Football", competition: "LIGA", category: "Résultat", selection: "Real Sociedad vs. Real Madrid", type: "Simple", odds: 2.00, stake: 0.10, payout: 0.20, status: "Gagné", isFreebet: false },
     { id: "dec02-05", date: "2026-12-02T04:30", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Combiné", selection: "Combiné Bulls, Rockets & Portland Trail Blazers", type: "Combiné", odds: 1.59, stake: 1.00, payout: 1.59, status: "Gagné", isFreebet: false },
     { id: "dec02-04", date: "2026-12-02T03:45", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Résultat", selection: "Chicago Bulls vs. New York Knicks", type: "Simple", odds: 1.85, stake: 1.00, payout: 0.00, status: "Perdu", isFreebet: false },
@@ -987,15 +985,9 @@ function switchView(v) {
 
 function renderSidebarAndHeader() {
   const bk = getActiveBk();
-  const m = getBkMetrics(bk);
   document.getElementById('sidebarPseudo').textContent = state.account.pseudo || 'Matthieu01';
   document.getElementById('sidebarAvatar').textContent = (state.account.avatar || 'M1').slice(0, 2).toUpperCase();
   document.getElementById('sidebarBookmakerMain').textContent = `● ${state.mainBookmaker || 'SG Casino'}`;
-
-  const topBen = document.getElementById('topbarBeneficeBadge');
-  if (topBen) {
-    topBen.innerHTML = `Bénéfice : <span class="${m.benefice >= 0 ? 'text-green' : 'text-red'}">${fmtMoney(m.benefice, true)}</span>`;
-  }
 
   document.getElementById('dynamicBankrollTabs').innerHTML = state.bankrolls.map(b => {
     const isSel = currentView === 'official' && b.id === bk.id;
@@ -1287,6 +1279,7 @@ function renderDetailedStats() {
   const stakesPlayed = settled.reduce((s, b) => s + (b.isFreebet ? 0 : Number(b.stake)), 0);
   const netSettled = settled.reduce((s, b) => s + calcNet(b), 0);
   const roi = stakesPlayed > 0 ? (netSettled / staked) * 100 : 0;
+  const progression = m.startBankroll > 0 ? ((m.totalBankroll - m.startBankroll) / m.startBankroll) * 100 : 0;
 
   const chrono = [...settled].sort((a, b) => new Date(a.date) - new Date(b.date));
   let cum = 0, peak = 0, maxDd = 0, wStr = 0, maxW = 0, lStr = 0, maxL = 0;
@@ -1313,13 +1306,16 @@ function renderDetailedStats() {
   const worstPnl = nets.length ? Math.min(0, ...nets) : 0;
 
   const rows = [
+    ['Paris', String(allBets.length), 'text-blue'],
+    ['Bénéfice', fmtMoney(m.benefice, true), m.benefice >= 0 ? 'text-green' : 'text-red'],
+    ['ROI', fmtPct(roi, true), roi >= 0 ? 'text-green' : 'text-red'],
+    ['Progression', fmtPct(progression, true), progression >= 0 ? 'text-green' : 'text-red'],
     ['TWR', fmtPct(roi, true), roi >= 0 ? 'text-green' : 'text-red'],
     ['TRI', fmtPct(roi, true), roi >= 0 ? 'text-green' : 'text-red'],
     ['Réussite %', fmtPct(wr), 'text-green'],
     ['Drawdown', fmtMoney(maxDd), 'text-red'],
-    ['Bankroll de départ', fmtMoney(m.startBankroll), ''],
-    ['Bankroll actuelle', fmtMoney(m.totalBankroll), 'text-green'],
-    ['Bénéfice', fmtMoney(m.benefice, true), m.benefice >= 0 ? 'text-green' : 'text-red'],
+    ['Capital de départ', fmtMoney(m.startBankroll), ''],
+    ['Capital actuel', fmtMoney(m.totalBankroll), 'text-green'],
     ['Paris gagnants', String(wins), 'text-green'],
     ['Paris perdants', String(losses), 'text-red'],
     ['Paris remboursés', String(refunds), 'text-blue'],
@@ -1328,12 +1324,15 @@ function renderDetailedStats() {
     ['Mises en cours', fmtMoney(m.pendingStakes), ''],
     ['Gains en attente', fmtMoney(m.pendingPot), 'text-green'],
     ['Bénéfices en attente', fmtMoney(m.pendingPot - m.pendingStakes, true), 'text-green'],
+    ['Dépôt', fmtMoney(0), ''],
+    ['Retrait', fmtMoney(0), ''],
     ['Série victoires max', String(maxW), 'text-green'],
     ['Série défaites max', String(maxL), 'text-red'],
     ['Mise moyenne', fmtMoney(avgStake), ''],
     ['Mise max', fmtMoney(maxStake), ''],
-    ['Cote moyenne', fmtOdds(avgOdds || 1), ''],
-    ['Plus grosse cote gagnée', fmtOdds(maxWonOdds || 1), ''],
+    ['Cote moyenne', allBets.length ? avgOdds.toFixed(3) : '0.000', ''],
+    ['Cote moyenne par sélection', allBets.length ? avgOdds.toFixed(3) : '-', ''],
+    ['Plus grosse cote gagnée', maxWonOdds.toFixed(3), ''],
     ['Plus gros bénéfice', fmtMoney(bestPnl, true), 'text-green'],
     ['Plus grosse perte', fmtMoney(worstPnl), 'text-red'],
     ['Commissions', fmtMoney(0), '']
@@ -1395,7 +1394,14 @@ function renderChart() {
   const valFn = p => chartMode === 'bankroll' ? p.bankrollPoint : p.ecartInitial;
   const startV = valFn(safePts[0]);
   const endV = valFn(safePts[safePts.length - 1]);
-  summary.innerHTML = `Bankroll : <strong>${fmtMoney(m.totalBankroll)}</strong> • Bénéfice : <strong class="${m.benefice >= 0 ? 'text-green' : 'text-red'}">${fmtMoney(m.benefice, true)}</strong> • Zoom Y : <strong>${yZoomFactor.toFixed(1)}x</strong>`;
+
+  // Évolution sur la période sélectionnée : % et €
+  const periodFirstBk = safePts[0].bankrollPoint;
+  const periodLastBk = safePts[safePts.length - 1].bankrollPoint;
+  const periodDiffEur = +(periodLastBk - periodFirstBk).toFixed(2);
+  const periodDiffPct = periodFirstBk > 0 ? ((periodDiffEur / periodFirstBk) * 100) : 0;
+  const periodSignCls = periodDiffEur >= 0 ? 'text-green' : 'text-red';
+  summary.innerHTML = `Évolution période : <span class="${periodSignCls}">${fmtPct(periodDiffPct, true)} (${fmtMoney(periodDiffEur, true)})</span>`;
 
   const w = Math.max(box.clientWidth || 720, 320), h = 285;
   const pad = { t: 20, r: 22, b: 28, l: 64 };
