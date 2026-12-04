@@ -167,11 +167,27 @@
       font-size: 12px; box-shadow: var(--shadow); z-index: 15; display: none; min-width: 230px;
     }
 
+    .stats-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .stats-scope-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .stats-summary-strip {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px;
+    }
+    .stats-mini-box {
+      background: #0b1222; border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px;
+    }
+    .stats-mini-lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
+    .stats-mini-bar { height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 7px; }
+    .stats-mini-fill { height: 100%; background: var(--accent-green); border-radius: 99px; transition: width 0.25s ease; }
+
     .stats-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .stat-tile {
       background: #0d1424; border: 1px solid var(--border); border-radius: 10px;
       padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
+    .stat-tile:hover { border-color: var(--border-light); background: #10192d; }
     .stat-tile-lbl { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
     .stat-tile-val { font-size: 14px; font-weight: 800; white-space: nowrap; }
 
@@ -262,7 +278,7 @@
     .toast { background: #111827; border: 1px solid var(--border-light); border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow); }
     .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.65); z-index: 35; }
 
-    @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-3, .stats-summary-strip { grid-template-columns: 1fr; } }
     @media (max-width: 900px) {
       .sidebar { transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
@@ -458,11 +474,27 @@
         </div>
       </section>
 
+      <!-- STATISTIQUES COMPLÈTES & AMÉLIORÉES -->
       <section class="view-section" id="view-statistics">
         <div class="card">
-          <div class="card-header">
-            <div><div class="card-title">Statistiques</div></div>
+          <div class="stats-toolbar">
+            <div>
+              <div class="card-title" style="font-size:17px;">Statistiques</div>
+              <div class="card-subtitle" id="statsScopeSubtitle">Analyse en temps réel — Bankroll Officielle</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="stats-scope-pills" id="statsScopePills">
+                <button type="button" class="range-btn active" data-scope="ACTIVE" onclick="setStatsScope('ACTIVE')">Bankroll active</button>
+                <button type="button" class="range-btn" data-scope="ALL_BK" onclick="setStatsScope('ALL_BK')">Toutes bankrolls</button>
+                <button type="button" class="range-btn" data-scope="Football" onclick="setStatsScope('Football')">Football</button>
+                <button type="button" class="range-btn" data-scope="Basket" onclick="setStatsScope('Basket')">Basket</button>
+                <button type="button" class="range-btn" data-scope="LIVE" onclick="setStatsScope('LIVE')">🔴 Live</button>
+              </div>
+              <button type="button" class="btn btn-secondary btn-icon" title="Fermer" onclick="switchView('official')">✕</button>
+            </div>
           </div>
+
+          <div class="stats-summary-strip" id="statsSummaryStrip"></div>
           <div class="stats-detail-grid" id="detailedStatsGrid"></div>
         </div>
       </section>
@@ -751,7 +783,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betkoryx_v26_green_bk_9609';
+const STORAGE_KEY = 'betkoryx_v27_stats_suite_9609';
 
 const COMPETITIONS_BY_SPORT = {
   "Football": ["LDC", "EUROPA", "PL", "Ligue 1", "LIGA", "Bundes", "Championnats nationaux", "Autre"],
@@ -837,6 +869,7 @@ function getInitialData() {
 
 let state = loadState();
 let currentView = 'official';
+let statsScope = 'ACTIVE';
 let chartMode = 'bankroll';
 let chartRange = 'ALL';
 let chartYStep = 0;
@@ -999,6 +1032,12 @@ function switchView(v) {
   currentView = v;
   renderAll();
   toggleSidebar(false);
+}
+
+function setStatsScope(sc) {
+  statsScope = sc;
+  document.querySelectorAll('#statsScopePills .range-btn').forEach(b => b.classList.toggle('active', b.dataset.scope === sc));
+  renderDetailedStats();
 }
 
 function renderSidebarAndHeader() {
@@ -1288,11 +1327,36 @@ function deleteBet(id) {
 }
 
 function renderDetailedStats() {
-  const bk = getActiveBk();
-  const allBets = bk.bets || [];
-  const settled = allBets.filter(b => cleanStatusName(b.status) !== 'En cours');
-  const pending = allBets.filter(b => cleanStatusName(b.status) === 'En cours');
-  const m = getBkMetrics(bk);
+  const activeBk = getActiveBk();
+  const baseM = getBkMetrics(activeBk);
+
+  let sourceBets = activeBk.bets || [];
+  let startCap = baseM.startBankroll;
+  let curCap = baseM.totalBankroll;
+  let benefice = baseM.benefice;
+  let scopeLabel = `Périmètre : ${activeBk.name}`;
+
+  if (statsScope === 'ALL_BK') {
+    sourceBets = state.bankrolls.flatMap(b => b.bets || []);
+    startCap = state.bankrolls.reduce((s, b) => s + Math.max(0, Number(b.startBankroll) || 0), 0);
+    curCap = state.bankrolls.reduce((s, b) => s + (Number(b.currentBankroll) || 0), 0);
+    benefice = +(curCap - startCap).toFixed(2);
+    scopeLabel = `Périmètre : Toutes les bankrolls (${state.bankrolls.length})`;
+  } else if (statsScope === 'Football' || statsScope === 'Basket') {
+    sourceBets = (activeBk.bets || []).filter(b => b.sport === statsScope);
+    benefice = +sourceBets.reduce((s, b) => s + calcNet(b), 0).toFixed(2);
+    scopeLabel = `Périmètre : ${statsScope} (${activeBk.name})`;
+  } else if (statsScope === 'LIVE') {
+    sourceBets = (activeBk.bets || []).filter(b => !!b.isLive);
+    benefice = +sourceBets.reduce((s, b) => s + calcNet(b), 0).toFixed(2);
+    scopeLabel = `Périmètre : Paris Live (${activeBk.name})`;
+  }
+
+  const subEl = document.getElementById('statsScopeSubtitle');
+  if (subEl) subEl.textContent = `${scopeLabel} • Temps réel`;
+
+  const settled = sourceBets.filter(b => cleanStatusName(b.status) !== 'En cours');
+  const pending = sourceBets.filter(b => cleanStatusName(b.status) === 'En cours');
 
   const wins = settled.filter(b => cleanStatusName(b.status) === 'Gagné').length;
   const losses = settled.filter(b => cleanStatusName(b.status) === 'Perdu').length;
@@ -1303,7 +1367,13 @@ function renderDetailedStats() {
   const stakesPlayed = settled.reduce((s, b) => s + (b.isFreebet ? 0 : Number(b.stake)), 0);
   const netSettled = settled.reduce((s, b) => s + calcNet(b), 0);
   const roi = stakesPlayed > 0 ? (netSettled / staked) * 100 : 0;
-  const progression = m.startBankroll > 0 ? ((m.totalBankroll - m.startBankroll) / m.startBankroll) * 100 : 0;
+  const progression = startCap > 0 ? ((curCap - startCap) / startCap) * 100 : 0;
+
+  const pendingStakes = pending.reduce((s, b) => s + (b.isFreebet ? 0 : Number(b.stake)), 0);
+  const pendingPot = pending.reduce((s, b) => {
+    const st = Number(b.stake) || 0, od = Number(b.odds) || 1;
+    return s + (b.isFreebet ? st * (od - 1) : st * od);
+  }, 0);
 
   const chrono = [...settled].sort((a, b) => new Date(a.date) - new Date(b.date));
   let cum = 0, peak = 0, maxDd = 0, wStr = 0, maxW = 0, lStr = 0, maxL = 0;
@@ -1316,11 +1386,11 @@ function renderDetailedStats() {
     else if (st === 'Perdu') { lStr++; wStr = 0; if (lStr > maxL) maxL = lStr; }
   });
 
-  const stakesAll = allBets.map(b => Number(b.stake) || 0);
+  const stakesAll = sourceBets.map(b => Number(b.stake) || 0);
   const avgStake = stakesAll.length ? stakesAll.reduce((a, b) => a + b, 0) / stakesAll.length : 0;
   const maxStake = stakesAll.length ? Math.max(...stakesAll) : 0;
 
-  const oddsValid = allBets.map(b => Number(b.odds) || 0).filter(o => o > 1);
+  const oddsValid = sourceBets.map(b => Number(b.odds) || 0).filter(o => o > 1);
   const avgOdds = oddsValid.length ? oddsValid.reduce((a, b) => a + b, 0) / oddsValid.length : 0;
   const wonOdds = settled.filter(b => cleanStatusName(b.status) === 'Gagné').map(b => Number(b.odds) || 0);
   const maxWonOdds = wonOdds.length ? Math.max(...wonOdds) : 0;
@@ -1329,33 +1399,53 @@ function renderDetailedStats() {
   const bestPnl = nets.length ? Math.max(0, ...nets) : 0;
   const worstPnl = nets.length ? Math.min(0, ...nets) : 0;
 
+  const stripEl = document.getElementById('statsSummaryStrip');
+  if (stripEl) {
+    const wrClamped = Math.max(0, Math.min(100, wr));
+    const roiClamped = Math.max(0, Math.min(100, roi));
+    const progClamped = Math.max(0, Math.min(100, progression));
+    stripEl.innerHTML = `
+      <div class="stats-mini-box">
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Réussite</span><strong class="text-green">${fmtPct(wr)}</strong></div>
+        <div class="stats-mini-bar"><div class="stats-mini-fill" style="width:${wrClamped.toFixed(1)}%"></div></div>
+      </div>
+      <div class="stats-mini-box">
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><span>ROI</span><strong class="${roi>=0?'text-green':'text-red'}">${fmtPct(roi, true)}</strong></div>
+        <div class="stats-mini-bar"><div class="stats-mini-fill" style="width:${roiClamped.toFixed(1)}%;background:${roi>=0?'#10b981':'#ef4444'};"></div></div>
+      </div>
+      <div class="stats-mini-box">
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Progression BK</span><strong class="${progression>=0?'text-green':'text-red'}">${fmtPct(progression, true)}</strong></div>
+        <div class="stats-mini-bar"><div class="stats-mini-fill" style="width:${progClamped.toFixed(1)}%;background:${progression>=0?'#6366f1':'#ef4444'};"></div></div>
+      </div>`;
+  }
+
   const rows = [
-    ['Paris', String(allBets.length), 'text-blue'],
-    ['Bénéfice', fmtMoney(m.benefice, true), m.benefice >= 0 ? 'text-green' : 'text-red'],
+    ['Paris', String(sourceBets.length), 'text-blue'],
+    ['Bénéfice', fmtMoney(benefice, true), benefice >= 0 ? 'text-green' : 'text-red'],
     ['ROI', fmtPct(roi, true), roi >= 0 ? 'text-green' : 'text-red'],
     ['Progression', fmtPct(progression, true), progression >= 0 ? 'text-green' : 'text-red'],
     ['TWR', fmtPct(roi, true), roi >= 0 ? 'text-green' : 'text-red'],
     ['TRI', fmtPct(roi, true), roi >= 0 ? 'text-green' : 'text-red'],
     ['Réussite %', fmtPct(wr), 'text-green'],
     ['Drawdown', fmtMoney(maxDd), 'text-red'],
-    ['Capital de départ', fmtMoney(m.startBankroll), ''],
-    ['Capital actuel', fmtMoney(m.totalBankroll), 'text-green'],
+    ['Capital de départ', fmtMoney(startCap), ''],
+    ['Capital actuel', fmtMoney(curCap), 'text-green'],
     ['Paris gagnants', String(wins), 'text-green'],
     ['Paris perdants', String(losses), 'text-red'],
     ['Paris remboursés', String(refunds), 'text-blue'],
     ['Paris en cours', String(pending.length), ''],
     ['Mises jouées', fmtMoney(stakesPlayed), ''],
-    ['Mises en cours', fmtMoney(m.pendingStakes), ''],
-    ['Gains en attente', fmtMoney(m.pendingPot), 'text-green'],
-    ['Bénéfices en attente', fmtMoney(m.pendingPot - m.pendingStakes, true), 'text-green'],
+    ['Mises en cours', fmtMoney(pendingStakes), ''],
+    ['Gains en attente', fmtMoney(pendingPot), 'text-green'],
+    ['Bénéfices en attente', fmtMoney(pendingPot - pendingStakes, true), 'text-green'],
     ['Dépôt', fmtMoney(0), ''],
     ['Retrait', fmtMoney(0), ''],
     ['Série victoires max', String(maxW), 'text-green'],
     ['Série défaites max', String(maxL), 'text-red'],
     ['Mise moyenne', fmtMoney(avgStake), ''],
     ['Mise max', fmtMoney(maxStake), ''],
-    ['Cote moyenne', allBets.length ? avgOdds.toFixed(3) : '0.000', ''],
-    ['Cote moyenne par sélection', allBets.length ? avgOdds.toFixed(3) : '-', ''],
+    ['Cote moyenne', sourceBets.length ? avgOdds.toFixed(3) : '0.000', ''],
+    ['Cote moyenne par sélection', sourceBets.length ? avgOdds.toFixed(3) : '-', ''],
     ['Plus grosse cote gagnée', maxWonOdds.toFixed(3), ''],
     ['Plus gros bénéfice', fmtMoney(bestPnl, true), 'text-green'],
     ['Plus grosse perte', fmtMoney(worstPnl), 'text-red'],
