@@ -178,7 +178,6 @@
     .stats-mini-box {
       background: #0b1222; border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px;
     }
-    .stats-mini-lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
     .stats-mini-bar { height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 7px; }
     .stats-mini-fill { height: 100%; background: var(--accent-green); border-radius: 99px; transition: width 0.25s ease; }
 
@@ -474,13 +473,12 @@
         </div>
       </section>
 
-      <!-- STATISTIQUES COMPLÈTES & AMÉLIORÉES -->
       <section class="view-section" id="view-statistics">
         <div class="card">
           <div class="stats-toolbar">
             <div>
               <div class="card-title" style="font-size:17px;">Statistiques</div>
-              <div class="card-subtitle" id="statsScopeSubtitle">Analyse en temps réel — Bankroll Officielle</div>
+              <div class="card-subtitle" id="statsScopeSubtitle">Analyse connectée à ta bankroll en temps réel</div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <div class="stats-scope-pills" id="statsScopePills">
@@ -783,7 +781,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betkoryx_v27_stats_suite_9609';
+const STORAGE_KEY = 'betkoryx_v28_stats_connected_9609';
 
 const COMPETITIONS_BY_SPORT = {
   "Football": ["LDC", "EUROPA", "PL", "Ligue 1", "LIGA", "Bundes", "Championnats nationaux", "Autre"],
@@ -881,6 +879,25 @@ let pageSize = 25;
 let calYear = 2026;
 let calMonth = 11;
 
+function dedupBets(arr) {
+  const seen = new Set();
+  const out = [];
+  (arr || []).forEach((b, idx) => {
+    const key = String(b.id || `${b.date}|${b.selection || b.match}|${b.stake}|${idx}`);
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(Object.assign({}, b, { status: cleanStatusName(b.status), isLive: !!b.isLive }));
+    }
+  });
+  return out;
+}
+
+function getBkBets(bk) {
+  const fromBk = (bk && Array.isArray(bk.bets)) ? bk.bets : [];
+  const fromTop = (state && Array.isArray(state.bets)) ? state.bets : [];
+  return dedupBets(fromBk.length ? fromBk : fromTop);
+}
+
 function loadState() {
   const init = getInitialData();
   try {
@@ -889,7 +906,7 @@ function loadState() {
       const p = JSON.parse(raw);
       if (p && Array.isArray(p.bankrolls) && p.bankrolls.length) {
         p.bankrolls.forEach(bk => {
-          bk.bets = (bk.bets || []).map(b => Object.assign({}, b, { status: cleanStatusName(b.status), isLive: !!b.isLive }));
+          bk.bets = dedupBets(bk.bets && bk.bets.length ? bk.bets : p.bets);
           bk.currentBankroll = +((Number(bk.currentBankroll) || 0).toFixed(2));
         });
         p.activeBankrollId = p.activeBankrollId || p.bankrolls[0].id;
@@ -1008,8 +1025,9 @@ function calcCashflowEffect(b) {
 }
 
 function getBkMetrics(bk) {
+  const bets = getBkBets(bk);
   let pendingStakes = 0, pendingCount = 0, pendingPot = 0, settledRawNet = 0;
-  (bk.bets || []).forEach(b => {
+  bets.forEach(b => {
     const st = cleanStatusName(b.status);
     if (st === 'En cours') {
       pendingCount++;
@@ -1048,7 +1066,7 @@ function renderSidebarAndHeader() {
 
   document.getElementById('dynamicBankrollTabs').innerHTML = state.bankrolls.map(b => {
     const isSel = currentView === 'official' && b.id === bk.id;
-    const pCnt = (b.bets || []).filter(x => cleanStatusName(x.status) === 'En cours').length;
+    const pCnt = getBkBets(b).filter(x => cleanStatusName(x.status) === 'En cours').length;
     return `<button class="nav-item ${isSel?'active':''}" onclick="openBankrollTab('${esc(b.id)}')">
       💼 ${esc(b.name)} ${pCnt ? `<span class="nav-badge">${pCnt}</span>` : ''}
     </button>`;
@@ -1145,6 +1163,7 @@ function toggleStatusSort() {
 
 function getFilteredBets() {
   const bk = getActiveBk();
+  const all = getBkBets(bk);
   const st = document.getElementById('fStatus').value;
   const sp = document.getElementById('fSport').value;
   const minO = parseFloat(document.getElementById('fMinOdds').value) || 0;
@@ -1155,7 +1174,7 @@ function getFilteredBets() {
   document.getElementById('btnBigStake').classList.toggle('active-pill', minS >= 10.00);
   document.getElementById('btnPendingOnly').classList.toggle('active-pill', st === 'En cours');
 
-  let list = (bk.bets || []).filter(b => {
+  let list = all.filter(b => {
     const bSt = cleanStatusName(b.status);
     if (liveOnlyFilter && !b.isLive) return false;
     if (st !== 'ALL' && bSt !== st) return false;
@@ -1198,9 +1217,10 @@ function clearFilters() {
 
 function renderOfficial() {
   const bk = getActiveBk();
+  const bkBets = getBkBets(bk);
   const sportSel = document.getElementById('fSport');
   const curSp = sportSel.value;
-  const sports = [...new Set((bk.bets || []).map(b => b.sport))].sort();
+  const sports = [...new Set(bkBets.map(b => b.sport))].sort();
   sportSel.innerHTML = '<option value="ALL">Sport : Tous</option>' + sports.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
   if (sports.includes(curSp)) sportSel.value = curSp;
 
@@ -1298,7 +1318,8 @@ function renderOfficial() {
 
 function quickStatus(id, st) {
   const bk = getActiveBk();
-  const b = (bk.bets || []).find(x => x.id === id);
+  bk.bets = getBkBets(bk);
+  const b = bk.bets.find(x => x.id === id);
   if (!b) return;
   const clean = cleanStatusName(st);
   const oldFlow = calcCashflowEffect(b);
@@ -1317,10 +1338,11 @@ function quickStatus(id, st) {
 function deleteBet(id) {
   if (!confirm('Supprimer ce pari ?')) return;
   const bk = getActiveBk();
-  const target = (bk.bets || []).find(x => x.id === id);
+  const list = getBkBets(bk);
+  const target = list.find(x => x.id === id);
   if (!target) return;
   const oldFlow = calcCashflowEffect(target);
-  bk.bets = (bk.bets || []).filter(x => x.id !== id);
+  bk.bets = list.filter(x => x.id !== id);
   bk.currentBankroll = +((Number(bk.currentBankroll) || 0) - oldFlow).toFixed(2);
   saveState('Pari supprimé', `Bankroll ajustée : ${fmtMoney(-oldFlow, true)}`);
   renderAll();
@@ -1328,32 +1350,33 @@ function deleteBet(id) {
 
 function renderDetailedStats() {
   const activeBk = getActiveBk();
+  const activeBets = getBkBets(activeBk);
   const baseM = getBkMetrics(activeBk);
 
-  let sourceBets = activeBk.bets || [];
+  let sourceBets = activeBets;
   let startCap = baseM.startBankroll;
   let curCap = baseM.totalBankroll;
   let benefice = baseM.benefice;
   let scopeLabel = `Périmètre : ${activeBk.name}`;
 
   if (statsScope === 'ALL_BK') {
-    sourceBets = state.bankrolls.flatMap(b => b.bets || []);
+    sourceBets = dedupBets(state.bankrolls.flatMap(b => getBkBets(b)));
     startCap = state.bankrolls.reduce((s, b) => s + Math.max(0, Number(b.startBankroll) || 0), 0);
     curCap = state.bankrolls.reduce((s, b) => s + (Number(b.currentBankroll) || 0), 0);
     benefice = +(curCap - startCap).toFixed(2);
     scopeLabel = `Périmètre : Toutes les bankrolls (${state.bankrolls.length})`;
   } else if (statsScope === 'Football' || statsScope === 'Basket') {
-    sourceBets = (activeBk.bets || []).filter(b => b.sport === statsScope);
+    sourceBets = activeBets.filter(b => b.sport === statsScope);
     benefice = +sourceBets.reduce((s, b) => s + calcNet(b), 0).toFixed(2);
     scopeLabel = `Périmètre : ${statsScope} (${activeBk.name})`;
   } else if (statsScope === 'LIVE') {
-    sourceBets = (activeBk.bets || []).filter(b => !!b.isLive);
+    sourceBets = activeBets.filter(b => !!b.isLive);
     benefice = +sourceBets.reduce((s, b) => s + calcNet(b), 0).toFixed(2);
     scopeLabel = `Périmètre : Paris Live (${activeBk.name})`;
   }
 
   const subEl = document.getElementById('statsScopeSubtitle');
-  if (subEl) subEl.textContent = `${scopeLabel} • Temps réel`;
+  if (subEl) subEl.textContent = `${scopeLabel} • Connecté à ta bankroll (${fmtMoney(curCap)})`;
 
   const settled = sourceBets.filter(b => cleanStatusName(b.status) !== 'En cours');
   const pending = sourceBets.filter(b => cleanStatusName(b.status) === 'En cours');
@@ -1463,9 +1486,10 @@ function renderChart() {
   const box = document.getElementById('profitChartBox');
   const summary = document.getElementById('chartRangeSummary');
   const bk = getActiveBk();
+  const bkBets = getBkBets(bk);
   const m = getBkMetrics(bk);
 
-  const chrono = [...(bk.bets || [])].filter(b => cleanStatusName(b.status) !== 'En cours').sort((a, b) => new Date(a.date) - new Date(b.date));
+  const chrono = [...bkBets].filter(b => cleanStatusName(b.status) !== 'En cours').sort((a, b) => new Date(a.date) - new Date(b.date));
   const rawNets = chrono.map(b => calcNet(b));
   const rawSum = rawNets.reduce((a, b) => a + b, 0);
   const startBk = Math.max(0, m.startBankroll);
@@ -1500,7 +1524,7 @@ function renderChart() {
     });
   });
 
-  const refNow = new Date('2026-12-04T04:00:00').getTime();
+  const refNow = new Date('2026-12-04T14:00:00').getTime();
   const daysMap = { '1W':7, '4W':28, '2M':60, '3M':90, '6M':180, '1Y':365 };
   const pts = chartRange === 'ALL' ? events : events.filter(p => p.ts >= refNow - (daysMap[chartRange] || 365) * 86400000);
   const safePts = pts.length ? pts : [events[events.length - 1]];
@@ -1617,7 +1641,7 @@ function renderBankrollsList() {
       <td>${fmtMoney(m.startBankroll)}</td>
       <td class="text-green" style="font-weight:700;">${fmtMoney(m.totalBankroll)}</td>
       <td class="${m.benefice>=0?'text-green':'text-red'}" style="font-weight:700;">${fmtMoney(m.benefice, true)}</td>
-      <td>${(bk.bets || []).length}</td>
+      <td>${getBkBets(bk).length}</td>
       <td style="text-align:right;white-space:nowrap;">
         <button class="btn btn-secondary btn-sm" onclick="openBankrollTab('${esc(bk.id)}')">Ouvrir</button>
         <button class="btn btn-secondary btn-sm" onclick="duplicateBankroll('${esc(bk.id)}')">Dupliquer</button>
@@ -1657,7 +1681,7 @@ function duplicateBankroll(id) {
   const copy = JSON.parse(JSON.stringify(src));
   copy.id = 'bk-' + Date.now();
   copy.name = `${src.name} (Copie)`;
-  copy.bets = (copy.bets || []).map((b, i) => Object.assign({}, b, { id: `${copy.id}-b-${i}` }));
+  copy.bets = getBkBets(src).map((b, i) => Object.assign({}, b, { id: `${copy.id}-b-${i}` }));
   state.bankrolls.push(copy);
   saveState('Bankroll dupliquée', copy.name);
   renderAll();
@@ -1674,8 +1698,8 @@ function mergeBankrolls(e) {
 
   tgt.startBankroll = +((Number(tgt.startBankroll) || 0) + (Number(src.startBankroll) || 0)).toFixed(2);
   tgt.currentBankroll = +((Number(tgt.currentBankroll) || 0) + (Number(src.currentBankroll) || 0)).toFixed(2);
-  const moved = (src.bets || []).map((b, i) => Object.assign({}, b, { id: `${tgt.id}-m-${Date.now()}-${i}` }));
-  tgt.bets = [...moved, ...(tgt.bets || [])];
+  const moved = getBkBets(src).map((b, i) => Object.assign({}, b, { id: `${tgt.id}-m-${Date.now()}-${i}` }));
+  tgt.bets = dedupBets([...moved, ...getBkBets(tgt)]);
   state.bankrolls = state.bankrolls.filter(b => b.id !== srcId);
   state.activeBankrollId = tgt.id;
   saveState('Fusion effectuée', `${src.name} → ${tgt.name}`);
@@ -1693,7 +1717,7 @@ function deleteBankroll(id) {
 function renderBilanView() {
   const bk = getActiveBk();
   const m = getBkMetrics(bk);
-  const allBets = bk.bets || [];
+  const allBets = getBkBets(bk);
   const settled = allBets.filter(b => cleanStatusName(b.status) !== 'En cours');
   const wins = settled.filter(b => cleanStatusName(b.status) === 'Gagné').length;
   const losses = settled.filter(b => cleanStatusName(b.status) === 'Perdu').length;
@@ -1825,7 +1849,7 @@ function renderCalendar() {
   if (sel) sel.value = `${calYear}-${calMonth}`;
 
   const map = {};
-  (bk.bets || []).filter(b => cleanStatusName(b.status) !== 'En cours').forEach(b => {
+  getBkBets(bk).filter(b => cleanStatusName(b.status) !== 'En cours').forEach(b => {
     const d = new Date(b.date);
     if (d.getFullYear() === calYear && d.getMonth() === calMonth) {
       const k = d.getDate();
@@ -1969,7 +1993,7 @@ function openBetModal(id = null) {
 
   if (id) {
     const bk = getActiveBk();
-    const b = (bk.bets || []).find(x => x.id === id);
+    const b = getBkBets(bk).find(x => x.id === id);
     if (b) {
       document.getElementById('bId').value = b.id;
       document.getElementById('bDate').value = b.date.slice(0, 16);
@@ -2000,6 +2024,7 @@ function closeBetModal() { document.getElementById('betModal').classList.remove(
 function saveBetForm(e) {
   e.preventDefault();
   const bk = getActiveBk();
+  bk.bets = getBkBets(bk);
   const id = document.getElementById('bId').value;
   const sel = document.getElementById('bSelection').value.trim();
   const chosenBk = document.getElementById('bBookmaker').value || state.mainBookmaker || 'SG Casino';
@@ -2021,7 +2046,7 @@ function saveBetForm(e) {
     isFreebet: document.getElementById('bFreebet').checked
   };
   if (id) {
-    const i = (bk.bets || []).findIndex(x => x.id === id);
+    const i = bk.bets.findIndex(x => x.id === id);
     if (i !== -1) {
       const oldFlow = calcCashflowEffect(bk.bets[i]);
       const newFlow = calcCashflowEffect(obj);
@@ -2041,7 +2066,7 @@ function exportJSON() {
   const bk = getActiveBk();
   const m = getBkMetrics(bk);
   const payload = {
-    bets: bk.bets,
+    bets: getBkBets(bk),
     transactions: [],
     montantes: state.montantes,
     bankrolls: state.bankrolls,
@@ -2066,7 +2091,7 @@ function exportJSON() {
 }
 function exportCSV() {
   const bk = getActiveBk();
-  const rows = (bk.bets || []).map(b => [b.date, b.isLive ? 'LIVE' : 'PRE', b.bookmaker || '', b.sport, b.competition || '', b.category || '', b.type, b.selection || b.match, b.odds, b.stake, calcPayout(b), calcNet(b), cleanStatusName(b.status)].join(';'));
+  const rows = getBkBets(bk).map(b => [b.date, b.isLive ? 'LIVE' : 'PRE', b.bookmaker || '', b.sport, b.competition || '', b.category || '', b.type, b.selection || b.match, b.odds, b.stake, calcPayout(b), calcNet(b), cleanStatusName(b.status)].join(';'));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\uFEFFDate;Mode;Bookmaker;Sport;Competition;Categorie;Type;Selection;Cote;Mise;Paye;Benefice;Statut\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' }));
   a.download = 'betkoryx-export.csv'; a.click();
@@ -2081,13 +2106,13 @@ function importJSON(e) {
       const d = JSON.parse(String(ev.target.result || ''));
       if (Array.isArray(d.bankrolls) && d.bankrolls.length) {
         d.bankrolls.forEach(bk => {
-          bk.bets = (bk.bets || []).map(b => Object.assign({}, b, { status: cleanStatusName(b.status), isLive: !!b.isLive }));
+          bk.bets = dedupBets((bk.bets && bk.bets.length) ? bk.bets : d.bets);
           const rawC = Number(bk.currentBankroll ?? 96.09);
           bk.currentBankroll = rawC === 97.09 ? 96.09 : +rawC.toFixed(2);
         });
         state = Object.assign(getInitialData(), d);
       } else if (Array.isArray(d.bets)) {
-        const cleaned = d.bets.map(b => Object.assign({}, b, { status: cleanStatusName(b.status), isLive: !!b.isLive }));
+        const cleaned = dedupBets(d.bets);
         const rawCurBk = Number((d.settings && (d.settings.currentBankroll || d.settings.targetBankroll)) ?? 96.09);
         const curBk = rawCurBk === 97.09 ? 96.09 : +rawCurBk.toFixed(2);
         const stBk = Math.max(0, Number((d.settings && d.settings.startBankroll) || 52.48));
@@ -2096,8 +2121,8 @@ function importJSON(e) {
       } else {
         throw new Error('Format JSON non reconnu.');
       }
-      saveState('Import JSON réussi', `${getActiveBk().bets.length} paris • Bankroll ${fmtMoney(getActiveBk().currentBankroll)}`);
-      if (statusEl) statusEl.innerHTML = `<span class="text-green">✔ Fichier "${esc(f.name)}" importé : ${getActiveBk().bets.length} paris • Bankroll : ${fmtMoney(getActiveBk().currentBankroll)}.</span>`;
+      saveState('Import JSON réussi', `${getBkBets(getActiveBk()).length} paris • Bankroll ${fmtMoney(getActiveBk().currentBankroll)}`);
+      if (statusEl) statusEl.innerHTML = `<span class="text-green">✔ Fichier "${esc(f.name)}" importé : ${getBkBets(getActiveBk()).length} paris • Bankroll : ${fmtMoney(getActiveBk().currentBankroll)}.</span>`;
       renderAll();
     } catch (err) {
       if (statusEl) statusEl.innerHTML = `<span class="text-red">Erreur import : ${esc(err.message)}</span>`;
@@ -2115,7 +2140,7 @@ function resetFactory() {
 function renderAll() {
   renderSidebarAndHeader();
   renderOfficial();
-  if (currentView === 'statistics') renderDetailedStats();
+  renderDetailedStats();
   if (currentView === 'bankrolls') renderBankrollsList();
   if (currentView === 'bilan') renderBilanView();
   if (currentView === 'montantes') renderMontantesView();
