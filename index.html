@@ -659,7 +659,7 @@
               <button class="btn btn-secondary" onclick="exportCSV()">Exporter CSV</button>
               <label class="btn btn-primary" style="margin:0;cursor:pointer;">
                 Importer JSON
-                <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+                <input type="file" id="jsonFileInput" accept=".json,application/json,text/plain" style="display:none;" onchange="importJSON(event)" />
               </label>
               <button class="btn btn-danger btn-sm" onclick="resetFactory()">Réinitialiser socle</button>
             </div>
@@ -769,7 +769,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betlens_v2_dynamic_flow';
+const STORAGE_KEY = 'betlens_v3_import_fixed';
 
 const COMPETITIONS_BY_SPORT = {
   "Football": ["LDC", "EUROPA", "PL", "Ligue 1", "LIGA", "Bundes", "Championnats nationaux", "Autre"],
@@ -790,17 +790,27 @@ function cleanStatusName(st) {
   return 'En cours';
 }
 
+function applyResolvedNbaSpots(bets) {
+  return (bets || []).map(b => {
+    const id = String(b.id || '');
+    const sel = String(b.selection || b.match || '').toLowerCase();
+    if (id === 'b-1796349762369' || (sel.includes('giannis') && sel.includes('buzelis'))) {
+      return Object.assign({}, b, { status: 'Gagné', payout: 1.6 });
+    }
+    if (id === 'b-1796349722887' || sel.includes('young + 24.5 prp') || sel.includes('young 24.5prp')) {
+      return Object.assign({}, b, { status: 'Perdu', payout: 0 });
+    }
+    return b;
+  });
+}
+
 function getSocleBets() {
-  return [
-    { id: "b-1796349762369", date: "2026-12-04T03:02", bookmaker: "SG Casino", sport: "Football", type: "Simple", competition: "LDC", category: "Résultat", selection: "+24.5 pts de giannis et + de 14.5 pts de buzelis ( bulls)", odds: 1.60, stake: 1.00, payout: null, status: "En cours", isLive: false, isFreebet: false },
-    { id: "b-1796349722887", date: "2026-12-04T03:01", bookmaker: "SG Casino", sport: "Basket", type: "Simple", competition: "NBA", category: "Résultat", selection: "young + 24.5 prp", odds: 1.47, stake: 1.00, payout: null, status: "En cours", isLive: false, isFreebet: false },
+  return applyResolvedNbaSpots([
+    { id: "b-1796349762369", date: "2026-12-04T03:02", bookmaker: "SG Casino", sport: "Football", type: "Simple", competition: "LDC", category: "Résultat", selection: "+24.5 pts de giannis et + de 14.5 pts de buzelis ( bulls)", odds: 1.60, stake: 1.00, payout: 1.60, status: "Gagné", isLive: false, isFreebet: false },
+    { id: "b-1796349722887", date: "2026-12-04T03:01", bookmaker: "SG Casino", sport: "Basket", type: "Simple", competition: "NBA", category: "Résultat", selection: "young + 24.5 prp", odds: 1.47, stake: 1.00, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
     { id: "b-1796349688801", date: "2026-12-04T03:01", bookmaker: "SG Casino", sport: "Football", type: "Simple", competition: "LDC", category: "Résultat", selection: "tot fulham", odds: 1.80, stake: 0.10, payout: null, status: "Remboursé", isLive: false, isFreebet: false },
     { id: "b-1796349668400", date: "2026-12-04T03:00", bookmaker: "SG Casino", sport: "Football", type: "Simple", competition: "LDC", category: "Résultat", selection: "tot fulham 0.5but de fulham", odds: 1.50, stake: 1.00, payout: null, status: "Gagné", isLive: false, isFreebet: false },
     { id: "b-1796349642598", date: "2026-12-04T03:00", bookmaker: "SG Casino", sport: "Football", type: "Simple", competition: "LDC", category: "Résultat", selection: "ptit bet sur efes", odds: 1.80, stake: 0.10, payout: null, status: "Perdu", isLive: false, isFreebet: false },
-    { id: "dec02-18", date: "2026-12-02T23:55", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Combiné", selection: "Combiné Philly & Bucks", type: "Combiné", odds: 1.80, stake: 1.00, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
-    { id: "dec02-17", date: "2026-12-02T23:52", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Combiné", selection: "Combiné Philly & Nuggets", type: "Combiné", odds: 1.80, stake: 1.00, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
-    { id: "dec02-16", date: "2026-12-02T23:50", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Combiné", selection: "Combiné Bucks & NYC", type: "Combiné", odds: 1.80, stake: 0.50, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
-    { id: "dec02-15", date: "2026-12-02T23:45", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Combiné", selection: "Combiné : Wemby +25 pts & Victoire Lakers", type: "Combiné", odds: 1.62, stake: 1.00, payout: 1.62, status: "Gagné", isLive: false, isFreebet: false },
     { id: "open-0212-01", date: "2026-12-02T23:42:36", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Combiné", selection: "NO Pelicans vs. LA Lakers, SA Spurs vs. TOR Raptors", type: "Combiné", odds: 1.62, stake: 1.00, payout: null, status: "En cours", isLive: false, isFreebet: false },
     { id: "open-2809-02", date: "2026-09-28T20:21:38", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Long terme", selection: "NBA 2026/27 - Saison régulière - Nombre de victoires - San Antonio Spurs", type: "Simple", odds: 1.70, stake: 1.00, payout: null, status: "En cours", isLive: false, isFreebet: false },
     { id: "open-2809-01", date: "2026-09-28T20:21:26", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Long terme", selection: "NBA 2026/27 - Saison régulière - Nombre de victoires - Oklahoma City Thunder", type: "Simple", odds: 1.75, stake: 1.00, payout: null, status: "En cours", isLive: false, isFreebet: false },
@@ -811,7 +821,7 @@ function getSocleBets() {
     { id: "open-2008-01", date: "2026-08-20T19:25:37", bookmaker: "SG Casino", sport: "Football", competition: "Ligue 1", category: "Long terme", selection: "Ligue 1 2026/27 - Meilleur Buteur", type: "Simple", odds: 9.00, stake: 0.10, payout: null, status: "En cours", isLive: false, isFreebet: false },
     { id: "open-2008-00", date: "2026-08-20T19:25:04", bookmaker: "SG Casino", sport: "Football", competition: "Ligue 1", category: "Long terme", selection: "Ligue 1 2026/27 - Top 5", type: "Simple", odds: 1.40, stake: 1.00, payout: null, status: "En cours", isLive: false, isFreebet: false },
     { id: "488507974", date: "2026-08-23T22:53:28", bookmaker: "SG Casino", sport: "Football", competition: "Ligue 1", category: "Joueurs (pts / passes / rebonds)", selection: "Rennes vs. PSG — Désiré Doué +0.5 passes décisives", type: "Simple", odds: 4.00, stake: 0.10, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false, realBalanceAfter: 52.48 }
-  ];
+  ]);
 }
 
 function getInitialData() {
@@ -866,14 +876,26 @@ let pageSize = 25;
 let calYear = 2026;
 let calMonth = 11;
 
+function safeTimestamp(iso) {
+  const t = new Date(iso).getTime();
+  return isNaN(t) ? 0 : t;
+}
+
 function dedupBets(arr) {
   const seen = new Set();
   const out = [];
   (arr || []).forEach((b, idx) => {
-    const key = String(b.id || `${b.date}|${b.selection || b.match}|${b.stake}|${idx}`);
+    if (!b || typeof b !== 'object') return;
+    const key = String(b.id || `${b.date || ''}|${b.selection || b.match || ''}|${b.stake || 0}|${idx}`);
     if (!seen.has(key)) {
       seen.add(key);
-      out.push(Object.assign({}, b, { status: cleanStatusName(b.status), isLive: !!b.isLive }));
+      out.push(Object.assign({}, b, {
+        date: b.date || '2026-12-03T12:00',
+        sport: b.sport || 'Autre',
+        status: cleanStatusName(b.status),
+        isLive: !!b.isLive,
+        isFreebet: !!b.isFreebet
+      }));
     }
   });
   return out;
@@ -889,23 +911,61 @@ function getOfficialBk() {
   return state.bankrolls.find(b => b.id === 'bk-officielle') || getActiveBk();
 }
 
+function normalizeImportedState(d) {
+  const base = getInitialData();
+  const src = (d && typeof d === 'object') ? d : {};
+  const topBets = applyResolvedNbaSpots(Array.isArray(src.bets) ? src.bets : []);
+  const defaultStart = Math.max(0, Number((src.settings && src.settings.startBankroll) ?? 52.48) || 52.48);
+
+  let bankrolls = [];
+  if (Array.isArray(src.bankrolls) && src.bankrolls.length) {
+    bankrolls = src.bankrolls.map((bk, idx) => {
+      const mergedBets = applyResolvedNbaSpots(
+        Array.isArray(bk.bets) && bk.bets.length ? bk.bets : topBets
+      );
+      return {
+        id: String(bk.id || (idx === 0 ? 'bk-officielle' : `bk-${idx + 1}`)),
+        name: String(bk.name || (idx === 0 ? 'Bankroll Officielle' : `Bankroll ${idx + 1}`)),
+        startBankroll: Math.max(0, Number(bk.startBankroll ?? defaultStart) || 0),
+        bets: dedupBets(mergedBets)
+      };
+    });
+  } else {
+    bankrolls = [{
+      id: 'bk-officielle',
+      name: 'Bankroll Officielle',
+      startBankroll: defaultStart,
+      bets: dedupBets(topBets)
+    }];
+  }
+
+  const activeId = bankrolls.some(b => b.id === src.activeBankrollId)
+    ? src.activeBankrollId
+    : bankrolls[0].id;
+
+  const bms = Array.isArray(src.bookmakers) && src.bookmakers.length
+    ? src.bookmakers.map(String)
+    : base.bookmakers;
+
+  return {
+    activeBankrollId: activeId,
+    bankrolls,
+    bookmakers: bms,
+    mainBookmaker: src.mainBookmaker ? String(src.mainBookmaker) : bms[0],
+    montantes: Array.isArray(src.montantes) ? src.montantes : base.montantes,
+    account: Object.assign({}, base.account, (src.account && typeof src.account === 'object') ? src.account : {}),
+    settings: Object.assign({}, base.settings, (src.settings && typeof src.settings === 'object') ? src.settings : {})
+  };
+}
+
 function loadState() {
   const init = getInitialData();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const p = JSON.parse(raw);
-      if (p && Array.isArray(p.bankrolls) && p.bankrolls.length) {
-        p.bankrolls.forEach(bk => {
-          bk.bets = dedupBets(bk.bets && bk.bets.length ? bk.bets : p.bets);
-        });
-        p.activeBankrollId = p.activeBankrollId || p.bankrolls[0].id;
-        p.bookmakers = Array.isArray(p.bookmakers) && p.bookmakers.length ? p.bookmakers : init.bookmakers;
-        p.mainBookmaker = p.mainBookmaker || p.bookmakers[0];
-        p.montantes = Array.isArray(p.montantes) ? p.montantes : init.montantes;
-        p.account = Object.assign({}, init.account, p.account || {});
-        p.settings = Object.assign({}, init.settings, p.settings || {});
-        return p;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.bankrolls) && parsed.bankrolls.length) {
+        return normalizeImportedState(parsed);
       }
     }
   } catch (e) {}
@@ -914,12 +974,15 @@ function loadState() {
 }
 
 function saveState(title, msg) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
   if (title) showToast(title, msg || '');
 }
 
 function showToast(title, msg) {
   const c = document.getElementById('toastContainer');
+  if (!c) return;
   const el = document.createElement('div');
   el.className = 'toast';
   el.innerHTML = `<div style="font-weight:700;font-size:13px;">${esc(title)}</div><div style="font-size:12px;color:var(--text-secondary);">${esc(msg)}</div>`;
@@ -1007,7 +1070,6 @@ function calcNet(b) {
   return +(calcPayout(b) - s).toFixed(2);
 }
 
-// Calcule les métriques à partir du dépôt initial (startBankroll) + les paris (en cours, gagné, perdu, remboursé)
 function getBkMetrics(bk) {
   const bets = getBkBets(bk);
   let pendingStakes = 0, pendingCount = 0, pendingPot = 0, settledNet = 0, activeStakeFlow = 0;
@@ -1029,7 +1091,6 @@ function getBkMetrics(bk) {
   settledNet = +settledNet.toFixed(2);
 
   const startBankroll = Math.max(0, Number(bk.startBankroll) || 0);
-  // Bankroll actuelle = dépôt initial + gains/pertes réglés - mises engagées en cours
   const totalBankroll = +(startBankroll + settledNet + activeStakeFlow).toFixed(2);
   const benefice = +(totalBankroll - startBankroll).toFixed(2);
   return { startBankroll, settledNet, pendingStakes, pendingCount, pendingPot, totalBankroll, benefice };
@@ -1181,7 +1242,7 @@ function getFilteredBets() {
       return statusSortDir === 'asc' ? va - vb : vb - va;
     });
   } else {
-    list.sort((a, b) => new Date(b.date) - new Date(a.date));
+    list.sort((a, b) => safeTimestamp(b.date) - safeTimestamp(a.date));
   }
   return list;
 }
@@ -1374,7 +1435,7 @@ function renderDetailedStats() {
     return s + (b.isFreebet ? st * (od - 1) : st * od);
   }, 0);
 
-  const chrono = [...settled].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const chrono = [...settled].sort((a, b) => safeTimestamp(a.date) - safeTimestamp(b.date));
   let cum = 0, peak = 0, maxDd = 0, wStr = 0, maxW = 0, lStr = 0, maxL = 0;
   chrono.forEach(b => {
     cum += calcNet(b);
@@ -1459,14 +1520,14 @@ function renderChart() {
   const bkBets = getBkBets(bk);
   const m = getBkMetrics(bk);
 
-  const chrono = [...bkBets].filter(b => cleanStatusName(b.status) !== 'En cours').sort((a, b) => new Date(a.date) - new Date(b.date));
+  const chrono = [...bkBets].filter(b => cleanStatusName(b.status) !== 'En cours').sort((a, b) => safeTimestamp(a.date) - safeTimestamp(b.date));
   const startBk = Math.max(0, m.startBankroll);
 
   const events = [];
   let curBk = startBk;
 
   events.push({
-    ts: chrono.length ? new Date(chrono[0].date).getTime() - 1000 : 0,
+    ts: chrono.length ? safeTimestamp(chrono[0].date) - 1000 : 0,
     label: chrono.length ? fmtDate(chrono[0].date) : 'Départ',
     match: 'Dépôt initial',
     stepDelta: 0,
@@ -1478,7 +1539,7 @@ function renderChart() {
     const net = calcNet(b);
     curBk = +(curBk + net).toFixed(2);
     events.push({
-      ts: new Date(b.date).getTime(),
+      ts: safeTimestamp(b.date),
       label: fmtDate(b.date),
       match: `${b.selection || b.match} (${cleanStatusName(b.status)})`,
       stepDelta: net,
@@ -1804,7 +1865,7 @@ function renderCalendar() {
   const map = {};
   getBkBets(bk).filter(b => cleanStatusName(b.status) !== 'En cours').forEach(b => {
     const d = new Date(b.date);
-    if (d.getFullYear() === calYear && d.getMonth() === calMonth) {
+    if (!isNaN(d.getTime()) && d.getFullYear() === calYear && d.getMonth() === calMonth) {
       const k = d.getDate();
       if (!map[k]) map[k] = { c: 0, n: 0 };
       map[k].c++; map[k].n += calcNet(b);
@@ -1949,7 +2010,7 @@ function openBetModal(id = null) {
     const b = getBkBets(bk).find(x => x.id === id);
     if (b) {
       document.getElementById('bId').value = b.id;
-      document.getElementById('bDate').value = b.date.slice(0, 16);
+      document.getElementById('bDate').value = String(b.date || '').slice(0, 16);
       if (b.bookmaker && !state.bookmakers.includes(b.bookmaker)) {
         bkSel.innerHTML += `<option value="${esc(b.bookmaker)}">${esc(b.bookmaker)}</option>`;
       }
@@ -2045,37 +2106,37 @@ function exportCSV() {
 }
 function importJSON(e) {
   const statusEl = document.getElementById('jsonImportStatus');
-  const f = e && e.target && e.target.files && e.target.files[0];
+  const inputEl = e && e.target;
+  const f = inputEl && inputEl.files && inputEl.files[0];
   if (!f) return;
   const r = new FileReader();
   r.onload = ev => {
     try {
-      const d = JSON.parse(String(ev.target.result || ''));
-      if (Array.isArray(d.bankrolls) && d.bankrolls.length) {
-        d.bankrolls.forEach(bk => {
-          bk.bets = dedupBets((bk.bets && bk.bets.length) ? bk.bets : d.bets);
-          bk.startBankroll = Math.max(0, Number(bk.startBankroll ?? (d.settings && d.settings.startBankroll) ?? 52.48));
-        });
-        state = Object.assign(getInitialData(), d);
-      } else if (Array.isArray(d.bets)) {
-        const cleaned = dedupBets(d.bets);
-        const stBk = Math.max(0, Number((d.settings && d.settings.startBankroll) ?? 52.48));
-        state.bankrolls[0] = { id: 'bk-officielle', name: 'Bankroll Officielle', startBankroll: stBk, bets: cleaned };
-        state.activeBankrollId = 'bk-officielle';
-      } else {
-        throw new Error('Format JSON non reconnu.');
+      const txt = String(ev.target.result || '').replace(/^\uFEFF/, '').trim();
+      const d = JSON.parse(txt);
+      if (!d || (!Array.isArray(d.bets) && !Array.isArray(d.bankrolls))) {
+        throw new Error('Structure JSON invalide (aucun tableau "bets" ou "bankrolls").');
       }
+      state = normalizeImportedState(d);
+      currentPage = 1;
       const m = getBkMetrics(getActiveBk());
       saveState('Import JSON réussi', `${getBkBets(getActiveBk()).length} paris • Bankroll ${fmtMoney(m.totalBankroll)}`);
-      if (statusEl) statusEl.innerHTML = `<span class="text-green">✔ Fichier "${esc(f.name)}" importé : ${getBkBets(getActiveBk()).length} paris • Dépôt initial : ${fmtMoney(m.startBankroll)} • Bankroll : ${fmtMoney(m.totalBankroll)}.</span>`;
+      if (statusEl) {
+        statusEl.innerHTML = `<span class="text-green">✔ Fichier "${esc(f.name)}" importé : ${getBkBets(getActiveBk()).length} paris • Bankroll : ${fmtMoney(m.totalBankroll)}.</span>`;
+      }
       renderAll();
     } catch (err) {
       if (statusEl) statusEl.innerHTML = `<span class="text-red">Erreur import : ${esc(err.message)}</span>`;
       alert('Erreur import JSON : ' + err.message);
+    } finally {
+      if (inputEl) inputEl.value = '';
     }
   };
+  r.onerror = () => {
+    if (statusEl) statusEl.innerHTML = `<span class="text-red">Impossible de lire le fichier sélectionné.</span>`;
+    if (inputEl) inputEl.value = '';
+  };
   r.readAsText(f, 'utf-8');
-  e.target.value = '';
 }
 function resetFactory() {
   if (!confirm('Revenir au socle initial ?')) return;
