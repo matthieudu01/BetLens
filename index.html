@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>BetKoryx — Gestion de Bankrolls (96,09 €)</title>
+  <title>BetKoryx — Gestion de Bankrolls</title>
   <style>
     :root {
       --bg-main: #080c17;
@@ -751,7 +751,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betkoryx_v25_bookmaker_flow_9609';
+const STORAGE_KEY = 'betkoryx_v26_green_bk_9609';
 
 const COMPETITIONS_BY_SPORT = {
   "Football": ["LDC", "EUROPA", "PL", "Ligue 1", "LIGA", "Bundes", "Championnats nationaux", "Autre"],
@@ -967,11 +967,6 @@ function calcNet(b) {
   return +(calcPayout(b) - s).toFixed(2);
 }
 
-// Impact sur la bankroll disponible réelle (modèle bookmaker) :
-// - En cours : la mise est déjà débitée du solde (-stake)
-// - Gagné : gain total crédité moins la mise initiale (+payout - stake)
-// - Remboursé : 0 (mise débitée puis rendue)
-// - Perdu : -stake
 function calcCashflowEffect(b) {
   const st = cleanStatusName(b.status);
   const s = b.isFreebet ? 0 : (Number(b.stake) || 0);
@@ -1194,7 +1189,7 @@ function renderOfficial() {
     <div class="kpi-card">
       <div class="kpi-label">Bankroll actuelle</div>
       <div class="kpi-value text-green">${fmtMoney(m.totalBankroll)}</div>
-      <div class="kpi-sub">${m.pendingCount} pari(s) en cours (${fmtMoney(m.pendingStakes)})</div>
+      <div class="kpi-sub">${m.pendingCount} en cours : <strong>${fmtMoney(m.pendingStakes)}</strong></div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Bénéfice</div>
