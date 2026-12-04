@@ -470,13 +470,13 @@
       <section class="view-section" id="view-bankrolls">
         <div class="grid-3" style="margin-bottom:16px;">
           <div class="card">
-            <div class="card-header"><div class="card-title">Connexion & Solde Bankroll</div></div>
+            <div class="card-header"><div class="card-title">Ajuster le solde bankroll</div></div>
             <form onsubmit="syncActiveBankrollBalance(event)" style="display:flex;flex-direction:column;gap:12px;">
               <div>
                 <label>Bankroll actuelle (€)</label>
                 <input type="number" step="0.01" min="0" id="syncExactBkInput" value="96.09" required />
               </div>
-              <button class="btn btn-green" type="submit">Connecter / Mettre à jour (96,09 €)</button>
+              <button class="btn btn-green" type="submit">Mettre à jour</button>
             </form>
           </div>
 
@@ -751,7 +751,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betkoryx_v24_live_9609';
+const STORAGE_KEY = 'betkoryx_v25_bookmaker_flow_9609';
 
 const COMPETITIONS_BY_SPORT = {
   "Football": ["LDC", "EUROPA", "PL", "Ligue 1", "LIGA", "Bundes", "Championnats nationaux", "Autre"],
@@ -967,6 +967,18 @@ function calcNet(b) {
   return +(calcPayout(b) - s).toFixed(2);
 }
 
+// Impact sur la bankroll disponible réelle (modèle bookmaker) :
+// - En cours : la mise est déjà débitée du solde (-stake)
+// - Gagné : gain total crédité moins la mise initiale (+payout - stake)
+// - Remboursé : 0 (mise débitée puis rendue)
+// - Perdu : -stake
+function calcCashflowEffect(b) {
+  const st = cleanStatusName(b.status);
+  const s = b.isFreebet ? 0 : (Number(b.stake) || 0);
+  if (st === 'En cours') return +(-s).toFixed(2);
+  return +(calcPayout(b) - s).toFixed(2);
+}
+
 function getBkMetrics(bk) {
   let pendingStakes = 0, pendingCount = 0, pendingPot = 0, settledRawNet = 0;
   (bk.bets || []).forEach(b => {
@@ -984,9 +996,8 @@ function getBkMetrics(bk) {
   pendingPot = +pendingPot.toFixed(2);
   const startBankroll = Math.max(0, Number(bk.startBankroll) || 0);
   const totalBankroll = +(Number(bk.currentBankroll) || 0).toFixed(2);
-  const availableBalance = +(totalBankroll - pendingStakes).toFixed(2);
   const benefice = +(totalBankroll - startBankroll).toFixed(2);
-  return { startBankroll, settledRawNet, pendingStakes, pendingCount, pendingPot, totalBankroll, availableBalance, benefice };
+  return { startBankroll, settledRawNet, pendingStakes, pendingCount, pendingPot, totalBankroll, benefice };
 }
 
 function switchView(v) {
@@ -1183,7 +1194,7 @@ function renderOfficial() {
     <div class="kpi-card">
       <div class="kpi-label">Bankroll actuelle</div>
       <div class="kpi-value text-green">${fmtMoney(m.totalBankroll)}</div>
-      <div class="kpi-sub">Dispo : <strong>${fmtMoney(m.availableBalance)}</strong> (${m.pendingCount} en cours : ${fmtMoney(m.pendingStakes)})</div>
+      <div class="kpi-sub">${m.pendingCount} pari(s) en cours (${fmtMoney(m.pendingStakes)})</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Bénéfice</div>
@@ -1256,13 +1267,14 @@ function quickStatus(id, st) {
   const b = (bk.bets || []).find(x => x.id === id);
   if (!b) return;
   const clean = cleanStatusName(st);
-  const oldNet = calcNet(b);
+  const oldFlow = calcCashflowEffect(b);
   b.status = clean;
   if (clean === 'Gagné') b.payout = null;
   else if (clean === 'Perdu') b.payout = 0;
   else if (clean === 'Remboursé') b.payout = b.isFreebet ? 0 : b.stake;
-  const newNet = calcNet(b);
-  const diff = +(newNet - oldNet).toFixed(2);
+  else b.payout = null;
+  const newFlow = calcCashflowEffect(b);
+  const diff = +(newFlow - oldFlow).toFixed(2);
   bk.currentBankroll = +((Number(bk.currentBankroll) || 0) + diff).toFixed(2);
   saveState('Statut mis à jour', `${b.selection || b.match} → ${clean} (${fmtMoney(diff, true)})`);
   renderAll();
@@ -1273,10 +1285,10 @@ function deleteBet(id) {
   const bk = getActiveBk();
   const target = (bk.bets || []).find(x => x.id === id);
   if (!target) return;
-  const netImpact = calcNet(target);
+  const oldFlow = calcCashflowEffect(target);
   bk.bets = (bk.bets || []).filter(x => x.id !== id);
-  bk.currentBankroll = +((Number(bk.currentBankroll) || 0) - netImpact).toFixed(2);
-  saveState('Pari supprimé', `Bankroll ajustée : ${fmtMoney(-netImpact, true)}`);
+  bk.currentBankroll = +((Number(bk.currentBankroll) || 0) - oldFlow).toFixed(2);
+  saveState('Pari supprimé', `Bankroll ajustée : ${fmtMoney(-oldFlow, true)}`);
   renderAll();
 }
 
@@ -1535,7 +1547,7 @@ function syncActiveBankrollBalance(e) {
   const bk = getActiveBk();
   const val = Math.max(0, parseFloat(document.getElementById('syncExactBkInput').value) || 0);
   bk.currentBankroll = +val.toFixed(2);
-  saveState('Bankroll connectée', `${bk.name} → ${fmtMoney(bk.currentBankroll)}`);
+  saveState('Bankroll mise à jour', `${bk.name} → ${fmtMoney(bk.currentBankroll)}`);
   renderAll();
 }
 
@@ -1835,7 +1847,7 @@ function renderModalCapitalAndChips() {
   const bk = getActiveBk();
   const m = getBkMetrics(bk);
   const cap = Math.max(0, m.totalBankroll);
-  document.getElementById('modalCapitalDisplay').textContent = `${fmtMoney(cap)} (Dispo : ${fmtMoney(m.availableBalance)})`;
+  document.getElementById('modalCapitalDisplay').textContent = fmtMoney(cap);
 
   const v1 = Math.max(0.10, +(cap * 0.01).toFixed(2));
   const v125 = Math.max(0.10, +(cap * 0.0125).toFixed(2));
@@ -1926,16 +1938,16 @@ function saveBetForm(e) {
   if (id) {
     const i = (bk.bets || []).findIndex(x => x.id === id);
     if (i !== -1) {
-      const oldNet = calcNet(bk.bets[i]);
-      const newNet = calcNet(obj);
+      const oldFlow = calcCashflowEffect(bk.bets[i]);
+      const newFlow = calcCashflowEffect(obj);
       bk.bets[i] = obj;
-      bk.currentBankroll = +((Number(bk.currentBankroll) || 0) + (newNet - oldNet)).toFixed(2);
+      bk.currentBankroll = +((Number(bk.currentBankroll) || 0) + (newFlow - oldFlow)).toFixed(2);
     }
   } else {
     bk.bets.unshift(obj);
-    bk.currentBankroll = +((Number(bk.currentBankroll) || 0) + calcNet(obj)).toFixed(2);
+    bk.currentBankroll = +((Number(bk.currentBankroll) || 0) + calcCashflowEffect(obj)).toFixed(2);
   }
-  saveState('Pari enregistré', obj.selection);
+  saveState('Pari enregistré', `${obj.selection} (${fmtMoney(calcCashflowEffect(obj), true)})`);
   closeBetModal();
   renderAll();
 }
@@ -1958,8 +1970,8 @@ function exportJSON() {
       startBankroll: m.startBankroll,
       currentBankroll: m.totalBankroll,
       benefice: m.benefice,
-      pendingStakesTotal: m.pendingStakes,
-      availableBankroll: m.availableBalance
+      pendingCount: m.pendingCount,
+      pendingStakesTotal: m.pendingStakes
     }
   };
   const a = document.createElement('a');
@@ -1985,7 +1997,8 @@ function importJSON(e) {
       if (Array.isArray(d.bankrolls) && d.bankrolls.length) {
         d.bankrolls.forEach(bk => {
           bk.bets = (bk.bets || []).map(b => Object.assign({}, b, { status: cleanStatusName(b.status), isLive: !!b.isLive }));
-          bk.currentBankroll = +((Number(bk.currentBankroll) || 0).toFixed(2));
+          const rawC = Number(bk.currentBankroll ?? 96.09);
+          bk.currentBankroll = rawC === 97.09 ? 96.09 : +rawC.toFixed(2);
         });
         state = Object.assign(getInitialData(), d);
       } else if (Array.isArray(d.bets)) {
