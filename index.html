@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>BetKoryx — Gestion de Bankrolls</title>
+  <title>BetKoryx — Gestion de Bankrolls (97,69 €)</title>
   <style>
     :root {
       --bg-main: #080c17;
@@ -238,6 +238,7 @@
     .page-btns { display: flex; align-items: center; gap: 6px; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
     .cal-head { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--text-muted); padding: 6px 0; }
     .cal-day { min-height: 76px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 9px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; }
@@ -261,7 +262,7 @@
     .toast { background: #111827; border: 1px solid var(--border-light); border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow); }
     .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.65); z-index: 35; }
 
-    @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-3 { grid-template-columns: 1fr; } }
     @media (max-width: 900px) {
       .sidebar { transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
@@ -460,24 +461,34 @@
       <section class="view-section" id="view-statistics">
         <div class="card">
           <div class="card-header">
-            <div>
-              <div class="card-title">Statistiques</div>
-            </div>
+            <div><div class="card-title">Statistiques</div></div>
           </div>
           <div class="stats-detail-grid" id="detailedStatsGrid"></div>
         </div>
       </section>
 
+      <!-- TOUTES LES BANKROLLS + SYNCHRONISATION SOLDE -->
       <section class="view-section" id="view-bankrolls">
-        <div class="grid-2" style="margin-bottom:16px;">
+        <div class="grid-3" style="margin-bottom:16px;">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Synchroniser le solde réel</div></div>
+            <form onsubmit="syncActiveBankrollBalance(event)" style="display:flex;flex-direction:column;gap:12px;">
+              <div>
+                <label>Nouveau solde actuel (bankroll active)</label>
+                <input type="number" step="0.01" min="0" id="syncExactBkInput" value="97.69" required />
+              </div>
+              <button class="btn btn-green" type="submit">Mettre à jour le solde</button>
+            </form>
+          </div>
+
           <div class="card">
             <div class="card-header"><div class="card-title">Ajouter une bankroll</div></div>
             <form onsubmit="createBankroll(event)" style="display:flex;flex-direction:column;gap:12px;">
               <div class="form-row">
-                <div><label>Nom de la bankroll</label><input type="text" id="bkNewName" placeholder="Ex: NBA / Montante" required /></div>
-                <div><label>Bankroll de départ</label><input type="number" step="0.01" min="0" id="bkNewStart" value="52.48" required /></div>
+                <div><label>Nom</label><input type="text" id="bkNewName" placeholder="Ex: NBA / Montante" required /></div>
+                <div><label>Départ</label><input type="number" step="0.01" min="0" id="bkNewStart" value="52.48" required /></div>
               </div>
-              <button class="btn btn-green" type="submit">+ Ajouter une bankroll</button>
+              <button class="btn btn-primary" type="submit">+ Ajouter une bankroll</button>
             </form>
           </div>
 
@@ -485,10 +496,10 @@
             <div class="card-header"><div class="card-title">Fusionner 2 bankrolls</div></div>
             <form onsubmit="mergeBankrolls(event)" style="display:flex;flex-direction:column;gap:12px;">
               <div class="form-row">
-                <div><label>Bankroll source</label><select id="mergeSourceSelect"></select></div>
-                <div><label>Bankroll cible</label><select id="mergeTargetSelect"></select></div>
+                <div><label>Source</label><select id="mergeSourceSelect"></select></div>
+                <div><label>Cible</label><select id="mergeTargetSelect"></select></div>
               </div>
-              <button class="btn btn-primary" type="submit">Fusionner les 2 bankrolls</button>
+              <button class="btn btn-secondary" type="submit">Fusionner les 2</button>
             </form>
           </div>
         </div>
@@ -633,7 +644,7 @@
                 Importer JSON
                 <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
               </label>
-              <button class="btn btn-danger btn-sm" onclick="resetFactory()">Réinitialiser socle</button>
+              <button class="btn btn-danger btn-sm" onclick="resetFactory()">Réinitialiser socle (97,69 €)</button>
             </div>
             <div id="jsonImportStatus" style="margin-top:12px;font-size:12.5px;color:var(--text-secondary);"></div>
           </div>
@@ -719,7 +730,7 @@
         <div>
           <div class="capital-banner">
             <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Capital actuel de la bankroll :</span>
-            <span class="capital-banner-val" id="modalCapitalDisplay">96,69 €</span>
+            <span class="capital-banner-val" id="modalCapitalDisplay">97,69 €</span>
           </div>
           <label>Mises prêtes & % du capital (automatisé)</label>
           <div class="quick-stakes-row" id="modalQuickStakes"></div>
@@ -741,7 +752,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betkoryx_v22_realtime_sync';
+const STORAGE_KEY = 'betkoryx_v23_sync_9769';
 
 const COMPETITIONS_BY_SPORT = {
   "Football": ["LDC", "EUROPA", "PL", "Ligue 1", "LIGA", "Bundes", "Championnats nationaux", "Autre"],
@@ -764,7 +775,6 @@ function cleanStatusName(st) {
 
 function getSocleBets() {
   return [
-    { id: "open-0312-01", date: "2026-12-03T00:40:40", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Résultat", selection: "PHI 76ers vs. DEN Nuggets", type: "Simple", odds: 1.55, stake: 1.00, payout: null, status: "En cours", isLive: false, isFreebet: false },
     { id: "dec02-18", date: "2026-12-02T23:55", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Combiné", selection: "Combiné Philly & Bucks", type: "Combiné", odds: 1.80, stake: 1.00, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
     { id: "dec02-17", date: "2026-12-02T23:52", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Combiné", selection: "Combiné Philly & Nuggets", type: "Combiné", odds: 1.80, stake: 1.00, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
     { id: "dec02-16", date: "2026-12-02T23:50", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Combiné", selection: "Combiné Bucks & NYC", type: "Combiné", odds: 1.80, stake: 0.50, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
@@ -804,7 +814,7 @@ function getInitialData() {
         id: "bk-officielle",
         name: "Bankroll Officielle",
         startBankroll: 52.48,
-        currentBankroll: 96.69,
+        currentBankroll: 97.69,
         bets: getSocleBets()
       }
     ],
@@ -1272,9 +1282,8 @@ function deleteBet(id) {
   if (!target) return;
   const netImpact = calcNet(target);
   bk.bets = (bk.bets || []).filter(x => x.id !== id);
-  // Annule l'effet net du pari supprimé en temps réel sur la bankroll
   bk.currentBankroll = +((Number(bk.currentBankroll) || 0) - netImpact).toFixed(2);
-  saveState('Pari supprimé', `Impact bankroll : ${fmtMoney(-netImpact, true)}`);
+  saveState('Pari supprimé', `Bankroll ajustée : ${fmtMoney(-netImpact, true)}`);
   renderAll();
 }
 
@@ -1503,6 +1512,10 @@ function renderChart() {
 }
 
 function renderBankrollsList() {
+  const activeBk = getActiveBk();
+  const syncInp = document.getElementById('syncExactBkInput');
+  if (syncInp) syncInp.value = Number(activeBk.currentBankroll || 0).toFixed(2);
+
   const opts = state.bankrolls.map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
   document.getElementById('mergeSourceSelect').innerHTML = opts;
   document.getElementById('mergeTargetSelect').innerHTML = opts;
@@ -1522,6 +1535,15 @@ function renderBankrollsList() {
       </td>
     </tr>`;
   }).join('');
+}
+
+function syncActiveBankrollBalance(e) {
+  e.preventDefault();
+  const bk = getActiveBk();
+  const val = Math.max(0, parseFloat(document.getElementById('syncExactBkInput').value) || 0);
+  bk.currentBankroll = +val.toFixed(2);
+  saveState('Bankroll synchronisée', `${bk.name} → ${fmtMoney(bk.currentBankroll)}`);
+  renderAll();
 }
 
 function createBankroll(e) {
@@ -1926,9 +1948,31 @@ function saveBetForm(e) {
 }
 
 function exportJSON() {
+  const bk = getActiveBk();
+  const m = getBkMetrics(bk);
+  const payload = {
+    bets: bk.bets,
+    transactions: [],
+    montantes: state.montantes,
+    bankrolls: state.bankrolls,
+    activeBankrollId: state.activeBankrollId,
+    bookmakers: state.bookmakers,
+    mainBookmaker: state.mainBookmaker,
+    account: state.account,
+    settings: {
+      discreet: state.settings.discreet,
+      hideBankroll: false,
+      startBankroll: m.startBankroll,
+      currentBankroll: m.totalBankroll,
+      benefice: m.benefice,
+      pendingStakesTotal: m.pendingStakes,
+      availableBankroll: m.availableBalance
+    }
+  };
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-  a.download = 'betkoryx-02-12-maj-2026-12-03.json'; a.click();
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+  a.download = `betkoryx-bk-${m.totalBankroll.toFixed(2).replace('.', '')}-2026-12-03.json`;
+  a.click();
 }
 function exportCSV() {
   const bk = getActiveBk();
@@ -1952,15 +1996,15 @@ function importJSON(e) {
         state = Object.assign(getInitialData(), d);
       } else if (Array.isArray(d.bets)) {
         const cleaned = d.bets.map(b => Object.assign({}, b, { status: cleanStatusName(b.status), isLive: !!b.isLive }));
-        const curBk = Number((d.settings && (d.settings.currentBankroll || d.settings.targetBankroll)) || 96.69);
+        const curBk = Number((d.settings && (d.settings.currentBankroll || d.settings.targetBankroll)) || 97.69);
         const stBk = Math.max(0, Number((d.settings && d.settings.startBankroll) || 52.48));
         state.bankrolls[0] = { id: 'bk-officielle', name: 'Bankroll Officielle', startBankroll: stBk, currentBankroll: curBk, bets: cleaned };
         state.activeBankrollId = 'bk-officielle';
       } else {
         throw new Error('Format JSON non reconnu.');
       }
-      saveState('Import JSON réussi', `${getActiveBk().bets.length} paris chargés`);
-      if (statusEl) statusEl.innerHTML = `<span class="text-green">✔ Fichier "${esc(f.name)}" importé avec succès.</span>`;
+      saveState('Import JSON réussi', `${getActiveBk().bets.length} paris • Bankroll ${fmtMoney(getActiveBk().currentBankroll)}`);
+      if (statusEl) statusEl.innerHTML = `<span class="text-green">✔ Fichier "${esc(f.name)}" importé : ${getActiveBk().bets.length} paris • Bankroll : ${fmtMoney(getActiveBk().currentBankroll)}.</span>`;
       renderAll();
     } catch (err) {
       if (statusEl) statusEl.innerHTML = `<span class="text-red">Erreur import : ${esc(err.message)}</span>`;
@@ -1971,8 +2015,8 @@ function importJSON(e) {
   e.target.value = '';
 }
 function resetFactory() {
-  if (!confirm('Revenir au socle Bankroll Officielle (96,69 €) ?')) return;
-  state = getInitialData(); saveState('Socle restauré', '96,69 €'); renderAll();
+  if (!confirm('Revenir au socle Bankroll Officielle (97,69 €) ?')) return;
+  state = getInitialData(); saveState('Socle restauré', '97,69 €'); renderAll();
 }
 
 function renderAll() {
