@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>BetKoryx — Gestion de Bankrolls (97,69 €)</title>
+  <title>BetKoryx — Gestion de Bankrolls (96,09 €)</title>
   <style>
     :root {
       --bg-main: #080c17;
@@ -467,17 +467,16 @@
         </div>
       </section>
 
-      <!-- TOUTES LES BANKROLLS + SYNCHRONISATION SOLDE -->
       <section class="view-section" id="view-bankrolls">
         <div class="grid-3" style="margin-bottom:16px;">
           <div class="card">
-            <div class="card-header"><div class="card-title">Synchroniser le solde réel</div></div>
+            <div class="card-header"><div class="card-title">Connexion & Solde Bankroll</div></div>
             <form onsubmit="syncActiveBankrollBalance(event)" style="display:flex;flex-direction:column;gap:12px;">
               <div>
-                <label>Nouveau solde actuel (bankroll active)</label>
-                <input type="number" step="0.01" min="0" id="syncExactBkInput" value="97.69" required />
+                <label>Bankroll actuelle (€)</label>
+                <input type="number" step="0.01" min="0" id="syncExactBkInput" value="96.09" required />
               </div>
-              <button class="btn btn-green" type="submit">Mettre à jour le solde</button>
+              <button class="btn btn-green" type="submit">Connecter / Mettre à jour (96,09 €)</button>
             </form>
           </div>
 
@@ -644,7 +643,7 @@
                 Importer JSON
                 <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
               </label>
-              <button class="btn btn-danger btn-sm" onclick="resetFactory()">Réinitialiser socle (97,69 €)</button>
+              <button class="btn btn-danger btn-sm" onclick="resetFactory()">Réinitialiser socle (96,09 €)</button>
             </div>
             <div id="jsonImportStatus" style="margin-top:12px;font-size:12.5px;color:var(--text-secondary);"></div>
           </div>
@@ -730,7 +729,7 @@
         <div>
           <div class="capital-banner">
             <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Capital actuel de la bankroll :</span>
-            <span class="capital-banner-val" id="modalCapitalDisplay">97,69 €</span>
+            <span class="capital-banner-val" id="modalCapitalDisplay">96,09 €</span>
           </div>
           <label>Mises prêtes & % du capital (automatisé)</label>
           <div class="quick-stakes-row" id="modalQuickStakes"></div>
@@ -752,7 +751,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betkoryx_v23_sync_9769';
+const STORAGE_KEY = 'betkoryx_v24_live_9609';
 
 const COMPETITIONS_BY_SPORT = {
   "Football": ["LDC", "EUROPA", "PL", "Ligue 1", "LIGA", "Bundes", "Championnats nationaux", "Autre"],
@@ -775,25 +774,16 @@ function cleanStatusName(st) {
 
 function getSocleBets() {
   return [
+    { id: "b-1796349762369", date: "2026-12-04T03:02", bookmaker: "SG Casino", sport: "Football", type: "Simple", competition: "LDC", category: "Résultat", selection: "+24.5 pts de giannis et + de 14.5 pts de buzelis ( bulls)", odds: 1.60, stake: 1.00, payout: null, status: "En cours", isLive: false, isFreebet: false },
+    { id: "b-1796349722887", date: "2026-12-04T03:01", bookmaker: "SG Casino", sport: "Basket", type: "Simple", competition: "NBA", category: "Résultat", selection: "young + 24.5 prp", odds: 1.47, stake: 1.00, payout: null, status: "En cours", isLive: false, isFreebet: false },
+    { id: "b-1796349688801", date: "2026-12-04T03:01", bookmaker: "SG Casino", sport: "Football", type: "Simple", competition: "LDC", category: "Résultat", selection: "tot fulham", odds: 1.80, stake: 0.10, payout: null, status: "Remboursé", isLive: false, isFreebet: false },
+    { id: "b-1796349668400", date: "2026-12-04T03:00", bookmaker: "SG Casino", sport: "Football", type: "Simple", competition: "LDC", category: "Résultat", selection: "tot fulham 0.5but de fulham", odds: 1.50, stake: 1.00, payout: null, status: "Gagné", isLive: false, isFreebet: false },
+    { id: "b-1796349642598", date: "2026-12-04T03:00", bookmaker: "SG Casino", sport: "Football", type: "Simple", competition: "LDC", category: "Résultat", selection: "ptit bet sur efes", odds: 1.80, stake: 0.10, payout: null, status: "Perdu", isLive: false, isFreebet: false },
     { id: "dec02-18", date: "2026-12-02T23:55", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Combiné", selection: "Combiné Philly & Bucks", type: "Combiné", odds: 1.80, stake: 1.00, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
     { id: "dec02-17", date: "2026-12-02T23:52", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Combiné", selection: "Combiné Philly & Nuggets", type: "Combiné", odds: 1.80, stake: 1.00, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
     { id: "dec02-16", date: "2026-12-02T23:50", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Combiné", selection: "Combiné Bucks & NYC", type: "Combiné", odds: 1.80, stake: 0.50, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
     { id: "dec02-15", date: "2026-12-02T23:45", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Combiné", selection: "Combiné : Wemby +25 pts & Victoire Lakers", type: "Combiné", odds: 1.62, stake: 1.00, payout: 1.62, status: "Gagné", isLive: false, isFreebet: false },
     { id: "open-0212-01", date: "2026-12-02T23:42:36", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Combiné", selection: "NO Pelicans vs. LA Lakers, SA Spurs vs. TOR Raptors", type: "Combiné", odds: 1.62, stake: 1.00, payout: null, status: "En cours", isLive: false, isFreebet: false },
-    { id: "dec02-14", date: "2026-12-02T22:55", bookmaker: "SG Casino", sport: "Football", competition: "LIGA", category: "Résultat", selection: "FC Barcelone vs. Atlético Madrid (#2)", type: "Simple", odds: 2.00, stake: 0.10, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
-    { id: "dec02-13", date: "2026-12-02T22:40", bookmaker: "SG Casino", sport: "Football", competition: "PL", category: "Résultat", selection: "Bournemouth vs. Brighton", type: "Simple", odds: 2.00, stake: 0.10, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
-    { id: "dec02-12", date: "2026-12-02T22:30", bookmaker: "SG Casino", sport: "Football", competition: "LIGA", category: "Résultat", selection: "FC Barcelone vs. Atlético Madrid", type: "Simple", odds: 1.496, stake: 1.25, payout: 1.87, status: "Gagné", isLive: false, isFreebet: false },
-    { id: "dec02-11", date: "2026-12-02T22:15", bookmaker: "SG Casino", sport: "Football", competition: "PL", category: "Résultat", selection: "Manchester United vs. Newcastle (#2)", type: "Simple", odds: 1.00, stake: 1.00, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
-    { id: "dec02-10", date: "2026-12-02T22:05", bookmaker: "SG Casino", sport: "Football", competition: "PL", category: "Combiné", selection: "Combiné Brighton & Manchester United", type: "Combiné", odds: 2.20, stake: 1.50, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
-    { id: "dec02-09", date: "2026-12-02T22:00", bookmaker: "SG Casino", sport: "Football", competition: "PL", category: "Résultat", selection: "Newcastle vs. Manchester United", type: "Simple", odds: 3.20, stake: 1.00, payout: 3.20, status: "Gagné", isLive: false, isFreebet: false },
-    { id: "dec02-08", date: "2026-12-02T21:30", bookmaker: "SG Casino", sport: "Football", competition: "PL", category: "Résultat", selection: "Manchester City (Remboursé)", type: "Simple", odds: 1.00, stake: 3.00, payout: 3.00, status: "Remboursé", isLive: false, isFreebet: false },
-    { id: "dec02-07", date: "2026-12-02T21:15", bookmaker: "SG Casino", sport: "Football", competition: "PL", category: "Résultat", selection: "Manchester City vs. Leeds", type: "Simple", odds: 1.687, stake: 1.50, payout: 2.53, status: "Gagné", isLive: false, isFreebet: false },
-    { id: "dec02-06", date: "2026-12-02T20:45", bookmaker: "SG Casino", sport: "Football", competition: "LIGA", category: "Résultat", selection: "Real Sociedad vs. Real Madrid", type: "Simple", odds: 2.00, stake: 0.10, payout: 0.20, status: "Gagné", isLive: false, isFreebet: false },
-    { id: "dec02-05", date: "2026-12-02T04:30", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Combiné", selection: "Combiné Bulls, Rockets & Portland Trail Blazers", type: "Combiné", odds: 1.59, stake: 1.00, payout: 1.59, status: "Gagné", isLive: false, isFreebet: false },
-    { id: "dec02-04", date: "2026-12-02T03:45", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Résultat", selection: "Chicago Bulls vs. New York Knicks", type: "Simple", odds: 1.85, stake: 1.00, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
-    { id: "dec02-03", date: "2026-12-02T03:15", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Résultat", selection: "Miami Heat vs. New York Knicks", type: "Simple", odds: 1.85, stake: 1.00, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
-    { id: "dec02-02", date: "2026-12-02T02:30", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Résultat", selection: "Cleveland Cavaliers vs. Indiana Pacers", type: "Simple", odds: 1.80, stake: 1.00, payout: 0.00, status: "Perdu", isLive: false, isFreebet: false },
-    { id: "dec02-01", date: "2026-12-02T02:00", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Résultat", selection: "Philadelphia 76ers vs. Memphis Grizzlies", type: "Simple", odds: 1.86, stake: 1.00, payout: 1.86, status: "Gagné", isLive: false, isFreebet: false },
     { id: "open-2809-02", date: "2026-09-28T20:21:38", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Long terme", selection: "NBA 2026/27 - Saison régulière - Nombre de victoires - San Antonio Spurs", type: "Simple", odds: 1.70, stake: 1.00, payout: null, status: "En cours", isLive: false, isFreebet: false },
     { id: "open-2809-01", date: "2026-09-28T20:21:26", bookmaker: "SG Casino", sport: "Basket", competition: "NBA", category: "Long terme", selection: "NBA 2026/27 - Saison régulière - Nombre de victoires - Oklahoma City Thunder", type: "Simple", odds: 1.75, stake: 1.00, payout: null, status: "En cours", isLive: false, isFreebet: false },
     { id: "open-2008-05", date: "2026-08-20T19:29:10", bookmaker: "SG Casino", sport: "Football", competition: "Bundes", category: "Long terme", selection: "Bundesliga 2026/27 - Ordre exact", type: "Simple", odds: 3.25, stake: 1.00, payout: null, status: "En cours", isLive: false, isFreebet: false },
@@ -814,7 +804,7 @@ function getInitialData() {
         id: "bk-officielle",
         name: "Bankroll Officielle",
         startBankroll: 52.48,
-        currentBankroll: 97.69,
+        currentBankroll: 96.09,
         bets: getSocleBets()
       }
     ],
@@ -867,6 +857,7 @@ function loadState() {
       if (p && Array.isArray(p.bankrolls) && p.bankrolls.length) {
         p.bankrolls.forEach(bk => {
           bk.bets = (bk.bets || []).map(b => Object.assign({}, b, { status: cleanStatusName(b.status), isLive: !!b.isLive }));
+          bk.currentBankroll = +((Number(bk.currentBankroll) || 0).toFixed(2));
         });
         p.activeBankrollId = p.activeBankrollId || p.bankrolls[0].id;
         p.bookmakers = Array.isArray(p.bookmakers) && p.bookmakers.length ? p.bookmakers : init.bookmakers;
@@ -989,6 +980,8 @@ function getBkMetrics(bk) {
       settledRawNet += calcNet(b);
     }
   });
+  pendingStakes = +pendingStakes.toFixed(2);
+  pendingPot = +pendingPot.toFixed(2);
   const startBankroll = Math.max(0, Number(bk.startBankroll) || 0);
   const totalBankroll = +(Number(bk.currentBankroll) || 0).toFixed(2);
   const availableBalance = +(totalBankroll - pendingStakes).toFixed(2);
@@ -1410,7 +1403,7 @@ function renderChart() {
     });
   });
 
-  const refNow = new Date('2026-12-03T02:00:00').getTime();
+  const refNow = new Date('2026-12-04T04:00:00').getTime();
   const daysMap = { '1W':7, '4W':28, '2M':60, '3M':90, '6M':180, '1Y':365 };
   const pts = chartRange === 'ALL' ? events : events.filter(p => p.ts >= refNow - (daysMap[chartRange] || 365) * 86400000);
   const safePts = pts.length ? pts : [events[events.length - 1]];
@@ -1542,7 +1535,7 @@ function syncActiveBankrollBalance(e) {
   const bk = getActiveBk();
   const val = Math.max(0, parseFloat(document.getElementById('syncExactBkInput').value) || 0);
   bk.currentBankroll = +val.toFixed(2);
-  saveState('Bankroll synchronisée', `${bk.name} → ${fmtMoney(bk.currentBankroll)}`);
+  saveState('Bankroll connectée', `${bk.name} → ${fmtMoney(bk.currentBankroll)}`);
   renderAll();
 }
 
@@ -1971,7 +1964,7 @@ function exportJSON() {
   };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-  a.download = `betkoryx-bk-${m.totalBankroll.toFixed(2).replace('.', '')}-2026-12-03.json`;
+  a.download = `betkoryx-bk-${m.totalBankroll.toFixed(2).replace('.', '')}-2026-12-04.json`;
   a.click();
 }
 function exportCSV() {
@@ -1992,11 +1985,13 @@ function importJSON(e) {
       if (Array.isArray(d.bankrolls) && d.bankrolls.length) {
         d.bankrolls.forEach(bk => {
           bk.bets = (bk.bets || []).map(b => Object.assign({}, b, { status: cleanStatusName(b.status), isLive: !!b.isLive }));
+          bk.currentBankroll = +((Number(bk.currentBankroll) || 0).toFixed(2));
         });
         state = Object.assign(getInitialData(), d);
       } else if (Array.isArray(d.bets)) {
         const cleaned = d.bets.map(b => Object.assign({}, b, { status: cleanStatusName(b.status), isLive: !!b.isLive }));
-        const curBk = Number((d.settings && (d.settings.currentBankroll || d.settings.targetBankroll)) || 97.69);
+        const rawCurBk = Number((d.settings && (d.settings.currentBankroll || d.settings.targetBankroll)) ?? 96.09);
+        const curBk = rawCurBk === 97.09 ? 96.09 : +rawCurBk.toFixed(2);
         const stBk = Math.max(0, Number((d.settings && d.settings.startBankroll) || 52.48));
         state.bankrolls[0] = { id: 'bk-officielle', name: 'Bankroll Officielle', startBankroll: stBk, currentBankroll: curBk, bets: cleaned };
         state.activeBankrollId = 'bk-officielle';
@@ -2015,8 +2010,8 @@ function importJSON(e) {
   e.target.value = '';
 }
 function resetFactory() {
-  if (!confirm('Revenir au socle Bankroll Officielle (97,69 €) ?')) return;
-  state = getInitialData(); saveState('Socle restauré', '97,69 €'); renderAll();
+  if (!confirm('Revenir au socle Bankroll Officielle (96,09 €) ?')) return;
+  state = getInitialData(); saveState('Socle restauré', '96,09 €'); renderAll();
 }
 
 function renderAll() {
