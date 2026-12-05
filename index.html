@@ -172,7 +172,12 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
     }
-    .stats-scope-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .stats-scope-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .stats-month-select {
+      width: auto; padding: 5px 10px; font-size: 12px; font-weight: 700;
+      border-radius: 7px; background: #0d1424; border: 1px solid rgba(16, 185, 129, 0.45);
+      color: var(--accent-green); cursor: pointer;
+    }
     .stats-summary-strip {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px;
     }
@@ -190,6 +195,13 @@
     .stat-tile:hover { border-color: var(--border-light); background: #10192d; }
     .stat-tile-lbl { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
     .stat-tile-val { font-size: 14px; font-weight: 800; white-space: nowrap; }
+
+    .monthly-section {
+      margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);
+    }
+    .monthly-row-clickable { cursor: pointer; transition: background 0.12s ease; }
+    .monthly-row-clickable:hover { background: rgba(99, 102, 241, 0.08); }
+    .monthly-row-selected { background: rgba(16, 185, 129, 0.11) !important; }
 
     .tag { font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; background: #1e293b; color: var(--text-secondary); }
     .live-badge {
@@ -477,7 +489,7 @@
         <div class="card">
           <div class="stats-toolbar">
             <div>
-              <div class="card-title" style="font-size:17px;">Statistiques</div>
+              <div class="card-title" style="font-size:17px;">Statistiques & Bilan Mensuel</div>
               <div class="card-subtitle" id="statsScopeSubtitle">Analyse — Bankroll Officielle</div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -487,6 +499,9 @@
                 <button type="button" class="range-btn" data-scope="Football" onclick="setStatsScope('Football')">Football</button>
                 <button type="button" class="range-btn" data-scope="Basket" onclick="setStatsScope('Basket')">Basket</button>
                 <button type="button" class="range-btn" data-scope="LIVE" onclick="setStatsScope('LIVE')">🔴 Live</button>
+                <select id="statsMonthSelect" class="stats-month-select" onchange="setStatsMonth(this.value)">
+                  <option value="ALL">📅 Tous les mois</option>
+                </select>
               </div>
               <button type="button" class="btn btn-secondary btn-icon" title="Fermer" onclick="switchView('official')">✕</button>
             </div>
@@ -494,6 +509,34 @@
 
           <div class="stats-summary-strip" id="statsSummaryStrip"></div>
           <div class="stats-detail-grid" id="detailedStatsGrid"></div>
+
+          <div class="monthly-section">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📅 Bilan détaillé par mois</div>
+                <div class="card-subtitle">Clique sur un mois pour filtrer les statistiques ci-dessus (reclique pour tout afficher)</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnResetStatsMonth" style="display:none;" onclick="setStatsMonth('ALL')">Voir tous les mois</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mois</th>
+                    <th>Paris</th>
+                    <th>G / P / R</th>
+                    <th>Réussite %</th>
+                    <th>Mises jouées</th>
+                    <th>Bénéfice net</th>
+                    <th>ROI %</th>
+                    <th>Prog. BK</th>
+                    <th>Cote moy.</th>
+                  </tr>
+                </thead>
+                <tbody id="monthlyStatsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -770,7 +813,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betlens_v7_won_timing_favicon';
+const STORAGE_KEY = 'betlens_v8_monthly_stats';
 const BASE_CALIBRATION_DELTA = -203.41;
 
 const COMPETITIONS_BY_SPORT = {
@@ -871,13 +914,27 @@ function safeTimestamp(iso) {
   return isNaN(t) ? 0 : t;
 }
 
-// Date d'effet sur la courbe :
-// - Pari Gagné : date du clic sur « Gagné » (wonAt) si disponible
-// - Pari Perdu / Remboursé / En cours : date de prise du spot (b.date)
 function getEffectiveEventDate(b) {
   const st = cleanStatusName(b.status);
   if (st === 'Gagné' && b.wonAt) return b.wonAt;
   return b.date;
+}
+
+function getMonthKey(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return 'Inconnu';
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
+
+function formatMonthLabel(ym) {
+  if (!ym || ym === 'ALL') return 'Tous les mois';
+  const [y, m] = ym.split('-').map(Number);
+  if (!y || !m) return ym;
+  const d = new Date(y, m - 1, 1);
+  const raw = d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
 }
 
 function dedupBets(arr) {
@@ -968,6 +1025,7 @@ function loadState() {
 let state = loadState();
 let currentView = 'official';
 let statsScope = 'OFFICIAL';
+let statsMonthFilter = 'ALL';
 let chartMode = 'bankroll';
 let chartRange = 'ALL';
 let chartYStep = 0;
@@ -1084,11 +1142,6 @@ function calcNet(b) {
   return +(calcPayout(b) - s).toFixed(2);
 }
 
-// Impact cashflow direct sur la bankroll disponible :
-// - En cours : -mise engagée
-// - Gagné : +payout encaissé au moment du clic sur Gagné
-// - Remboursé : +payout (remboursement de la mise)
-// - Perdu : 0 (la mise a déjà été débitée à la prise du spot)
 function calcCashflowImpact(b) {
   const st = cleanStatusName(b.status);
   const s = b.isFreebet ? 0 : (Number(b.stake) || 0);
@@ -1134,6 +1187,11 @@ function switchView(v) {
 function setStatsScope(sc) {
   statsScope = sc;
   document.querySelectorAll('#statsScopePills .range-btn').forEach(b => b.classList.toggle('active', b.dataset.scope === sc));
+  renderDetailedStats();
+}
+
+function setStatsMonth(ym) {
+  statsMonthFilter = (statsMonthFilter === ym && ym !== 'ALL') ? 'ALL' : ym;
   renderDetailedStats();
 }
 
@@ -1431,6 +1489,55 @@ function deleteBet(id) {
   renderAll();
 }
 
+function computeMonthlyBreakdown(bets, startCap) {
+  const groups = {};
+  (bets || []).forEach(b => {
+    const ym = getMonthKey(getEffectiveEventDate(b));
+    if (!groups[ym]) groups[ym] = [];
+    groups[ym].push(b);
+  });
+
+  const keysAsc = Object.keys(groups).filter(k => k !== 'Inconnu').sort();
+  let runningBk = startCap;
+
+  const ascRows = keysAsc.map(ym => {
+    const list = groups[ym];
+    const settled = list.filter(b => cleanStatusName(b.status) !== 'En cours');
+    const pending = list.filter(b => cleanStatusName(b.status) === 'En cours');
+    const wins = settled.filter(b => cleanStatusName(b.status) === 'Gagné').length;
+    const losses = settled.filter(b => cleanStatusName(b.status) === 'Perdu').length;
+    const refunds = settled.filter(b => cleanStatusName(b.status) === 'Remboursé').length;
+    const dec = wins + losses;
+    const wr = dec > 0 ? (wins / dec) * 100 : 0;
+    const staked = +settled.reduce((s, b) => s + (b.isFreebet ? 0 : Number(b.stake)), 0).toFixed(2);
+    const net = +settled.reduce((s, b) => s + calcNet(b), 0).toFixed(2);
+    const roi = staked > 0 ? (net / staked) * 100 : 0;
+    const bkBefore = runningBk;
+    const progBk = bkBefore > 0 ? (net / bkBefore) * 100 : 0;
+    runningBk = +(runningBk + net).toFixed(2);
+    const oddsArr = list.map(b => Number(b.odds) || 0).filter(o => o > 1);
+    const avgOdds = oddsArr.length ? oddsArr.reduce((a, b) => a + b, 0) / oddsArr.length : 0;
+
+    return {
+      ym,
+      label: formatMonthLabel(ym),
+      totalCount: list.length,
+      pendingCount: pending.length,
+      wins,
+      losses,
+      refunds,
+      wr,
+      staked,
+      net,
+      roi,
+      progBk,
+      avgOdds
+    };
+  });
+
+  return ascRows.reverse();
+}
+
 function renderDetailedStats() {
   const officialBk = getOfficialBk();
   const activeBk = getActiveBk();
@@ -1438,24 +1545,43 @@ function renderDetailedStats() {
   const bkBets = getBkBets(targetBk);
   const m = getBkMetrics(targetBk);
 
-  let sourceBets = bkBets;
-  const startCap = m.startBankroll;
-  const curCap = m.totalBankroll;
-  let benefice = m.benefice;
+  let scopeBets = bkBets;
   let scopeLabel = `Bankroll analysée : ${targetBk.name}`;
 
   if (statsScope === 'Football' || statsScope === 'Basket') {
-    sourceBets = bkBets.filter(b => b.sport === statsScope);
-    benefice = +sourceBets.reduce((s, b) => s + calcNet(b), 0).toFixed(2);
+    scopeBets = bkBets.filter(b => b.sport === statsScope);
     scopeLabel = `${targetBk.name} • ${statsScope}`;
   } else if (statsScope === 'LIVE') {
-    sourceBets = bkBets.filter(b => !!b.isLive);
-    benefice = +sourceBets.reduce((s, b) => s + calcNet(b), 0).toFixed(2);
+    scopeBets = bkBets.filter(b => !!b.isLive);
     scopeLabel = `${targetBk.name} • Live`;
   }
 
-  const subEl = document.getElementById('statsScopeSubtitle');
-  if (subEl) subEl.textContent = `${scopeLabel} • Actuelle : ${fmtMoney(curCap)}`;
+  // Bilan mensuel sur le périmètre sélectionné
+  const monthlyRows = computeMonthlyBreakdown(scopeBets, m.startBankroll);
+  const monthSel = document.getElementById('statsMonthSelect');
+  if (monthSel) {
+    const validMonths = monthlyRows.map(r => r.ym);
+    if (statsMonthFilter !== 'ALL' && !validMonths.includes(statsMonthFilter)) {
+      statsMonthFilter = 'ALL';
+    }
+    monthSel.innerHTML = `<option value="ALL">📅 Tous les mois (${monthlyRows.length})</option>` +
+      monthlyRows.map(r => `<option value="${esc(r.ym)}">${esc(r.label)} (${r.net >= 0 ? '+' : ''}${r.net.toFixed(2)} €)</option>`).join('');
+    monthSel.value = statsMonthFilter;
+  }
+
+  const resetMonthBtn = document.getElementById('btnResetStatsMonth');
+  if (resetMonthBtn) {
+    resetMonthBtn.style.display = statsMonthFilter !== 'ALL' ? 'inline-flex' : 'none';
+  }
+
+  let sourceBets = scopeBets;
+  if (statsMonthFilter !== 'ALL') {
+    sourceBets = scopeBets.filter(b => getMonthKey(getEffectiveEventDate(b)) === statsMonthFilter);
+    scopeLabel += ` • ${formatMonthLabel(statsMonthFilter)}`;
+  }
+
+  const startCap = m.startBankroll;
+  const curCap = m.totalBankroll;
 
   const settled = sourceBets.filter(b => cleanStatusName(b.status) !== 'En cours');
   const pending = sourceBets.filter(b => cleanStatusName(b.status) === 'En cours');
@@ -1468,8 +1594,15 @@ function renderDetailedStats() {
 
   const stakesPlayed = settled.reduce((s, b) => s + (b.isFreebet ? 0 : Number(b.stake)), 0);
   const netSettled = settled.reduce((s, b) => s + calcNet(b), 0);
+  const isGlobalFull = statsScope === 'OFFICIAL' && statsMonthFilter === 'ALL';
+  const benefice = isGlobalFull ? m.benefice : +netSettled.toFixed(2);
   const roi = stakesPlayed > 0 ? (netSettled / stakesPlayed) * 100 : 0;
-  const progression = startCap > 0 ? ((curCap - startCap) / startCap) * 100 : 0;
+  const progression = isGlobalFull
+    ? (startCap > 0 ? ((curCap - startCap) / startCap) * 100 : 0)
+    : (startCap > 0 ? (benefice / startCap) * 100 : 0);
+
+  const subEl = document.getElementById('statsScopeSubtitle');
+  if (subEl) subEl.textContent = `${scopeLabel} • Actuelle : ${fmtMoney(curCap)}`;
 
   const pendingStakes = pending.reduce((s, b) => s + (b.isFreebet ? 0 : Number(b.stake)), 0);
   const pendingPot = pending.reduce((s, b) => {
@@ -1553,6 +1686,24 @@ function renderDetailedStats() {
       <span class="stat-tile-lbl">${esc(l)}</span>
       <span class="stat-tile-val ${c}">${esc(v)}</span>
     </div>`).join('');
+
+  const mBody = document.getElementById('monthlyStatsTableBody');
+  if (mBody) {
+    mBody.innerHTML = monthlyRows.length ? monthlyRows.map(r => {
+      const isSel = statsMonthFilter === r.ym;
+      return `<tr class="monthly-row-clickable ${isSel ? 'monthly-row-selected' : ''}" onclick="setStatsMonth('${esc(r.ym)}')">
+        <td style="font-weight:700;">${esc(r.label)} ${isSel ? '<span class="tag text-green">Actif</span>' : ''}</td>
+        <td><strong>${r.totalCount}</strong>${r.pendingCount ? ` <span class="text-muted" style="font-size:11px;">(${r.pendingCount} en cours)</span>` : ''}</td>
+        <td><span class="text-green">${r.wins}</span> / <span class="text-red">${r.losses}</span> / <span class="text-blue">${r.refunds}</span></td>
+        <td style="font-weight:700;">${fmtPct(r.wr)}</td>
+        <td>${fmtMoney(r.staked)}</td>
+        <td class="${r.net >= 0 ? 'text-green' : 'text-red'}" style="font-weight:800;">${fmtMoney(r.net, true)}</td>
+        <td class="${r.roi >= 0 ? 'text-green' : 'text-red'}" style="font-weight:700;">${fmtPct(r.roi, true)}</td>
+        <td class="${r.progBk >= 0 ? 'text-green' : 'text-red'}" style="font-weight:600;">${fmtPct(r.progBk, true)}</td>
+        <td style="font-weight:600;">${fmtOdds(r.avgOdds || 1)}</td>
+      </tr>`;
+    }).join('') : `<tr><td colspan="9" class="text-muted">Aucune donnée mensuelle sur ce filtre.</td></tr>`;
+  }
 }
 
 function renderChart() {
@@ -1562,9 +1713,6 @@ function renderChart() {
   const bkBets = getBkBets(bk);
   const m = getBkMetrics(bk);
 
-  // Chaque pari est daté à son événement réel :
-  // - Gagné : wonAt (instant où l'argent tombe au clic sur Gagné)
-  // - Perdu / Remboursé : date de prise du spot
   const chrono = [...bkBets]
     .filter(b => cleanStatusName(b.status) !== 'En cours')
     .sort((a, b) => safeTimestamp(getEffectiveEventDate(a)) - safeTimestamp(getEffectiveEventDate(b)));
