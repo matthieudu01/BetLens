@@ -769,7 +769,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betlens_v4_clean_boot';
+const STORAGE_KEY = 'betlens_v5_staked_fixed';
 
 const COMPETITIONS_BY_SPORT = {
   "Football": ["LDC", "EUROPA", "PL", "Ligue 1", "LIGA", "Bundes", "Championnats nationaux", "Autre"],
@@ -1424,7 +1424,7 @@ function renderDetailedStats() {
 
   const stakesPlayed = settled.reduce((s, b) => s + (b.isFreebet ? 0 : Number(b.stake)), 0);
   const netSettled = settled.reduce((s, b) => s + calcNet(b), 0);
-  const roi = stakesPlayed > 0 ? (netSettled / staked) * 100 : 0;
+  const roi = stakesPlayed > 0 ? (netSettled / stakesPlayed) * 100 : 0;
   const progression = startCap > 0 ? ((curCap - startCap) / startCap) * 100 : 0;
 
   const pendingStakes = pending.reduce((s, b) => s + (b.isFreebet ? 0 : Number(b.stake)), 0);
@@ -1546,7 +1546,7 @@ function renderChart() {
     });
   });
 
-  const refNow = new Date('2026-12-04T23:45:00').getTime();
+  const refNow = new Date('2026-12-05T02:00:00').getTime();
   const daysMap = { '1W':7, '4W':28, '2M':60, '3M':90, '6M':180, '1Y':365 };
   const pts = chartRange === 'ALL' ? events : events.filter(p => p.ts >= refNow - (daysMap[chartRange] || 365) * 86400000);
   const safePts = pts.length ? pts : [events[events.length - 1]];
@@ -2092,7 +2092,7 @@ function exportJSON() {
   };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-  a.download = `betlens-2026-12-04.json`;
+  a.download = `betlens-2026-12-05.json`;
   a.click();
 }
 function exportCSV() {
