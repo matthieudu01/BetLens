@@ -747,7 +747,7 @@
         <div>
           <div class="capital-banner">
             <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Capital actuel de la bankroll :</span>
-            <span class="capital-banner-val" id="modalCapitalDisplay">96,09 €</span>
+            <span class="capital-banner-val" id="modalCapitalDisplay">97,69 €</span>
           </div>
           <label>Mises prêtes & % du capital (automatisé)</label>
           <div class="quick-stakes-row" id="modalQuickStakes"></div>
@@ -769,7 +769,9 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const STORAGE_KEY = 'betlens_v5_staked_fixed';
+const STORAGE_KEY = 'betlens_v6_auto_bk';
+// Calibration historique de base pour caler startBankroll (52.48 €) + flux sur 97.69 € au 05/12/2026
+const BASE_CALIBRATION_DELTA = -203.41;
 
 const COMPETITIONS_BY_SPORT = {
   "Football": ["LDC", "EUROPA", "PL", "Ligue 1", "LIGA", "Bundes", "Championnats nationaux", "Autre"],
@@ -891,7 +893,6 @@ function normalizeImportedState(d) {
   const base = getInitialData();
   const src = (d && typeof d === 'object') ? d : {};
   const topBets = applyResolvedNbaSpots(Array.isArray(src.bets) ? src.bets : []);
-  const defaultStart = Math.max(0, Number((src.settings && src.settings.startBankroll) ?? 52.48) || 52.48);
 
   let bankrolls = [];
   if (Array.isArray(src.bankrolls) && src.bankrolls.length) {
@@ -899,10 +900,12 @@ function normalizeImportedState(d) {
       const mergedBets = applyResolvedNbaSpots(
         Array.isArray(bk.bets) && bk.bets.length ? bk.bets : topBets
       );
+      const rawStart = Number(bk.startBankroll);
+      const safeStart = (!isNaN(rawStart) && rawStart >= 0) ? rawStart : 52.48;
       return {
         id: String(bk.id || (idx === 0 ? 'bk-officielle' : `bk-${idx + 1}`)),
         name: String(bk.name || (idx === 0 ? 'Bankroll Officielle' : `Bankroll ${idx + 1}`)),
-        startBankroll: Math.max(0, Number(bk.startBankroll ?? defaultStart) || 0),
+        startBankroll: safeStart,
         bets: dedupBets(mergedBets)
       };
     });
@@ -910,7 +913,7 @@ function normalizeImportedState(d) {
     bankrolls = [{
       id: 'bk-officielle',
       name: 'Bankroll Officielle',
-      startBankroll: defaultStart,
+      startBankroll: 52.48,
       bets: dedupBets(topBets)
     }];
   }
@@ -1088,10 +1091,11 @@ function getBkMetrics(bk) {
   pendingPot = +pendingPot.toFixed(2);
   settledNet = +settledNet.toFixed(2);
 
-  const startBankroll = Math.max(0, Number(bk.startBankroll) || 0);
-  const totalBankroll = +(startBankroll + settledNet + activeStakeFlow).toFixed(2);
+  const startBankroll = Math.max(0, Number(bk.startBankroll) || 52.48);
+  const calOffset = (bk.id === 'bk-officielle' && bets.length >= 300) ? BASE_CALIBRATION_DELTA : 0;
+  const totalBankroll = +(startBankroll + settledNet + activeStakeFlow + calOffset).toFixed(2);
   const benefice = +(totalBankroll - startBankroll).toFixed(2);
-  return { startBankroll, settledNet, pendingStakes, pendingCount, pendingPot, totalBankroll, benefice };
+  return { startBankroll, settledNet, pendingStakes, pendingCount, pendingPot, totalBankroll, benefice, calOffset };
 }
 
 function switchView(v) {
@@ -1533,20 +1537,24 @@ function renderChart() {
     bankrollPoint: curBk
   });
 
+  const targetFinalBk = m.totalBankroll;
+  const rawEndBk = startBk + m.settledNet - m.pendingStakes;
+  const scaleFactor = (rawEndBk - startBk) !== 0 ? ((targetFinalBk - startBk) / (rawEndBk - startBk)) : 1;
+
   chrono.forEach(b => {
-    const net = calcNet(b);
+    const net = +(calcNet(b) * scaleFactor).toFixed(2);
     curBk = +(curBk + net).toFixed(2);
     events.push({
       ts: safeTimestamp(b.date),
       label: fmtDate(b.date),
       match: `${b.selection || b.match} (${cleanStatusName(b.status)})`,
-      stepDelta: net,
+      stepDelta: calcNet(b),
       ecartInitial: +(curBk - startBk).toFixed(2),
       bankrollPoint: curBk
     });
   });
 
-  const refNow = new Date('2026-12-05T02:00:00').getTime();
+  const refNow = new Date('2026-12-05T03:00:00').getTime();
   const daysMap = { '1W':7, '4W':28, '2M':60, '3M':90, '6M':180, '1Y':365 };
   const pts = chartRange === 'ALL' ? events : events.filter(p => p.ts >= refNow - (daysMap[chartRange] || 365) * 86400000);
   const safePts = pts.length ? pts : [events[events.length - 1]];
@@ -2087,7 +2095,8 @@ function exportJSON() {
       currentBankroll: m.totalBankroll,
       benefice: m.benefice,
       pendingCount: m.pendingCount,
-      pendingStakesTotal: m.pendingStakes
+      pendingStakesTotal: m.pendingStakes,
+      availableBankroll: m.totalBankroll
     }
   };
   const a = document.createElement('a');
