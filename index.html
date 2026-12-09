@@ -1703,14 +1703,14 @@ function renderChart() {
 
   const startBk = Math.max(0, m.startBankroll);
   const events = [];
-  let curBk = startBk;
+  let curBk = +(startBk + (m.calOffset || 0)).toFixed(2);
 
   events.push({
     ts: chrono.length ? safeTimestamp(getEffectiveEventDate(chrono[0])) - 1000 : 0,
     label: chrono.length ? fmtDate(getEffectiveEventDate(chrono[0])) : 'Départ',
     match: 'Dépôt initial',
     stepDelta: 0,
-    ecartInitial: 0,
+    ecartInitial: +(curBk - startBk).toFixed(2),
     bankrollPoint: curBk
   });
 
@@ -1802,14 +1802,18 @@ function renderChart() {
   const yZone = box.querySelector('#yAxisDragZone');
   let draggingY = false, lastY = 0;
   yZone.addEventListener('mousedown', e => { draggingY = true; lastY = e.clientY; e.preventDefault(); });
-  window.addEventListener('mousemove', e => {
+  if (box._onMoveY) window.removeEventListener('mousemove', box._onMoveY);
+  if (box._onUpY) window.removeEventListener('mouseup', box._onUpY);
+  box._onMoveY = e => {
     if (!draggingY) return;
     const dy = e.clientY - lastY;
     lastY = e.clientY;
     yZoomFactor = Math.max(0.25, Math.min(6.0, +(yZoomFactor - dy * 0.015).toFixed(2)));
     renderChart();
-  });
-  window.addEventListener('mouseup', () => { draggingY = false; });
+  };
+  box._onUpY = () => { draggingY = false; };
+  window.addEventListener('mousemove', box._onMoveY);
+  window.addEventListener('mouseup', box._onUpY);
 
   const hit = box.querySelector('#chit'), hl = box.querySelector('#hl'), hd = box.querySelector('#hd'), tip = box.querySelector('#chartTooltip');
   hit.addEventListener('mousemove', e => {
