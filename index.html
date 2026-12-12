@@ -617,24 +617,26 @@
       </section>
 
       <section class="view-section" id="view-montantes">
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header"><div class="card-title">Créer une montante</div></div>
-            <form onsubmit="createMontante(event)" style="display:flex;flex-direction:column;gap:12px;">
-              <div><label>Nom</label><input type="text" id="mName" placeholder="Ex: Montante Foot" required /></div>
-              <div class="form-row-3">
-                <div><label>Mise départ</label><input type="number" step="0.01" min="0.1" id="mStartStake" value="2.00" required /></div>
-                <div><label>Cote cible</label><input type="number" step="0.01" min="1.05" id="mTargetOdds" value="1.50" required /></div>
-                <div><label>Objectif</label><input type="number" step="0.01" min="1" id="mTarget" value="15.00" required /></div>
-              </div>
-              <button class="btn btn-green" type="submit">+ Créer montante</button>
-            </form>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header" style="flex-wrap:wrap;gap:8px;">
+            <div class="card-title">🪜 Créer une montante</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="exportMontantes()">⬇ Exporter (JSON)</button>
+              <button class="btn btn-secondary btn-sm" onclick="exportMontantesCSV()">⬇ Exporter (CSV)</button>
+              <button class="btn btn-secondary btn-sm" onclick="document.getElementById('mImportFile').click()">⬆ Importer</button>
+              <input type="file" id="mImportFile" accept=".json,application/json" style="display:none" onchange="importMontantes(event)" />
+            </div>
           </div>
-          <div class="card">
-            <div class="card-header"><div class="card-title">Montantes en cours</div></div>
-            <div id="montantesListBox"></div>
-          </div>
+          <form onsubmit="createMontante(event)" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+            <div style="flex:2;min-width:180px;"><label>Nom</label><input type="text" id="mName" placeholder="Ex: Montante Foot" required /></div>
+            <div><label>Mise de départ (€)</label><input type="number" step="0.01" min="0.1" id="mStartStake" value="2.00" required oninput="previewMontante()" /></div>
+            <div><label>Cote par palier</label><input type="number" step="0.01" min="1.05" id="mTargetOdds" value="1.50" required oninput="previewMontante()" /></div>
+            <div><label>Nombre de paliers</label><input type="number" min="1" max="20" id="mSteps" value="5" required oninput="previewMontante()" /></div>
+            <button class="btn btn-green" type="submit">+ Créer</button>
+          </form>
+          <div id="mPreview" class="text-muted" style="margin-top:10px;font-size:12.5px;"></div>
         </div>
+        <div id="montantesListBox"></div>
       </section>
 
       <section class="view-section" id="view-calendar">
@@ -900,16 +902,7 @@ function getInitialData() {
     ],
     bookmakers: ["SG Casino", "Betclic", "Winamax", "Unibet"],
     mainBookmaker: "SG Casino",
-    montantes: [
-      {
-        id: "m-1",
-        name: "Montante NBA Sécurisée",
-        startStake: 2.00,
-        targetOdds: 1.50,
-        target: 15.00,
-        steps: [{ n: 1, stake: 2.00, odds: 1.50, status: "En cours", gain: 3.00 }]
-      }
-    ],
+    montantes: [],
     account: {
       pseudo: "Matthieu01",
       avatar: "M1",
@@ -1026,7 +1019,7 @@ function normalizeImportedState(d) {
     bankrolls,
     bookmakers: bms,
     mainBookmaker: src.mainBookmaker ? String(src.mainBookmaker) : bms[0],
-    montantes: Array.isArray(src.montantes) ? src.montantes : base.montantes,
+    montantes: (Array.isArray(src.montantes) ? src.montantes : base.montantes).map(migrateMontante),
     account: Object.assign({}, base.account, (src.account && typeof src.account === 'object') ? src.account : {}),
     settings: Object.assign({}, base.settings, (src.settings && typeof src.settings === 'object') ? src.settings : {})
   };
@@ -1984,66 +1977,145 @@ function renderBilanView() {
     </div>`).join('');
 }
 
+function freshSteps(m) { return Array.from({ length: m.plan }, () => ({ odds: m.targetOdds, result: null, sel: '' })); }
+function recalcMontante(m) {
+  let carry = Number(m.startStake) || 0, dead = false, active = false;
+  m.steps.forEach((st, i) => {
+    st.n = i + 1; st.stake = +carry.toFixed(2); st.ret = +(st.stake * st.odds).toFixed(2);
+    if (dead) st.state = 'Annulé';
+    else if (st.result === 'Gagné') { st.state = 'Gagné'; carry = st.ret; }
+    else if (st.result === 'Perdu') { st.state = 'Perdu'; dead = true; }
+    else if (!active) { st.state = 'En cours'; active = true; carry = st.ret; }
+    else { st.state = 'À venir'; carry = st.ret; }
+  });
+  m.status = dead ? 'Échouée' : (active ? 'En cours' : 'Réussie');
+  return m;
+}
+function migrateMontante(m) {
+  m = m || {};
+  const odds = Number(m.targetOdds) || 1.5, start = Number(m.startStake) || 1;
+  const out = { id: String(m.id || 'm-' + Date.now() + Math.random().toString(36).slice(2, 6)).replace(/[^\w.\-]/g, '_'), v: 2, name: String(m.name || 'Montante'), startStake: start, targetOdds: odds, history: Array.isArray(m.history) ? m.history : [], created: m.created || nowLocalIso() };
+  if (m.v === 2 && Array.isArray(m.steps) && m.steps.length) {
+    out.plan = Number(m.plan) || m.steps.length;
+    out.steps = m.steps.map(x => ({ odds: Number(x.odds) || odds, result: (x.result === 'Gagné' || x.result === 'Perdu') ? x.result : null, sel: String(x.sel || '') }));
+  } else {
+    const old = Array.isArray(m.steps) ? m.steps : [], last = old[old.length - 1];
+    old.filter(x => x.status === 'Perdu').forEach(() => out.history.push({ date: out.created, result: 'Échouée', net: -start, legacy: true }));
+    if (last) out.startStake = Number(last.stake) || start;
+    const need = Number(m.target) > out.startStake ? Math.ceil(Math.log(Number(m.target) / out.startStake) / Math.log(odds) - 1e-9) : 1;
+    out.plan = Math.min(20, Math.max(1, need));
+    out.steps = freshSteps(out);
+    if (last && last.status === 'Gagné') out.steps = [{ odds: Number(last.odds) || odds, result: 'Gagné', sel: '' }];
+  }
+  return recalcMontante(out);
+}
+function montanteNet(m) {
+  let n = (m.history || []).reduce((a, h) => a + (Number(h.net) || 0), 0);
+  if (m.status === 'Réussie') n += m.steps[m.steps.length - 1].ret - m.startStake; else if (m.status === 'Échouée') n -= m.startStake;
+  return +n.toFixed(2);
+}
+const mGet = id => state.montantes.find(x => x.id === id);
+function commitM(m, title) { recalcMontante(m); saveState(title || 'Montante mise à jour', m.name); renderAll(); }
+function previewMontante() {
+  const el = gid('mPreview'); if (!el) return;
+  const st = parseFloat(gid('mStartStake').value) || 0, o = parseFloat(gid('mTargetOdds').value) || 0, n = parseInt(gid('mSteps').value) || 0;
+  if (!(st > 0 && o > 1 && n > 0)) { el.textContent = ''; return; }
+  let v = st; for (let i = 0; i < n; i++) v = +(v * o).toFixed(2);
+  el.innerHTML = `Si les ${n} paliers passent : <strong>${fmtMoney(st)} → ${fmtMoney(v)}</strong> • Chance de tout gagner : <strong>≈ ${((1 / o) ** n * 100).toFixed(1)} %</strong> au mieux (cote juste, avant marge du bookmaker).`;
+}
 function createMontante(e) {
   e.preventDefault();
-  const name = document.getElementById('mName').value.trim();
-  const startStake = parseFloat(document.getElementById('mStartStake').value) || 1;
-  const targetOdds = parseFloat(document.getElementById('mTargetOdds').value) || 1.5;
-  const target = parseFloat(document.getElementById('mTarget').value) || 10;
-  state.montantes.push({
-    id: 'm-' + Date.now(),
-    name,
-    startStake,
-    targetOdds,
-    target,
-    steps: [{ n: 1, stake: startStake, odds: targetOdds, status: 'En cours', gain: +(startStake * targetOdds).toFixed(2) }]
-  });
-  saveState('Montante créée', name);
-  e.target.reset();
-  renderAll();
+  const m = { id: 'm-' + Date.now(), v: 2, name: gid('mName').value.trim() || 'Montante', startStake: parseFloat(gid('mStartStake').value) || 1, targetOdds: parseFloat(gid('mTargetOdds').value) || 1.5, plan: Math.min(20, Math.max(1, parseInt(gid('mSteps').value) || 5)), history: [], created: nowLocalIso(), steps: [] };
+  m.steps = freshSteps(m); recalcMontante(m); state.montantes.unshift(m);
+  e.target.reset(); commitM(m, 'Montante créée');
 }
-
-function resolveMontanteStep(mId, result) {
-  const m = state.montantes.find(x => x.id === mId);
-  if (!m) return;
-  if (m.done) return;
-  const cur = m.steps[m.steps.length - 1];
-  if (!cur) return;
-  cur.status = result;
-  if (result === 'Gagné') {
-    const nextStake = +cur.gain.toFixed(2);
-    if (nextStake >= m.target) {
-      m.done = true;
-      showToast('Objectif atteint !', `${m.name} : ${fmtMoney(nextStake)}`);
-    } else {
-      m.steps.push({ n: cur.n + 1, stake: nextStake, odds: m.targetOdds, status: 'En cours', gain: +(nextStake * m.targetOdds).toFixed(2) });
-    }
-  } else {
-    m.steps.push({ n: cur.n + 1, stake: m.startStake, odds: m.targetOdds, status: 'En cours', gain: +(m.startStake * m.targetOdds).toFixed(2) });
-  }
-  saveState('Palier mis à jour', `${m.name} → ${result}`);
-  renderAll();
+function resolveMontanteStep(id, r) {
+  const m = mGet(id); if (!m || m.status !== 'En cours') return;
+  m.steps.find(x => x.state === 'En cours').result = r; recalcMontante(m);
+  if (m.status === 'Réussie') showToast('🎯 Montante réussie', `${m.name} : ${fmtMoney(m.steps[m.steps.length - 1].ret)}`);
+  commitM(m, r === 'Gagné' ? 'Palier gagné' : 'Palier perdu');
 }
-
+function setStepOdds(id, i, v) { const m = mGet(id), x = m && m.steps[i], o = parseFloat(v); if (!x || x.result || !(o >= 1.01)) return; x.odds = o; commitM(m, 'Cote modifiée'); }
+function setStepSel(id, i, v) { const m = mGet(id), x = m && m.steps[i]; if (!x || x.result) return; x.sel = String(v).trim(); commitM(m, 'Sélection enregistrée'); }
+function addStepMontante(id) { const m = mGet(id); if (!m || m.status === 'Échouée') return; m.steps.push({ odds: m.targetOdds, result: null, sel: '' }); commitM(m, 'Palier ajouté'); }
+function removeStepMontante(id) { const m = mGet(id), l = m && m.steps[m.steps.length - 1]; if (!l || m.steps.length < 2 || l.result) return; m.steps.pop(); commitM(m, 'Palier retiré'); }
+function undoStepMontante(id) { const m = mGet(id); if (!m) return; for (let i = m.steps.length - 1; i >= 0; i--) if (m.steps[i].result) { m.steps[i].result = null; break; } commitM(m, 'Dernier résultat annulé'); }
+function archiveRun(m, result, net, won) {
+  m.history.push({ date: nowLocalIso(), result, palier: won, total: m.steps.length, net: +net.toFixed(2) });
+  m.steps = freshSteps(m);
+}
+function newRunMontante(id) {
+  const m = mGet(id); if (!m || m.status === 'En cours') return;
+  const won = m.steps.filter(x => x.result === 'Gagné').length;
+  archiveRun(m, m.status, m.status === 'Réussie' ? m.steps[m.steps.length - 1].ret - m.startStake : -m.startStake, won);
+  commitM(m, 'Nouvelle série lancée');
+}
+function cashoutMontante(id) {
+  const m = mGet(id), a = m && m.steps.find(x => x.state === 'En cours'); if (!a || a.n < 2) return;
+  if (!confirm(`Encaisser ${fmtMoney(a.stake)} au lieu de jouer le palier ${a.n} ?`)) return;
+  archiveRun(m, 'Encaissée', a.stake - m.startStake, a.n - 1);
+  commitM(m, 'Montante encaissée');
+}
+function deleteMontante(id) { const m = mGet(id); if (!m || !confirm(`Supprimer « ${m.name} » et son historique ?`)) return; state.montantes = state.montantes.filter(x => x.id !== id); saveState('Montante supprimée', m.name); renderAll(); }
+function dlFile(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); }
+function exportMontantes() { dlFile(`betlens-montantes-${nowLocalIso().slice(0, 10)}.json`, JSON.stringify({ type: 'betlens-montantes', version: 2, montantes: state.montantes }, null, 2), 'application/json'); }
+function exportMontantesCSV() {
+  const q = t => '"' + String(t).replace(/"/g, '""') + '"', n = v => String(v).replace('.', ',');
+  const rows = [['Montante', 'Palier', 'Sélection', 'Cote', 'Mise', 'Retour', 'Statut'].join(';')];
+  state.montantes.forEach(m => m.steps.forEach(x => rows.push([q(m.name), x.n, q(x.sel || ''), n(x.odds), n(x.stake), n(x.ret), x.state].join(';'))));
+  dlFile(`betlens-montantes-${nowLocalIso().slice(0, 10)}.csv`, '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8');
+}
+function importMontantes(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(String(r.result).replace(/^\uFEFF/, '')), list = Array.isArray(d) ? d : d.montantes;
+      if (!Array.isArray(list)) throw new Error('aucune montante trouvée dans ce fichier.');
+      let add = 0, upd = 0;
+      list.map(migrateMontante).forEach(m => { const i = state.montantes.findIndex(x => x.id === m.id); if (i >= 0) { state.montantes[i] = m; upd++; } else { state.montantes.push(m); add++; } });
+      saveState('Montantes importées', `${add} ajoutée(s), ${upd} mise(s) à jour`); renderAll();
+    } catch (err) { alert('Import impossible : ' + err.message); }
+    e.target.value = '';
+  };
+  r.readAsText(f);
+}
 function renderMontantesView() {
-  const box = document.getElementById('montantesListBox');
-  if (!box) return;
+  const box = gid('montantesListBox'); if (!box) return;
+  previewMontante();
   box.innerHTML = state.montantes.length ? state.montantes.map(m => {
-    const last = m.steps[m.steps.length - 1];
-    return `<div style="background:#0d1424;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <strong>${esc(m.name)}</strong>
-        <span class="tag">${m.done ? '🎯 Atteint • ' : ''}Objectif : ${fmtMoney(m.target)}</span>
+    recalcMontante(m);
+    const id = esc(m.id), won = m.steps.filter(x => x.result === 'Gagné').length, H = m.history, hs = k => H.filter(h => h.result === k).length, net = montanteNet(m);
+    const proj = m.steps.reduce((a, x) => a * x.odds, m.startStake);
+    const badge = m.status === 'Réussie' ? '🎯 Réussie' : m.status === 'Échouée' ? '❌ Échouée' : '⏳ En cours';
+    const rows = m.steps.map((x, i) => {
+      const open = !x.result && x.state !== 'Annulé', dead = x.state === 'Annulé';
+      const act = x.state === 'En cours' ? `<button class="btn btn-green btn-sm" onclick="resolveMontanteStep('${id}','Gagné')">✓ Gagné</button> <button class="btn btn-danger btn-sm" onclick="resolveMontanteStep('${id}','Perdu')">✕ Perdu</button>` : `<span class="tag">${x.state === 'Gagné' ? '✅ Gagné' : x.state === 'Perdu' ? '❌ Perdu' : x.state}</span>`;
+      return `<tr style="${x.state === 'En cours' ? 'background:rgba(99,102,241,.10);' : ''}${dead ? 'opacity:.45;' : ''}"><td><strong>#${x.n}</strong></td>
+        <td>${open ? `<input type="text" value="${esc(x.sel)}" placeholder="Match / sélection" style="min-width:150px;" onchange="setStepSel('${id}',${i},this.value)" />` : (esc(x.sel) || '<span class="text-muted">—</span>')}</td>
+        <td>${open ? `<input type="number" step="0.01" min="1.01" value="${x.odds}" style="width:84px;" onchange="setStepOdds('${id}',${i},this.value)" />` : fmtOdds(x.odds)}</td>
+        <td>${dead ? '—' : fmtMoney(x.stake)}</td><td class="${dead ? '' : 'text-green'}" style="font-weight:700;">${dead ? '—' : fmtMoney(x.ret)}</td><td>${act}</td></tr>`;
+    }).join('');
+    const btn = (fn, label, cls = 'btn-secondary') => `<button class="btn ${cls} btn-sm" onclick="${fn}('${id}')">${label}</button>`;
+    const foot = [
+      m.status !== 'Échouée' ? btn('addStepMontante', '+ Palier') : '',
+      m.status === 'En cours' && m.steps.length > 1 ? btn('removeStepMontante', '− Palier') : '',
+      won || m.status === 'Échouée' ? btn('undoStepMontante', '↶ Annuler le dernier résultat') : '',
+      m.status === 'En cours' && won ? btn('cashoutMontante', '💰 Encaisser maintenant', 'btn-green') : '',
+      m.status !== 'En cours' ? btn('newRunMontante', m.status === 'Réussie' ? '↻ Nouvelle série' : '↻ Relancer', 'btn-green') : '',
+      btn('deleteMontante', '🗑', 'btn-danger')
+    ].join(' ');
+    return `<div class="card" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <strong style="font-size:15px;">${esc(m.name)}</strong><span class="tag">${badge} • ${won}/${m.steps.length} paliers</span>
       </div>
-      <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:8px;">
-        Palier #${last.n} • Mise : <strong>${fmtMoney(last.stake)}</strong> • Cote : <strong>${fmtOdds(last.odds)}</strong> • Retour : <strong class="text-green">${fmtMoney(last.gain)}</strong>
-      </div>
-      <div style="display:flex;gap:8px;${m.done ? 'display:none;' : ''}">
-        <button class="btn btn-green btn-sm" onclick="resolveMontanteStep('${esc(m.id)}','Gagné')">✓ Palier gagné</button>
-        <button class="btn btn-danger btn-sm" onclick="resolveMontanteStep('${esc(m.id)}','Perdu')">✕ Palier perdu</button>
-      </div>
+      <div style="font-size:12.5px;color:var(--text-secondary);margin:6px 0;">Départ ${fmtMoney(m.startStake)} → projection ${fmtMoney(proj)} • Série ${H.length + 1}</div>
+      <div style="height:6px;background:#1b2338;border-radius:4px;overflow:hidden;margin-bottom:10px;"><div style="height:100%;width:${won / m.steps.length * 100}%;background:#10b981;"></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Palier</th><th>Sélection</th><th>Cote</th><th>Mise</th><th>Retour</th><th>Statut</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">${foot}</div>
+      <div style="font-size:12.5px;color:var(--text-secondary);margin-top:10px;">Séries terminées : ${hs('Réussie')} réussie(s) • ${hs('Échouée')} perdue(s) • ${hs('Encaissée')} encaissée(s) • Net cumulé : <strong class="${net >= 0 ? 'text-green' : 'text-red'}">${fmtMoney(net, true)}</strong></div>
     </div>`;
-  }).join('') : '<div class="text-muted">Aucune montante.</div>';
+  }).join('') : '<div class="card text-muted">Aucune montante pour l\'instant. Crée la première ci-dessus.</div>';
 }
 
 function initCalendarSelector() {
