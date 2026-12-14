@@ -1977,16 +1977,19 @@ function renderBilanView() {
     </div>`).join('');
 }
 
-function freshSteps(m) { return Array.from({ length: m.plan }, () => ({ odds: m.targetOdds, result: null, sel: '' })); }
+function freshSteps(m) { return Array.from({ length: m.plan }, () => ({ odds: m.targetOdds, result: null, sel: '', secure: 0 })); }
 function recalcMontante(m) {
   let carry = Number(m.startStake) || 0, dead = false, active = false;
   m.steps.forEach((st, i) => {
     st.n = i + 1; st.stake = +carry.toFixed(2); st.ret = +(st.stake * st.odds).toFixed(2);
+    const isLast = i === m.steps.length - 1;
+    st.secEff = (dead || isLast || st.result === 'Perdu') ? 0 : +Math.min(Math.max(Number(st.secure) || 0, 0), Math.max(0, st.ret - 0.1)).toFixed(2);
+    const nx = +(st.ret - st.secEff).toFixed(2);
     if (dead) st.state = 'Annulé';
-    else if (st.result === 'Gagné') { st.state = 'Gagné'; carry = st.ret; }
+    else if (st.result === 'Gagné') { st.state = 'Gagné'; carry = nx; }
     else if (st.result === 'Perdu') { st.state = 'Perdu'; dead = true; }
-    else if (!active) { st.state = 'En cours'; active = true; carry = st.ret; }
-    else { st.state = 'À venir'; carry = st.ret; }
+    else if (!active) { st.state = 'En cours'; active = true; carry = nx; }
+    else { st.state = 'À venir'; carry = nx; }
   });
   m.status = dead ? 'Échouée' : (active ? 'En cours' : 'Réussie');
   return m;
@@ -1997,7 +2000,7 @@ function migrateMontante(m) {
   const out = { id: String(m.id || 'm-' + Date.now() + Math.random().toString(36).slice(2, 6)).replace(/[^\w.\-]/g, '_'), v: 2, name: String(m.name || 'Montante'), startStake: start, targetOdds: odds, history: Array.isArray(m.history) ? m.history : [], created: m.created || nowLocalIso() };
   if (m.v === 2 && Array.isArray(m.steps) && m.steps.length) {
     out.plan = Number(m.plan) || m.steps.length;
-    out.steps = m.steps.map(x => ({ odds: Number(x.odds) || odds, result: (x.result === 'Gagné' || x.result === 'Perdu') ? x.result : null, sel: String(x.sel || '') }));
+    out.steps = m.steps.map(x => ({ odds: Number(x.odds) || odds, result: (x.result === 'Gagné' || x.result === 'Perdu') ? x.result : null, sel: String(x.sel || ''), secure: Math.max(0, Number(x.secure) || 0) }));
   } else {
     const old = Array.isArray(m.steps) ? m.steps : [], last = old[old.length - 1];
     old.filter(x => x.status === 'Perdu').forEach(() => out.history.push({ date: out.created, result: 'Échouée', net: -start, legacy: true }));
@@ -2011,8 +2014,15 @@ function migrateMontante(m) {
 }
 function montanteNet(m) {
   let n = (m.history || []).reduce((a, h) => a + (Number(h.net) || 0), 0);
-  if (m.status === 'Réussie') n += m.steps[m.steps.length - 1].ret - m.startStake; else if (m.status === 'Échouée') n -= m.startStake;
+  if (m.status === 'Réussie') n += m.steps[m.steps.length - 1].ret + securedSum(m) - m.startStake; else if (m.status === 'Échouée') n += securedSum(m) - m.startStake;
   return +n.toFixed(2);
+}
+function securedSum(m) { return +m.steps.filter((x, i) => x.result === 'Gagné' && i < m.steps.length - 1).reduce((a, x) => a + (x.secEff || 0), 0).toFixed(2); }
+function setStepSecure(id, i, v) {
+  const m = mGet(id), x = m && m.steps[i];
+  if (!x || i >= m.steps.length - 1 || x.result === 'Perdu' || m.steps[i + 1].result) return;
+  x.secure = Math.max(0, parseFloat(v) || 0); recalcMontante(m); x.secure = x.secEff;
+  commitM(m, x.secEff ? `${fmtMoney(x.secEff)} sécurisés au palier ${x.n}` : 'Sécurisation retirée');
 }
 const mGet = id => state.montantes.find(x => x.id === id);
 function commitM(m, title) { recalcMontante(m); saveState(title || 'Montante mise à jour', m.name); renderAll(); }
@@ -2037,7 +2047,7 @@ function resolveMontanteStep(id, r) {
 }
 function setStepOdds(id, i, v) { const m = mGet(id), x = m && m.steps[i], o = parseFloat(v); if (!x || x.result || !(o >= 1.01)) return; x.odds = o; commitM(m, 'Cote modifiée'); }
 function setStepSel(id, i, v) { const m = mGet(id), x = m && m.steps[i]; if (!x || x.result) return; x.sel = String(v).trim(); commitM(m, 'Sélection enregistrée'); }
-function addStepMontante(id) { const m = mGet(id); if (!m || m.status === 'Échouée') return; m.steps.push({ odds: m.targetOdds, result: null, sel: '' }); commitM(m, 'Palier ajouté'); }
+function addStepMontante(id) { const m = mGet(id); if (!m || m.status === 'Échouée') return; m.steps.push({ odds: m.targetOdds, result: null, sel: '', secure: 0 }); commitM(m, 'Palier ajouté'); }
 function removeStepMontante(id) { const m = mGet(id), l = m && m.steps[m.steps.length - 1]; if (!l || m.steps.length < 2 || l.result) return; m.steps.pop(); commitM(m, 'Palier retiré'); }
 function undoStepMontante(id) { const m = mGet(id); if (!m) return; for (let i = m.steps.length - 1; i >= 0; i--) if (m.steps[i].result) { m.steps[i].result = null; break; } commitM(m, 'Dernier résultat annulé'); }
 function archiveRun(m, result, net, won) {
@@ -2047,13 +2057,13 @@ function archiveRun(m, result, net, won) {
 function newRunMontante(id) {
   const m = mGet(id); if (!m || m.status === 'En cours') return;
   const won = m.steps.filter(x => x.result === 'Gagné').length;
-  archiveRun(m, m.status, m.status === 'Réussie' ? m.steps[m.steps.length - 1].ret - m.startStake : -m.startStake, won);
+  archiveRun(m, m.status, (m.status === 'Réussie' ? m.steps[m.steps.length - 1].ret : 0) + securedSum(m) - m.startStake, won);
   commitM(m, 'Nouvelle série lancée');
 }
 function cashoutMontante(id) {
   const m = mGet(id), a = m && m.steps.find(x => x.state === 'En cours'); if (!a || a.n < 2) return;
-  if (!confirm(`Encaisser ${fmtMoney(a.stake)} au lieu de jouer le palier ${a.n} ?`)) return;
-  archiveRun(m, 'Encaissée', a.stake - m.startStake, a.n - 1);
+  if (!confirm(`Encaisser ${fmtMoney(a.stake)} au lieu de jouer le palier ${a.n} ?${securedSum(m) ? ` (${fmtMoney(securedSum(m))} déjà sécurisés)` : ''}`)) return;
+  archiveRun(m, 'Encaissée', a.stake + securedSum(m) - m.startStake, a.n - 1);
   commitM(m, 'Montante encaissée');
 }
 function deleteMontante(id) { const m = mGet(id); if (!m || !confirm(`Supprimer « ${m.name} » et son historique ?`)) return; state.montantes = state.montantes.filter(x => x.id !== id); saveState('Montante supprimée', m.name); renderAll(); }
@@ -2061,8 +2071,8 @@ function dlFile(name, text, type) { const a = document.createElement('a'); a.hre
 function exportMontantes() { dlFile(`betlens-montantes-${nowLocalIso().slice(0, 10)}.json`, JSON.stringify({ type: 'betlens-montantes', version: 2, montantes: state.montantes }, null, 2), 'application/json'); }
 function exportMontantesCSV() {
   const q = t => '"' + String(t).replace(/"/g, '""') + '"', n = v => String(v).replace('.', ',');
-  const rows = [['Montante', 'Palier', 'Sélection', 'Cote', 'Mise', 'Retour', 'Statut'].join(';')];
-  state.montantes.forEach(m => m.steps.forEach(x => rows.push([q(m.name), x.n, q(x.sel || ''), n(x.odds), n(x.stake), n(x.ret), x.state].join(';'))));
+  const rows = [['Montante', 'Palier', 'Sélection', 'Cote', 'Mise', 'Retour', 'Sécurisé', 'Statut'].join(';')];
+  state.montantes.forEach(m => m.steps.forEach(x => rows.push([q(m.name), x.n, q(x.sel || ''), n(x.odds), n(x.stake), n(x.ret), n(x.secEff || 0), x.state].join(';'))));
   dlFile(`betlens-montantes-${nowLocalIso().slice(0, 10)}.csv`, '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8');
 }
 function importMontantes(e) {
@@ -2086,15 +2096,18 @@ function renderMontantesView() {
   box.innerHTML = state.montantes.length ? state.montantes.map(m => {
     recalcMontante(m);
     const id = esc(m.id), won = m.steps.filter(x => x.result === 'Gagné').length, H = m.history, hs = k => H.filter(h => h.result === k).length, net = montanteNet(m);
-    const proj = m.steps.reduce((a, x) => a * x.odds, m.startStake);
+    const proj = m.steps.reduce((a, x) => a * x.odds, m.startStake), L = m.steps[m.steps.length - 1], sec = securedSum(m);
     const badge = m.status === 'Réussie' ? '🎯 Réussie' : m.status === 'Échouée' ? '❌ Échouée' : '⏳ En cours';
     const rows = m.steps.map((x, i) => {
       const open = !x.result && x.state !== 'Annulé', dead = x.state === 'Annulé';
+      const isLast = i === m.steps.length - 1, locked = !isLast && m.steps[i + 1].result;
+      const secCell = (dead || x.state === 'Perdu') ? '—' : isLast ? '<span class="text-muted" style="font-size:12px;">encaisse tout</span>' : locked ? (x.secEff ? fmtMoney(x.secEff) : '—') : `<input type="number" step="0.5" min="0" placeholder="0" value="${x.secure || ''}" style="width:84px;" onchange="setStepSecure('${id}',${i},this.value)" />`;
+      const reinj = (!dead && x.secEff) ? `<div class="text-muted" style="font-size:11px;font-weight:400;">−${fmtMoney(x.secEff)} sécurisés → ${fmtMoney(x.ret - x.secEff)} réinjectés</div>` : '';
       const act = x.state === 'En cours' ? `<button class="btn btn-green btn-sm" onclick="resolveMontanteStep('${id}','Gagné')">✓ Gagné</button> <button class="btn btn-danger btn-sm" onclick="resolveMontanteStep('${id}','Perdu')">✕ Perdu</button>` : `<span class="tag">${x.state === 'Gagné' ? '✅ Gagné' : x.state === 'Perdu' ? '❌ Perdu' : x.state}</span>`;
       return `<tr style="${x.state === 'En cours' ? 'background:rgba(99,102,241,.10);' : ''}${dead ? 'opacity:.45;' : ''}"><td><strong>#${x.n}</strong></td>
         <td>${open ? `<input type="text" value="${esc(x.sel)}" placeholder="Match / sélection" style="min-width:150px;" onchange="setStepSel('${id}',${i},this.value)" />` : (esc(x.sel) || '<span class="text-muted">—</span>')}</td>
         <td>${open ? `<input type="number" step="0.01" min="1.01" value="${x.odds}" style="width:84px;" onchange="setStepOdds('${id}',${i},this.value)" />` : fmtOdds(x.odds)}</td>
-        <td>${dead ? '—' : fmtMoney(x.stake)}</td><td class="${dead ? '' : 'text-green'}" style="font-weight:700;">${dead ? '—' : fmtMoney(x.ret)}</td><td>${act}</td></tr>`;
+        <td>${dead ? '—' : fmtMoney(x.stake)}</td><td class="${dead ? '' : 'text-green'}" style="font-weight:700;">${dead ? '—' : fmtMoney(x.ret)}${reinj}</td><td>${secCell}</td><td>${act}</td></tr>`;
     }).join('');
     const btn = (fn, label, cls = 'btn-secondary') => `<button class="btn ${cls} btn-sm" onclick="${fn}('${id}')">${label}</button>`;
     const foot = [
@@ -2102,16 +2115,16 @@ function renderMontantesView() {
       m.status === 'En cours' && m.steps.length > 1 ? btn('removeStepMontante', '− Palier') : '',
       won || m.status === 'Échouée' ? btn('undoStepMontante', '↶ Annuler le dernier résultat') : '',
       m.status === 'En cours' && won ? btn('cashoutMontante', '💰 Encaisser maintenant', 'btn-green') : '',
-      m.status !== 'En cours' ? btn('newRunMontante', m.status === 'Réussie' ? '↻ Nouvelle série' : '↻ Relancer', 'btn-green') : '',
+      m.status !== 'En cours' ? btn('newRunMontante', m.status === 'Réussie' ? '💰 Tout encaisser · nouvelle série' : '↻ Relancer', 'btn-green') : '',
       btn('deleteMontante', '🗑', 'btn-danger')
     ].join(' ');
     return `<div class="card" style="margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
         <strong style="font-size:15px;">${esc(m.name)}</strong><span class="tag">${badge} • ${won}/${m.steps.length} paliers</span>
       </div>
-      <div style="font-size:12.5px;color:var(--text-secondary);margin:6px 0;">Départ ${fmtMoney(m.startStake)} → projection ${fmtMoney(proj)} • Série ${H.length + 1}</div>
+      <div style="font-size:12.5px;color:var(--text-secondary);margin:6px 0;">Départ ${fmtMoney(m.startStake)} → final prévu ${fmtMoney(m.status === 'Échouée' ? proj : L.ret)}${sec ? ` • 🔒 Sécurisé : <strong class="text-green">${fmtMoney(sec)}</strong>` : ''}${m.status === 'Réussie' ? ` • À encaisser : <strong class="text-green">${fmtMoney(L.ret)}</strong>` : ''} • Série ${H.length + 1}</div>
       <div style="height:6px;background:#1b2338;border-radius:4px;overflow:hidden;margin-bottom:10px;"><div style="height:100%;width:${won / m.steps.length * 100}%;background:#10b981;"></div></div>
-      <div class="table-wrap"><table><thead><tr><th>Palier</th><th>Sélection</th><th>Cote</th><th>Mise</th><th>Retour</th><th>Statut</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Palier</th><th>Sélection</th><th>Cote</th><th>Mise</th><th>Retour</th><th>Sécuriser</th><th>Statut</th></tr></thead><tbody>${rows}</tbody></table></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">${foot}</div>
       <div style="font-size:12.5px;color:var(--text-secondary);margin-top:10px;">Séries terminées : ${hs('Réussie')} réussie(s) • ${hs('Échouée')} perdue(s) • ${hs('Encaissée')} encaissée(s) • Net cumulé : <strong class="${net >= 0 ? 'text-green' : 'text-red'}">${fmtMoney(net, true)}</strong></div>
     </div>`;
